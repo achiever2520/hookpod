@@ -1,5 +1,8 @@
 # HOOKPOD · 훅팟 — 외부 웹(PWA) 배포판
 
+**라이브: https://achiever2520.github.io/hookpod/** (GitHub Pages, `gh-pages` 브랜치 루트, HTTPS)
+저장소: https://github.com/achiever2520/hookpod (`main`·`gh-pages` 같은 내용)
+
 피클 미니앱(`mini-apps/hookpod/index.html`)을 일반 브라우저에서 단독 실행할 수 있게 정리한 배포용 페이지. 빌드·번들러 없이 정적 파일만으로 동작한다.
 
 ## 구성
@@ -26,16 +29,16 @@
 
 ```bash
 cd projects/hookpod-web
-git init -b main
-git add .
-git commit -m "HOOKPOD 훅팟 웹 배포판 v1"
-git remote add origin https://github.com/achiever2520/hookpod.git
-git push -u origin main
-git subtree push --prefix=. origin gh-pages   # 또는 gh-pages 브랜치에 동일 내용 푸시
+git add -A
+git commit -m "..."
+git push origin main
+git push origin main:gh-pages
 ```
 
-GitHub → Settings → Pages에서 브랜치를 `gh-pages`(root)로 지정하면 `https://achiever2520.github.io/hookpod/` 로 열린다.
+`gh-pages` 브랜치를 처음 푸시할 때 GitHub이 Pages를 자동으로 켰다(소스 `gh-pages` / 루트, `https_enforced: true`). 이후에는 `gh-pages` 푸시만으로 30초 안에 재배포된다.
+
+참고: 이 작업 환경의 GitHub 연결(App)에는 Pages 설정 권한이 없어 `POST /repos/…/pages`는 403이었다. Pages 설정을 바꿔야 한다면 저장소 Settings → Pages에서 직접 해야 한다.
 
 ## 갱신
 
-미니앱을 고치면 이 폴더의 `index.html`에도 같은 수정을 반영하고 다시 푸시한다. `sw.js`의 `CACHE` 이름을 올리면 방문자 캐시가 확실히 갈린다.
+미니앱을 고치면 이 폴더의 `index.html`에도 같은 수정을 반영하고 `git push origin main:gh-pages`로 다시 올린다. 반영 여부는 `curl -s https://achiever2520.github.io/hookpod/ | md5sum`을 로컬 파일 해시와 비교해 확인한다. `sw.js`의 `CACHE` 이름을 올리면 방문자 캐시가 확실히 갈린다.
