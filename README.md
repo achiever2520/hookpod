@@ -16,6 +16,43 @@
 | `make_icons.py` | 아이콘 재생성 스크립트(PIL) |
 | `.nojekyll` | GitHub Pages에서 Jekyll 처리 없이 그대로 서빙 |
 
+
+## v2 — UX 개편 + 계정/데이터 저장 (2026-12-03)
+
+### 화면·직관성 개편
+- **온보딩 4단계**: 인트로 → **4대 병목 ↔ 4가지 해결 스텝 카드**(① 인풋 부족 → 릴스 레퍼런스 변환 / ② 분석적 감 → 4단 바이럴 구조 / ③ 흩어진 아이디어 → 덤프·큐·프롬프터 / ④ 멘탈 → 4인 팟·주간 인증 보드, 순차 페이드인) → 프로필 → 맞춤 환영.
+- **오늘의 1분 실행 가이드**: 대시보드 최상단 고정 배너. `기획 → 촬영 → 인증` 3단계를 누르면 해당 탭으로 이동하고, 실제로 해내면 자동으로 `✓` 처리(하루 단위로 초기화). 접기/펼치기 상태 저장.
+- **탭별 "지금 이 탭에서 할 일" 1줄** + 핵심 카드마다 **"이럴 때 써요"** 가이드 배지.
+- **1초 체험**: `🎬 샘플 릴스 링크로 1초 체험` / `💡 생각 한 줄로 체험` 버튼. 입력란에 인스타 릴스 링크를 넣으면 링크를 인식해 4단 기획본으로 변환(데모 로직).
+- **투어 7단계**(탭 이동 포함) + 헤더 `❓ 사용법 보기` 버튼으로 언제든 재시작. 마이 탭에 `소개 다시 보기`·`화면 투어 시작`.
+- `prefers-reduced-motion` 사용자에게는 애니메이션 최소화.
+
+### 계정 · 저장 (Supabase)
+- Supabase 프로젝트: `https://bdppkxapsetbbjjpqmah.supabase.co` (publishable key는 `index.html`의 `SB_KEY`).
+- `@supabase/supabase-js@2`(jsDelivr UMD) 로드 후 `createClient`. CDN 차단·오프라인이면 앱은 게스트 모드로 그대로 동작.
+- **이메일+비밀번호 회원가입/로그인**, **Google OAuth**(`redirectTo: https://achiever2520.github.io/hookpod/`), 로그아웃. 게스트도 모든 기능을 쓸 수 있고, 저장 배너·마이 탭·온보딩 환영에서 로그인을 유도한다.
+- **이중 저장**: ① `auth.updateUser({ data: { hookpod_state } })` → 계정 메타데이터(항상 동작) ② `public.hookpod_states` 테이블 upsert(있으면). ③ localStorage는 게스트/오프라인 캐시.
+- 로그인 시 `hookpod_states` → 메타데이터 순으로 조회해 복원하고, 로컬과 원격 중 `updatedAt`이 최신인 쪽을 쓴다. 모든 저장은 1.2초 디바운스로 클라우드에 반영.
+
+#### `hookpod_states` 테이블 (선택, 만들면 2차 백업 활성화)
+```sql
+create table if not exists public.hookpod_states (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  state jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.hookpod_states enable row level security;
+create policy "own state select" on public.hookpod_states for select using (auth.uid() = user_id);
+create policy "own state insert" on public.hookpod_states for insert with check (auth.uid() = user_id);
+create policy "own state update" on public.hookpod_states for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+```
+테이블이 없으면 앱은 에러 없이 메타데이터+localStorage로만 동작한다(콘솔 에러 없음).
+
+#### 확인된 프로젝트 설정 (2026-12-03)
+- 이메일 로그인/가입: 켜짐, **이메일 인증 필요**(`mailer_autoconfirm: false`).
+- **Google 제공자: 꺼짐** → 버튼을 누르면 "아직 준비 중" 안내만 표시. 켜려면 Supabase → Authentication → Providers → Google.
+- `hookpod_states` 테이블: 아직 없음(PGRST205).
+
 ## 미니앱과 다른 점
 
 - `<title>`을 `HOOKPOD · 훅팟 — 크리에이터 실행 팟`으로, `data-wide`(미니앱 전용 속성) 제거.
