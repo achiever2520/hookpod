@@ -1694,6 +1694,7 @@
   let storyStep = 1;
   let storyMode = "onboard";
   let sceneTimers = [];
+  let revealTimer = null;
   let curScene = 0;
   const sceneDuration = 4300;
 
@@ -1707,6 +1708,7 @@
   }
   function closeStory() {
     clearSceneTimers();
+    clearTimeout(revealTimer);
     storyEl.hidden = true;
     document.body.classList.remove("locked");
     renderAll();
@@ -1723,6 +1725,8 @@
     for (let i = 0; i < dots.length; i++) dots[i].classList.toggle("on", i <= n - 1);
     $("storyBody").scrollTop = 0;
     clearSceneTimers();
+    clearTimeout(revealTimer);
+    if (n === 1) resetQuiz();
     if (n === 2) startScenes();
     if (n === 3) { $("authMsg").textContent = ""; $("authMsg").className = "a-msg"; }
     if (n === 4) renderPainChips();
@@ -1730,6 +1734,11 @@
   }
 
   /* STEP 1 */
+  function resetQuiz() {
+    $("quizBox").classList.remove("hidden");
+    $("revealBox").classList.add("hidden");
+    document.querySelectorAll(".qcard").forEach((c) => c.classList.remove("picked"));
+  }
   document.querySelectorAll(".qcard").forEach((c) => c.addEventListener("click", () => {
     if (c.classList.contains("picked")) return;
     const pick = c.dataset.pick;
@@ -1740,9 +1749,9 @@
     setTimeout(() => {
       $("quizBox").classList.add("hidden");
       $("revealBox").classList.remove("hidden");
-      $("revealBox").classList.remove("hit");
     }, 240);
-    setTimeout(() => { if (storyStep === 1) showStep(2); }, 3800);
+    clearTimeout(revealTimer);
+    revealTimer = setTimeout(() => { if (storyStep === 1) showStep(2); }, 3800);
   }));
   $("revealBox").addEventListener("click", () => { if (storyStep === 1) showStep(2); });
 
