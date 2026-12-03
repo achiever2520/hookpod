@@ -263,8 +263,8 @@
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   /* 시트(인증·로그인 유도) */
-  .sheet-bg { position: fixed; inset: 0; background: rgba(8,10,16,.55); z-index: 200; display: flex; align-items: flex-end; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .22s; }
-  .sheet-bg.open { opacity: 1; pointer-events: auto; }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(8,10,16,.55); z-index: 200; display: flex; align-items: flex-end; justify-content: center; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .22s, visibility .22s; }
+  .sheet-bg.open { opacity: 1; visibility: visible; pointer-events: auto; }
   .sheet {
     width: 100%; max-width: 520px; background: var(--surface); color: var(--text);
     border-radius: 22px 22px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
