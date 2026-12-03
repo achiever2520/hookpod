@@ -9,6 +9,9 @@
 </style>
 </head>
 <body>
-<iframe id="phone" src="./index.html" title="HOOKPOD mobile preview" width="390" height="844"></iframe>
+<iframe id="phone" src="about:blank" title="HOOKPOD mobile preview" width="390" height="844"></iframe>
+<script>
+  document.getElementById("phone").src = "./index.html?b=" + Date.now();
+</script>
 </body>
 </html>
