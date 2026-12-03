@@ -138,7 +138,7 @@
   .stage .sbody { font-size: 14px; white-space: pre-line; word-break: break-word; }
   .stage textarea {
     width: 100%; border: 0; background: transparent; color: var(--text); font-family: inherit;
-    font-size: 14px; line-height: 1.55; resize: vertical; padding: 0; display: block;
+    font-size: 14px; line-height: 1.55; resize: none; padding: 0; display: block;
   }
   .stage textarea:focus { outline: none; }
   .stage.script { background: var(--surface); border: 1px solid var(--line); }
@@ -225,6 +225,7 @@
   .me-v a { color: var(--accent-text); text-decoration: none; }
   .me-actions { display: flex; gap: 8px; margin-top: 14px; }
   .me-actions > * { flex: 1; }
+  .me-actions .btn-line { font-size: 12.8px; padding: 0 8px; white-space: nowrap; }
   details.more { border: 1px solid var(--line); border-radius: 16px; padding: 0 16px; margin-top: 12px; }
   details.more > summary { list-style: none; cursor: pointer; padding: 15px 0; font-size: 13.5px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
   details.more > summary::-webkit-details-marker { display: none; }
@@ -289,9 +290,9 @@
   }
   .prompter.open { display: flex; }
   .p-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.14); }
-  .p-bar .pt { font-size: 14.5px; font-weight: 800; }
+  .p-bar .pt { font-size: 14.5px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 62vw; }
   .p-bar .ps { font-size: 11px; color: #9aa3b5; }
-  .p-close { border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; }
+  .p-close { border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; flex: 0 0 auto; }
   .cam { position: relative; flex: 1; display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,.16); border-radius: 18px; margin: 12px 0; overflow: hidden; background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.45)); }
   .cam-hud { display: flex; justify-content: space-between; padding: 9px 13px; font-size: 11px; color: #cfd6e6; background: rgba(0,0,0,.3); }
   .rec { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ff4d4f; margin-right: 5px; animation: blink 1.4s infinite; }
@@ -325,7 +326,8 @@
   .st { display: none; flex: 1; flex-direction: column; justify-content: flex-start; min-height: 0; }
   .st.on { display: flex; animation: stIn .45s cubic-bezier(.22,1,.36,1); }
   #st1 { justify-content: center; }
-  #st3, #st4, #st5 { padding: 10px 0 12px; }
+  #st3 { padding-top: 16px; }
+  #st4, #st5 { padding: 10px 0 12px; }
   @keyframes stIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
   /* 1. A/B 퀴즈 */
@@ -365,8 +367,8 @@
 
   /* 2. 3단 스토리 애니메이션 */
   .scene-stage { position: relative; flex: 1; min-height: 330px; display: flex; align-items: center; justify-content: center; }
-  .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0; opacity: 0; transform: scale(.96); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
-  .scene.on { opacity: 1; transform: none; pointer-events: auto; }
+  .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0; opacity: 0; transform: scale(.98); transition: opacity .28s ease, transform .28s ease; pointer-events: none; }
+  .scene.on { opacity: 1; transform: none; pointer-events: auto; transition: opacity .45s ease .16s, transform .45s ease .16s; }
   .scene svg { width: min(72vw, 286px); height: auto; display: block; overflow: visible; }
   .scene-cap { margin-top: 22px; font-size: 19px; font-weight: 800; line-height: 1.48; text-align: center; letter-spacing: -0.035em; }
   .scene-cap b { color: #c0abff; }
@@ -377,10 +379,10 @@
   .tap-hint { text-align: center; font-size: 11.5px; color: rgba(255,255,255,.34); margin-top: 12px; }
 
   /* 배지 클라우드 */
-  .scene-4 { justify-content: flex-start; padding-top: 4px; }
-  .badges-lead { font-size: 15px; line-height: 1.68; font-weight: 700; letter-spacing: -0.03em; margin: 0 0 4px; text-align: center; }
+  .scene-4 { justify-content: flex-start; padding-top: 2px; }
+  .badges-lead { font-size: 13.5px; line-height: 1.62; font-weight: 700; letter-spacing: -0.03em; margin: 0 0 6px; text-align: center; color: rgba(255,255,255,.9); }
   .badges-lead b { color: #c0abff; }
-  .cloud { position: relative; width: 100%; max-width: 340px; height: 322px; margin: 6px auto 0; }
+  .cloud { position: relative; flex: 1; width: 100%; max-width: 330px; min-height: 286px; margin: 4px auto 0; }
   .fb {
     position: absolute; padding: 9px 13px; border-radius: 13px; font-size: 12.5px; font-weight: 800; white-space: nowrap;
     background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.2); color: #fff;
@@ -608,8 +610,8 @@
         <span class="me-k">데이터</span><span class="me-v" id="syncState">이 기기에 저장 중</span>
       </div>
       <div class="me-actions">
-        <button class="btn-line" id="syncBtn" type="button">☁️ 지금 동기화</button>
-        <button class="btn-line" id="replayStoryBtn" type="button">처음부터 다시 보기</button>
+        <button class="btn-line" id="syncBtn" type="button">☁️ 동기화</button>
+        <button class="btn-line" id="replayStoryBtn" type="button">🪝 스토리 다시 보기</button>
       </div>
     </div>
 
@@ -867,7 +869,7 @@
 
         <!-- 장면 4: 배지 -->
         <div class="scene scene-4" data-scene="4">
-          <p class="badges-lead">SNS에서는 정말 상상도 하지 못한 방식으로 돈을 벌고 있고,<br>이걸 아는 <b>많은 생산자들</b>이 이런 방법으로 벌고 있어요!</p>
+          <p class="badges-lead">SNS에서는 정말 상상도 하지 못한 방식으로 돈을 벌고 있고, 이걸 아는 <b>많은 생산자들</b>이 이런 방법으로 벌고 있어요!</p>
           <div class="cloud" id="cloud"></div>
         </div>
       </div>
@@ -1322,7 +1324,7 @@
   function openVerify() {
     const inp = $("verifyInput");
     if (!inp.value && profile.insta) {
-      const h = profile.insta.replace(/^https?:\/\/(www\.)?instagram\.com\/?/, "").replace(/\/$/, "");
+      const h = profile.insta.replace(/^https?:\/\/(www\.)?instagram\.com\/?/, "").replace(/^@/, "").replace(/\/$/, "");
       inp.value = "https://www.instagram.com/" + h;
     }
     openSheet("verifySheet");
@@ -1357,7 +1359,7 @@
     const today = new Date().toDateString();
     if (store.get(K.NUDGE) === today) return;
     store.set(K.NUDGE, today);
-    setTimeout(() => openSheet("nudgeSheet"), 700);
+    setTimeout(() => openSheet("nudgeSheet"), 1500);
   }
   $("nudgeLater").addEventListener("click", () => closeSheet("nudgeSheet"));
   $("nudgeLogin").addEventListener("click", () => { closeSheet("nudgeSheet"); openStory(3, "view"); });
