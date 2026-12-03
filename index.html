@@ -403,9 +403,16 @@
   .auth-wrap { width: 100%; }
   .auth-wrap h2 { font-size: 24px; line-height: 1.36; font-weight: 800; letter-spacing: -0.045em; margin: 0 0 8px; }
   .auth-wrap .asub { font-size: 13px; color: rgba(255,255,255,.6); margin: 0 0 20px; line-height: 1.55; }
-  .a-tabs { display: flex; gap: 4px; background: rgba(255,255,255,.07); border-radius: 13px; padding: 4px; margin-bottom: 14px; }
+  .a-tabs { display: flex; gap: 4px; background: rgba(255,255,255,.07); border-radius: 13px; padding: 4px; margin-bottom: 12px; }
   .a-tab { flex: 1; border: 0; background: transparent; color: rgba(255,255,255,.6); font-size: 13px; font-weight: 800; padding: 9px; border-radius: 10px; }
   .a-tab.on { background: rgba(255,255,255,.95); color: #21163f; }
+  .a-kakao {
+    width: 100%; height: 52px; border: 0; border-radius: 14px; background: #FEE500; color: #191600;
+    font-size: 15px; font-weight: 800; letter-spacing: -0.01em;
+    display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px;
+  }
+  .a-kakao:active { filter: brightness(.96); }
+  .a-kakao svg { width: 18px; height: 18px; flex: 0 0 auto; }
   .f-in {
     width: 100%; height: 51px; border-radius: 14px; border: 1px solid rgba(255,255,255,.18);
     background: rgba(255,255,255,.07); color: #fff; padding: 0 15px; font-family: inherit; font-size: 15px; margin-bottom: 8px;
@@ -413,9 +420,9 @@
   .f-in::placeholder { color: rgba(255,255,255,.36); }
   .f-in:focus { outline: 2px solid #8b6eff; outline-offset: -2px; }
   .a-submit { width: 100%; height: 53px; border: 0; border-radius: 14px; background: #fff; color: #21163f; font-size: 15.5px; font-weight: 800; margin-top: 4px; }
-  .a-or { display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,.35); font-size: 11.5px; margin: 14px 0; }
+  .a-or { display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,.35); font-size: 11.5px; margin: 14px 0 12px; }
   .a-or::before, .a-or::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.14); }
-  .a-google { width: 100%; height: 51px; border-radius: 14px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; font-size: 14.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .a-google { width: 100%; height: 51px; border-radius: 14px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font-size: 14.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; }
   .a-google .g { width: 19px; height: 19px; border-radius: 50%; background: #fff; color: #4285f4; font-size: 12px; font-weight: 900; display: grid; place-items: center; }
   .a-msg { font-size: 12px; min-height: 17px; margin: 10px 0 0; color: #ffb4a2; line-height: 1.5; }
   .a-msg.ok { color: #63e6be; }
@@ -889,6 +896,12 @@
       <div class="auth-wrap">
         <h2>훅팟에 오신 걸<br>환영해요</h2>
         <p class="asub">계정을 만들면 기획·주간 보드·훅 코인이<br>어디서든 이어져요.</p>
+        <button class="a-kakao" id="kakaoBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#191600" d="M12 3C6.9 3 2.8 6.2 2.8 10.1c0 2.5 1.6 4.7 4.1 6.1l-1 3.6c-.1.3.2.6.5.4l4.3-2.8c.4.1.9.1 1.3.1 5.1 0 9.2-3.2 9.2-7.1S17.1 3 12 3Z"/></svg>
+          카카오로 계속하기
+        </button>
+        <button class="a-google" id="googleBtn" type="button"><span class="g">G</span> Google로 계속하기</button>
+        <div class="a-or"><span>또는 이메일로</span></div>
         <div class="a-tabs">
           <button class="a-tab on" data-auth="signup" type="button">회원가입</button>
           <button class="a-tab" data-auth="login" type="button">로그인</button>
@@ -898,8 +911,6 @@
           <input class="f-in" type="password" id="authPw" placeholder="비밀번호 (6자 이상)" autocomplete="new-password" />
           <button class="a-submit" id="authSubmit" type="submit">시작하기</button>
         </form>
-        <div class="a-or"><span>또는</span></div>
-        <button class="a-google" id="googleBtn" type="button"><span class="g">G</span> Google로 계속하기</button>
         <p class="a-msg" id="authMsg"></p>
         <button class="a-guest" id="guestBtn" type="button">게스트로 먼저 둘러보기</button>
       </div>
@@ -1499,7 +1510,7 @@
   /* ════════════════════ Supabase ════════════════════ */
   let sbClient = null, authUser = null, syncBusy = false, tableState = "unknown";
   let authMode = "signup";
-  const providers = { google: null };
+  const providers = { google: null, kakao: null };
 
   try {
     if (window.supabase && typeof window.supabase.createClient === "function") {
@@ -1512,7 +1523,7 @@
   (async function checkProviders() {
     try {
       const r = await fetch(SB_URL + "/auth/v1/settings", { headers: { apikey: SB_KEY } });
-      if (r.ok) { const j = await r.json(); providers.google = !!((j.external || {}).google); }
+      if (r.ok) { const j = await r.json(); providers.google = !!((j.external || {}).google); providers.kakao = !!((j.external || {}).kakao); }
     } catch (e) { providers.google = null; }
   })();
 
@@ -1595,7 +1606,7 @@
     if (/already registered|already been registered/i.test(m)) return "이미 가입된 이메일이에요. '로그인'으로 들어와 주세요.";
     if (/password/i.test(m) && /(6|least|short)/i.test(m)) return "비밀번호는 6자 이상으로 정해주세요.";
     if (/rate limit|too many requests/i.test(m)) return "요청이 너무 많았어요. 1~2분 뒤 다시 시도해 주세요.";
-    if (/provider is not enabled|unsupported provider/i.test(m)) return "Google 로그인이 아직 준비 중이에요. 이메일로 가입해 주세요!";
+    if (/provider is not enabled|unsupported provider/i.test(m)) return "이 로그인은 아직 준비 중이에요. 아래 이메일로 가입해 주세요!";
     if (/failed to fetch|network/i.test(m)) return "네트워크 연결을 확인하고 다시 시도해 주세요.";
     return m || "잠시 후 다시 시도해 주세요.";
   }
@@ -1640,6 +1651,17 @@
     if (storyMode === "onboard") showStep(4);
     else { closeStory(); toast("🪝 로그인 완료! 기록이 계정에 저장돼요."); }
   }
+
+  $("kakaoBtn").addEventListener("click", async () => {
+    const msg = $("authMsg");
+    msg.className = "a-msg";
+    if (!sbClient) { msg.textContent = "로그인 서버를 불러오지 못했어요."; return; }
+    if (providers.kakao === false) { msg.textContent = "카카오 로그인은 아직 준비 중이에요. 아래 이메일로 가입해 주세요!"; return; }
+    try {
+      const { error } = await sbClient.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo: "https://achiever2520.github.io/hookpod/" } });
+      if (error) throw error;
+    } catch (err) { msg.textContent = humanize(err && err.message); }
+  });
 
   $("googleBtn").addEventListener("click", async () => {
     const msg = $("authMsg");
