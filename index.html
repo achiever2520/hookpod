@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="훅팟" />
 <link rel="manifest" href="manifest.webmanifest" />
+<link rel="preload" as="image" href="assets/scene1_consumer.webp" type="image/webp" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
@@ -370,34 +371,140 @@
   }
   .reveal-note b { color: #c0abff; }
 
-  /* 2. 3단 스토리 애니메이션 */
-  .scene-stage { position: relative; flex: 1; min-height: 330px; display: flex; align-items: center; justify-content: center; }
-  .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0; opacity: 0; transform: scale(.98); transition: opacity .28s ease, transform .28s ease; pointer-events: none; }
-  .scene.on { opacity: 1; transform: none; pointer-events: auto; transition: opacity .45s ease .16s, transform .45s ease .16s; }
-  .scene svg { width: min(72vw, 286px); height: auto; display: block; overflow: visible; }
-  .scene-cap { margin-top: 22px; font-size: 19px; font-weight: 800; line-height: 1.48; text-align: center; letter-spacing: -0.035em; }
-  .scene-cap b { color: #c0abff; }
-  .scene-cap .dim { color: rgba(255,255,255,.45); font-weight: 700; }
-  .s-bars { display: flex; gap: 5px; justify-content: center; margin-top: 20px; }
-  .s-bars i { width: 26px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.16); }
+  /* 2. 3D 스토리 씬 (토스식) */
+  .scene-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; perspective: 1100px; }
+  .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: scale(.965) translateY(6px); transition: opacity .3s ease, transform .3s ease; pointer-events: none; }
+  .scene.on { opacity: 1; transform: none; pointer-events: auto; transition: opacity .5s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1); }
+
+  .art { position: relative; width: min(80vw, 308px); aspect-ratio: 1; isolation: isolate; animation: artFloat 8s cubic-bezier(.42,0,.58,1) infinite; }
+  .art::before {
+    content: ""; position: absolute; inset: -18% -14%; border-radius: 50%; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle at 50% 52%, rgba(139,110,255,.6), rgba(108,71,255,.18) 46%, transparent 70%);
+    filter: blur(28px); opacity: .9;
+  }
+  .art-zoom { position: absolute; inset: 0; border-radius: 34px; overflow: hidden; box-shadow: 0 34px 64px -22px rgba(4,3,12,.92), 0 0 0 1px rgba(255,255,255,.07); }
+  .scene.on .art-zoom { animation: kenburns 9s cubic-bezier(.22,1,.36,1) both; }
+  .art-zoom picture, .art-zoom img { display: block; width: 100%; height: 100%; }
+  .art-zoom img { object-fit: cover; transform: translate3d(var(--px,0px), var(--py,0px), 0) scale(1.05); transition: transform .7s cubic-bezier(.22,1,.36,1); }
+  .art::after {
+    content: ""; position: absolute; inset: 0; border-radius: 34px; pointer-events: none;
+    background:
+      radial-gradient(80% 68% at 50% 42%, transparent 48%, rgba(8,6,16,.5) 100%),
+      linear-gradient(180deg, rgba(9,7,18,.3) 0%, transparent 24%, transparent 68%, rgba(7,5,14,.6) 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), inset 0 1px 0 rgba(255,255,255,.13);
+  }
+  @keyframes kenburns { from { transform: scale(1.01); } to { transform: scale(1.12); } }
+  @keyframes artFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+
+  .scene-cap { margin-top: 26px; font-size: 20.5px; font-weight: 800; line-height: 1.44; text-align: center; letter-spacing: -0.045em; color: #fff; }
+  .scene-cap > span { display: block; opacity: 0; transform: translateY(13px); filter: blur(8px); }
+  .scene.on .scene-cap > span { animation: capIn .72s cubic-bezier(.22,1,.36,1) forwards; }
+  .scene.on .scene-cap > span:nth-child(1) { animation-delay: .2s; }
+  .scene.on .scene-cap > span:nth-child(2) { animation-delay: .33s; }
+  @keyframes capIn { to { opacity: 1; transform: none; filter: blur(0); } }
+  .scene-cap b { color: #c3b1ff; }
+  .scene-cap .dim { color: rgba(255,255,255,.42); font-weight: 700; }
+
+  .s-bars { display: flex; gap: 5px; justify-content: center; margin-top: 22px; }
+  .s-bars i { width: 26px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.16); transition: background .4s ease; }
   .s-bars i.on { background: #fff; }
   .tap-hint { text-align: center; font-size: 11.5px; color: rgba(255,255,255,.34); margin-top: 12px; }
 
-  /* 배지 클라우드 */
-  .scene-4 { justify-content: center; padding-top: 0; }
-  .badges-lead { font-size: 13.5px; line-height: 1.62; font-weight: 700; letter-spacing: -0.03em; margin: 0 0 8px; text-align: center; color: rgba(255,255,255,.9); }
-  .badges-lead b { color: #c0abff; }
-  .cloud { position: relative; flex: none; width: 100%; max-width: 332px; height: 344px; margin: 4px auto 0; }
-  .fb {
-    position: absolute; padding: 10px 14px; border-radius: 13px; font-size: 13px; font-weight: 800; white-space: nowrap;
-    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.2); color: #fff;
-    animation: floaty 5.2s ease-in-out infinite; will-change: transform;
+  /* 글래스 UI 공통 */
+  .glass {
+    background: linear-gradient(152deg, rgba(255,255,255,.19), rgba(255,255,255,.06));
+    border: 1px solid rgba(255,255,255,.2);
+    -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
+    box-shadow: 0 10px 24px rgba(3,2,9,.42), inset 0 1px 0 rgba(255,255,255,.26);
+    color: #fff;
   }
-  .fb.v { border-color: rgba(139,110,255,.65); background: rgba(108,71,255,.2); }
-  .fb.g { border-color: rgba(99,230,190,.5); background: rgba(32,201,151,.14); }
-  .fb.o { border-color: rgba(255,169,77,.5); background: rgba(255,146,43,.13); }
-  @keyframes floaty { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-9px) rotate(1.4deg); } }
-  .story-cta { margin-top: 4px; }
+
+  /* 장면 1 — 릴스 HUD */
+  .ov { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .scene.on .ov1 { animation: hudFade 4.3s cubic-bezier(.22,1,.36,1) forwards; }
+  @keyframes hudFade {
+    0% { opacity: 0; transform: translateY(10px) scale(.97); filter: blur(9px); }
+    16%, 64% { opacity: 1; transform: none; filter: blur(0); }
+    100% { opacity: 0; transform: translateY(-8px) scale(1.01); filter: blur(7px); }
+  }
+  .ov1 .rl-top { position: absolute; top: 15px; left: 15px; display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; font-size: 11.5px; font-weight: 800; letter-spacing: -.01em; }
+  .rl-top .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c7a; box-shadow: 0 0 10px #ff5c7a; }
+  .rl-top em { font-style: normal; color: rgba(255,255,255,.55); font-weight: 700; }
+  .ov1 .rail { position: absolute; right: 13px; bottom: 62px; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+  .rail .r { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 800; color: rgba(255,255,255,.94); text-shadow: 0 1px 8px rgba(0,0,0,.55); }
+  .rail .r svg { width: 21px; height: 21px; filter: drop-shadow(0 2px 8px rgba(0,0,0,.45)); }
+  .rail .heart svg { color: #ff5c7a; }
+  .ov1 .cap { position: absolute; left: 15px; right: 62px; bottom: 17px; font-size: 12px; font-weight: 800; color: rgba(255,255,255,.94); line-height: 1.4; text-shadow: 0 1px 10px rgba(0,0,0,.7); }
+  .ov1 .cap small { display: block; font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,.5); margin-top: 3px; text-shadow: none; }
+  .hfl { position: absolute; right: 24px; bottom: 98px; font-size: 15px; color: #ff7b98; opacity: 0; text-shadow: 0 0 14px rgba(255,92,122,.8); animation: hfl 2.8s cubic-bezier(.3,0,.6,1) infinite; }
+  @keyframes hfl { 0% { opacity: 0; transform: translateY(0) scale(.5); } 22% { opacity: 1; } 100% { opacity: 0; transform: translateY(-96px) scale(1.15); } }
+
+  /* 장면 2 — REC · 4단 대본 */
+  .ov2 .rec { position: absolute; top: 15px; left: 15px; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800; letter-spacing: .03em; }
+  .rec .rd { width: 7px; height: 7px; border-radius: 50%; background: #ff4d4f; box-shadow: 0 0 10px rgba(255,77,79,.9); animation: blink 1.4s infinite; }
+  .rec .tm { color: rgba(255,255,255,.72); font-variant-numeric: tabular-nums; }
+  .ov2 .script { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .sc-card { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 13px; font-size: 11px; font-weight: 800; letter-spacing: -.02em; color: rgba(255,255,255,.95); opacity: 0; transform: translateY(16px) scale(.92); }
+  .sc-card b { font-size: 9px; font-weight: 900; letter-spacing: .07em; padding: 3px 6px; border-radius: 6px; background: rgba(139,110,255,.34); color: #dccfff; flex: 0 0 auto; }
+  .sc-card:nth-child(2) b { background: rgba(99,230,190,.22); color: #90f0d4; }
+  .sc-card:nth-child(3) b { background: rgba(255,169,77,.22); color: #ffcf9a; }
+  .sc-card:nth-child(4) b { background: rgba(255,255,255,.18); color: #e7e9f2; }
+  .scene.on .sc-card { animation: snapIn .66s cubic-bezier(.22,1.34,.36,1) forwards; }
+  .scene.on .sc-card:nth-child(1) { animation-delay: .55s; }
+  .scene.on .sc-card:nth-child(2) { animation-delay: .85s; }
+  .scene.on .sc-card:nth-child(3) { animation-delay: 1.15s; }
+  .scene.on .sc-card:nth-child(4) { animation-delay: 1.45s; }
+  @keyframes snapIn { 0% { opacity: 0; transform: translateY(20px) scale(.9); filter: blur(6px); } 62% { opacity: 1; } 100% { opacity: 1; transform: none; filter: blur(0); } }
+
+  /* 장면 3 — 입금 푸시 알림 */
+  .ov3 { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 11px; }
+  .noti { display: flex; align-items: center; gap: 11px; padding: 10px 13px; border-radius: 18px; background: rgba(255,255,255,.975); color: #0f1117; box-shadow: 0 16px 32px -10px rgba(0,0,0,.62); opacity: 0; transform: translateY(24px) scale(.84); }
+  .noti .ic { width: 33px; height: 33px; border-radius: 11px; display: grid; place-items: center; font-size: 16px; flex: 0 0 auto; background: linear-gradient(140deg,#9b7bff,#5f3dff); box-shadow: 0 6px 14px rgba(108,71,255,.32); }
+  .noti .tt { flex: 1; min-width: 0; }
+  .noti .tt b { display: block; font-size: 11.5px; font-weight: 900; letter-spacing: -.025em; color: #161a23; }
+  .noti .tt span { display: block; font-size: 9.5px; font-weight: 700; color: #8b93a3; margin-top: 2px; }
+  .noti .amt { font-size: 13px; font-weight: 900; letter-spacing: -.04em; color: #04a878; white-space: nowrap; text-align: right; }
+  .noti .amt small { display: block; font-size: 8.5px; font-weight: 800; color: #b0b6c2; letter-spacing: 0; margin-top: 1px; }
+  .scene.on .noti { animation: notiPop .74s cubic-bezier(.2,1.42,.4,1) forwards; }
+  .scene.on .noti:nth-child(1) { animation-delay: .42s; }
+  .scene.on .noti:nth-child(2) { animation-delay: .92s; }
+  .scene.on .noti:nth-child(3) { animation-delay: 1.42s; }
+  @keyframes notiPop { 0% { opacity: 0; transform: translateY(28px) scale(.8); filter: blur(9px); } 58% { opacity: 1; transform: translateY(-5px) scale(1.025); filter: blur(0); } 100% { opacity: 1; transform: none; filter: blur(0); } }
+
+  /* 장면 4 — 글래스 듀얼 마퀴 */
+  .scene-4 { justify-content: center; padding-top: 0; }
+  .badges-lead { font-size: 13.5px; line-height: 1.62; font-weight: 700; letter-spacing: -0.03em; margin: 0 0 22px; text-align: center; color: rgba(255,255,255,.82); }
+  .badges-lead b { color: #c3b1ff; }
+  .marq-wrap { width: 100%; margin: 0 -22px; }
+  .marq {
+    overflow: hidden; padding: 6px 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 13%, #000 87%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 13%, #000 87%, transparent 100%);
+  }
+  .marq-track { display: flex; width: max-content; animation: marqL 26s linear infinite; will-change: transform; }
+  .marq .seq { display: flex; gap: 10px; padding-right: 10px; }
+  .marq.r .marq-track { animation-name: marqR; animation-duration: 31s; }
+  .marq:hover .marq-track, .marq:active .marq-track { animation-play-state: paused; }
+  @keyframes marqL { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes marqR { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+  .pill {
+    display: inline-flex; align-items: center; gap: 9px; padding: 9px 15px 9px 10px; border-radius: 999px; white-space: nowrap;
+    background: linear-gradient(152deg, rgba(255,255,255,.17), rgba(255,255,255,.05));
+    border: 1px solid rgba(255,255,255,.17);
+    -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.26), 0 8px 20px rgba(3,2,9,.34);
+    transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s, border-color .3s;
+  }
+  .pill .pi { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; font-size: 14px; background: rgba(255,255,255,.13); box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
+  .pill .pn { font-size: 12.5px; font-weight: 800; letter-spacing: -.03em; color: #fff; }
+  .pill .pp { font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,.52); }
+  .pill .pp::before { content: "·"; margin-right: 5px; opacity: .7; }
+  .pill:hover, .pill:active, .pill:focus-visible {
+    transform: translateY(-2px) scale(1.045); outline: none;
+    border-color: rgba(172,150,255,.7);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 0 0 1px rgba(139,110,255,.45), 0 16px 34px rgba(108,71,255,.46);
+  }
+  .story-cta { margin-top: 22px; }
 
   /* 3. 로그인 */
   .auth-wrap { width: 100%; }
@@ -461,51 +568,41 @@
   .shake { animation: shake .4s; }
   @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
 
-  /* 5. 병목 */
+  /* 5. 병목 — 토스식 스택 카드 */
   .bn-head h2 { font-size: 19px; line-height: 1.5; font-weight: 800; letter-spacing: -0.035em; margin: 0 0 8px; }
   .bn-head h2 .hl { color: #63e6be; }
-  .bn-head p { font-size: 13px; color: rgba(255,255,255,.62); line-height: 1.6; margin: 0 0 6px; }
-  .bn-list { margin: 16px 0 6px; }
+  .bn-head p { font-size: 13px; color: rgba(255,255,255,.6); line-height: 1.6; margin: 0 0 6px; }
+  .bn-list { margin: 18px 0 6px; display: flex; flex-direction: column; gap: 9px; }
   .bn {
-    display: flex; gap: 12px; align-items: flex-start; background: rgba(255,255,255,.06);
-    border: 1px solid rgba(255,255,255,.11); border-radius: 16px; padding: 13px 14px; margin-bottom: 8px;
-    opacity: 0; transform: translateY(14px);
+    display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left;
+    font-family: inherit; color: #fff; cursor: pointer;
+    background: linear-gradient(154deg, rgba(255,255,255,.115), rgba(255,255,255,.045));
+    border: 1px solid rgba(255,255,255,.15); border-radius: 18px; padding: 14px 15px;
+    box-shadow: 0 16px 32px -16px rgba(3,2,9,.72), inset 0 1px 0 rgba(255,255,255,.16);
+    opacity: 0; transform: translateY(26px) scale(.95);
+    transition: transform .5s cubic-bezier(.22,1,.36,1), translate .45s cubic-bezier(.22,1,.36,1), box-shadow .35s, border-color .35s, background .35s;
   }
-  .bn.in { animation: bnIn .5s cubic-bezier(.22,1,.36,1) forwards; }
-  @keyframes bnIn { to { opacity: 1; transform: none; } }
-  .bn .n { width: 24px; height: 24px; border-radius: 8px; background: rgba(255,255,255,.12); display: grid; place-items: center; font-size: 11.5px; font-weight: 800; flex: 0 0 auto; }
-  .bn .p { font-size: 13px; font-weight: 800; color: #ffc9c9; line-height: 1.45; letter-spacing: -0.02em; }
-  .bn .s { font-size: 12px; color: #8ee9cb; line-height: 1.5; margin-top: 3px; }
+  .bn.in { animation: bnIn .72s cubic-bezier(.22,1.3,.36,1) forwards; }
+  @keyframes bnIn { 0% { opacity: 0; transform: translateY(28px) scale(.93); filter: blur(8px); } 62% { opacity: 1; } 100% { opacity: 1; transform: none; filter: blur(0); } }
+  .bn.on {
+    border-color: rgba(139,110,255,.62);
+    background: linear-gradient(154deg, rgba(139,110,255,.26), rgba(108,71,255,.1));
+    box-shadow: 0 20px 44px -16px rgba(108,71,255,.6), inset 0 1px 0 rgba(255,255,255,.24), 0 0 0 1px rgba(139,110,255,.2);
+    translate: 0 -2px;
+  }
+  .bn .n {
+    width: 25px; height: 25px; border-radius: 9px; background: rgba(255,255,255,.13); display: grid; place-items: center;
+    font-size: 11.5px; font-weight: 900; flex: 0 0 auto; transition: background .3s, color .3s;
+  }
+  .bn.on .n { background: rgba(139,110,255,.55); color: #fff; }
+  .bn .bd { min-width: 0; }
+  .bn .p { display: block; font-size: 13px; font-weight: 800; color: #ffc9c9; line-height: 1.45; letter-spacing: -0.02em; }
+  .bn .s { display: block; font-size: 12px; color: #8ee9cb; line-height: 1.5; margin-top: 4px; }
   .bn .s b { color: #fff; font-weight: 800; }
-  .bn-final { margin-top: 14px; opacity: 0; }
+  .bn-final { margin-top: 16px; opacity: 0; }
   .bn-final.in { animation: lineIn .6s forwards; }
   .bn-final p { font-size: 14.5px; line-height: 1.68; color: rgba(255,255,255,.86); margin: 0 0 18px; letter-spacing: -0.02em; }
   .bn-final p b { color: #fff; }
-
-  /* ── 스토리 SVG 애니메이션 ── */
-  .bob { animation: bob 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-  .reels-scroll { animation: reels 2.6s linear infinite; }
-  @keyframes reels { from { transform: translateY(0); } to { transform: translateY(-28px); } }
-  .hrt { animation: hrt 2.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-  @keyframes hrt { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px) scale(1.15); } }
-  .glow { animation: glow 3s ease-in-out infinite; }
-  @keyframes glow { 0%,100% { opacity: .35; } 50% { opacity: .8; } }
-  .hand-wave { animation: wave 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 20% 80%; }
-  @keyframes wave { 0%,100% { transform: rotate(0); } 35% { transform: rotate(9deg); } 70% { transform: rotate(-4deg); } }
-  .ring-rays { animation: spin 9s linear infinite; transform-box: fill-box; transform-origin: center; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .sbar { animation: sbar 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
-  .sbar:nth-child(2) { animation-delay: .35s; }
-  .sbar:nth-child(3) { animation-delay: .7s; }
-  @keyframes sbar { 0%,100% { transform: scaleX(.35); opacity: .55; } 50% { transform: scaleX(1); opacity: 1; } }
-  .coin { animation: coin 3.2s ease-in infinite; transform-box: fill-box; transform-origin: center; }
-  .coin.c2 { animation-delay: .8s; } .coin.c3 { animation-delay: 1.6s; } .coin.c4 { animation-delay: 2.3s; }
-  @keyframes coin { 0% { opacity: 0; transform: translateY(10px) scale(.7); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-64px) scale(1.05); } }
-  .rise { animation: rise 2.8s ease-out infinite; transform-box: fill-box; transform-origin: left bottom; }
-  @keyframes rise { 0% { transform: scaleY(.15); opacity: .5; } 70% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 1; } }
-  .twinkle { animation: twinkle 2s ease-in-out infinite; }
-  @keyframes twinkle { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
@@ -741,148 +838,81 @@
       </div>
     </section>
 
-    <!-- STEP 2: 3단 스토리 애니메이션 -->
+    <!-- STEP 2: 3D 스토리 씬 -->
     <section class="st" id="st2">
       <div class="scene-stage" id="sceneStage">
-        <!-- 장면 1 -->
+        <!-- 장면 1 · 소비자 -->
         <div class="scene on" data-scene="1">
-          <svg viewBox="0 0 320 240" aria-hidden="true">
-            <ellipse cx="160" cy="206" rx="132" ry="18" fill="#6c47ff" opacity=".16"/>
-            <!-- 침대 -->
-            <rect x="42" y="168" width="236" height="40" rx="12" fill="#2b2444"/>
-            <rect x="58" y="150" width="52" height="26" rx="12" fill="#3d3466"/>
-            <path d="M104 174h160a12 12 0 0 1 12 12v22h-172v-34Z" fill="#4b3f7d"/>
-            <!-- 사람 -->
-            <g class="bob">
-              <circle cx="112" cy="150" r="13" fill="#f0c9a8"/>
-              <path d="M101 142c2-10 20-10 22 0 1 6-3 8-11 8s-12-2-11-8Z" fill="#2a2140"/>
-              <rect x="104" y="161" width="132" height="16" rx="8" fill="#f0c9a8" opacity=".92"/>
-              <g class="hand-wave">
-                <rect x="176" y="140" width="40" height="11" rx="5.5" fill="#f0c9a8" transform="rotate(-16 176 140)"/>
-              </g>
-            </g>
-            <!-- 폰 -->
-            <g>
-              <rect x="206" y="92" width="54" height="90" rx="11" fill="#131020" stroke="#7c5cff" stroke-width="2"/>
-              <rect x="211" y="98" width="44" height="78" rx="8" fill="#1c1734"/>
-              <ellipse class="glow" cx="233" cy="140" rx="26" ry="34" fill="#6c47ff" opacity=".3"/>
-              <g class="reels-scroll">
-                <rect x="215" y="102" width="36" height="26" rx="6" fill="#8b6eff"/>
-                <rect x="215" y="132" width="36" height="26" rx="6" fill="#63e6be"/>
-                <rect x="215" y="162" width="36" height="26" rx="6" fill="#ff9f68"/>
-                <rect x="215" y="192" width="36" height="26" rx="6" fill="#8b6eff"/>
-              </g>
-              <path d="M247 172c0-2.6 2.1-4.7 4.7-4.7s4.7 2.1 4.7 4.7c0 3.4-4.7 6.9-4.7 6.9s-4.7-3.5-4.7-6.9Z" fill="#ff7ba0"/>
-            </g>
-            <!-- 좋아요 -->
-            <g fill="#ff8fab" font-size="13" font-weight="700">
-              <text class="hrt" x="250" y="82">♥</text>
-              <text class="hrt" x="264" y="74" style="animation-delay:.9s">♥</text>
-              <text class="hrt" x="240" y="70" style="animation-delay:1.7s">♥</text>
-            </g>
-            <text x="52" y="96" font-size="11.5" fill="rgba(255,255,255,.42)" font-weight="700">02:47</text>
-            <text x="52" y="114" font-size="11" fill="rgba(255,255,255,.26)" font-weight="600">내일도 뭐 올릴지 모름…</text>
-          </svg>
-          <div class="scene-cap">우리는 지금까지<br><span class="dim">소비자의 시야로</span> 살았지만</div>
+          <div class="art" data-parallax>
+            <div class="art-zoom">
+              <picture>
+                <source type="image/webp" srcset="assets/scene1_consumer.webp" />
+                <img src="assets/scene1_consumer.png" alt="어두운 방 침대에서 스마트폰 릴스를 멍하니 보는 모습" width="760" height="760" decoding="async" />
+              </picture>
+            </div>
+            <div class="ov ov1">
+              <div class="rl-top glass"><span class="dot"></span>Reels <em>· For You</em></div>
+              <span class="hfl" style="animation-delay:0s">♥</span>
+              <span class="hfl" style="right:34px;animation-delay:.9s">♥</span>
+              <span class="hfl" style="animation-delay:1.8s">♥</span>
+              <div class="rail">
+                <span class="r heart"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.7S4.2 15.9 2.4 11.5A5.4 5.4 0 0 1 12 5.8a5.4 5.4 0 0 1 9.6 5.7c-1.8 4.4-9.6 9.2-9.6 9.2Z"/></svg>1,204</span>
+                <span class="r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.6a7.9 7.9 0 0 1-11.5 7.1L4.2 20l1.4-5A7.9 7.9 0 1 1 21 11.6Z"/></svg>38</span>
+                <span class="r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v7h16v-7M12 4v10M8 8l4-4 4 4"/></svg></span>
+              </div>
+              <div class="cap">내일도 뭐 올릴지 모름…<small>02:47 · 계속 스크롤 중</small></div>
+            </div>
+          </div>
+          <div class="scene-cap"><span>우리는 지금까지</span><span><span class="dim">소비자의 시야로</span> 살았지만</span></div>
         </div>
 
-        <!-- 장면 2 -->
+        <!-- 장면 2 · 창작자 -->
         <div class="scene" data-scene="2">
-          <svg viewBox="0 0 320 240" aria-hidden="true">
-            <ellipse cx="160" cy="208" rx="130" ry="16" fill="#6c47ff" opacity=".16"/>
-            <!-- 책상 -->
-            <rect x="38" y="182" width="244" height="10" rx="5" fill="#3a3160"/>
-            <rect x="66" y="192" width="8" height="24" rx="4" fill="#2b2444"/>
-            <rect x="246" y="192" width="8" height="24" rx="4" fill="#2b2444"/>
-            <!-- 링라이트 -->
-            <g transform="translate(74,120)">
-              <g class="ring-rays" stroke="#ffd08a" stroke-width="2" stroke-linecap="round" opacity=".55">
-                <line x1="0" y1="-30" x2="0" y2="-40"/><line x1="26" y1="-15" x2="35" y2="-20"/>
-                <line x1="26" y1="15" x2="35" y2="20"/><line x1="0" y1="30" x2="0" y2="40"/>
-                <line x1="-26" y1="15" x2="-35" y2="20"/><line x1="-26" y1="-15" x2="-35" y2="-20"/>
-              </g>
-              <circle r="21" fill="none" stroke="#ffd08a" stroke-width="3" opacity=".9"/>
-              <circle r="21" fill="#ffd08a" opacity=".12"/>
-              <rect x="-2" y="21" width="4" height="42" fill="#4b3f7d"/>
-            </g>
-            <!-- 노트북 -->
-            <g transform="translate(160,150)">
-              <rect x="0" y="0" width="86" height="54" rx="6" fill="#1b1730" stroke="#7c5cff" stroke-width="2"/>
-              <rect x="6" y="6" width="74" height="42" rx="3" fill="#2a2350"/>
-              <path d="M4 54h78l6 8H-2Z" fill="#4b3f7d"/>
-              <g fill="#8b6eff" opacity=".8">
-                <rect x="12" y="12" width="26" height="4" rx="2"/>
-                <rect x="12" y="21" width="48" height="4" rx="2" opacity=".6"/>
-                <rect x="12" y="30" width="38" height="4" rx="2" opacity=".45"/>
-              </g>
-            </g>
-            <!-- 사람 -->
-            <g class="bob">
-              <circle cx="228" cy="118" r="13" fill="#f0c9a8"/>
-              <path d="M217 110c2-10 20-10 22 0 1 6-3 8-11 8s-12-2-11-8Z" fill="#2a2140"/>
-              <path d="M222 132c10 0 16 8 16 20v30h-32v-30c0-12 6-20 16-20Z" fill="#8b6eff" opacity=".9"/>
-              <g class="hand-wave">
-                <rect x="236" y="132" width="12" height="34" rx="6" fill="#f0c9a8" transform="rotate(14 236 132)"/>
-              </g>
-            </g>
-            <!-- 말풍선 -->
-            <g transform="translate(60,52)">
-              <rect x="0" y="0" width="120" height="58" rx="14" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.24)" stroke-width="1.2"/>
-              <g fill="#9d8bff">
-                <rect class="sbar" x="12" y="14" width="82" height="5" rx="2.5"/>
-                <rect class="sbar" x="12" y="27" width="62" height="5" rx="2.5" opacity=".8"/>
-                <rect class="sbar" x="12" y="40" width="72" height="5" rx="2.5" opacity=".65"/>
-              </g>
-            </g>
-            <circle cx="252" cy="72" r="6" fill="#ff4d4f" class="twinkle"/>
-            <text x="264" y="76" font-size="11" fill="rgba(255,255,255,.42)" font-weight="700">REC</text>
-          </svg>
-          <div class="scene-cap">이제부터는 그 콘텐츠를<br><b>창작하는 사람</b>이 되어</div>
+          <div class="art" data-parallax>
+            <div class="art-zoom">
+              <picture>
+                <source type="image/webp" srcset="assets/scene2_creator.webp" />
+                <img src="assets/scene2_creator.png" alt="링라이트와 카메라 앞에서 콘텐츠를 만드는 창작자" width="760" height="760" loading="lazy" decoding="async" />
+              </picture>
+            </div>
+            <div class="ov ov2">
+              <div class="rec glass"><span class="rd"></span>REC <span class="tm" id="recTime">00:15</span></div>
+              <div class="script">
+                <div class="sc-card glass"><b>HOOK</b>3초 안에 손가락 멈추게</div>
+                <div class="sc-card glass"><b>POINT</b>핵심은 딱 한 가지</div>
+                <div class="sc-card glass"><b>PROOF</b>비포 · 애프터로 증명</div>
+                <div class="sc-card glass"><b>CTA</b>댓글 한 줄 부탁</div>
+              </div>
+            </div>
+          </div>
+          <div class="scene-cap"><span>이제부터는 그 콘텐츠를</span><span><b>창작하는 사람</b>이 되어</span></div>
         </div>
 
-        <!-- 장면 3 -->
+        <!-- 장면 3 · 수익화 -->
         <div class="scene" data-scene="3">
-          <svg viewBox="0 0 320 240" aria-hidden="true">
-            <ellipse cx="160" cy="212" rx="120" ry="15" fill="#20c997" opacity=".16"/>
-            <!-- 콘텐츠 화면 -->
-            <g transform="translate(96,96)">
-              <rect x="0" y="0" width="128" height="86" rx="14" fill="#1b1730" stroke="#7c5cff" stroke-width="2"/>
-              <rect x="8" y="8" width="112" height="46" rx="8" fill="#2b2350"/>
-              <path d="M58 22l14 9-14 9Z" fill="#c0abff"/>
-              <g fill="#8ee9cb">
-                <rect x="8" y="62" width="60" height="6" rx="3" opacity=".85"/>
-                <rect x="8" y="73" width="90" height="5" rx="2.5" opacity=".45"/>
-              </g>
-              <path d="M100 62c0-2.8 2.3-5 5-5s5 2.2 5 5c0 3.7-5 7.4-5 7.4s-5-3.7-5-7.4Z" fill="#ff7ba0"/>
-            </g>
-            <!-- 코인 -->
-            <g font-size="12" font-weight="800">
-              <g class="coin"><circle cx="72" cy="150" r="13" fill="#ffd43b"/><text x="72" y="155" text-anchor="middle" fill="#7a5200">₩</text></g>
-              <g class="coin c2"><circle cx="112" cy="150" r="13" fill="#ffd43b"/><text x="112" y="155" text-anchor="middle" fill="#7a5200">₩</text></g>
-              <g class="coin c3"><circle cx="206" cy="150" r="13" fill="#ffd43b"/><text x="206" y="155" text-anchor="middle" fill="#7a5200">₩</text></g>
-              <g class="coin c4"><circle cx="248" cy="150" r="13" fill="#ffd43b"/><text x="248" y="155" text-anchor="middle" fill="#7a5200">₩</text></g>
-            </g>
-            <!-- 상승 그래프 -->
-            <g transform="translate(206,96)" fill="#63e6be">
-              <rect class="rise" x="0" y="26" width="10" height="24" rx="3" opacity=".55"/>
-              <rect class="rise" x="16" y="10" width="10" height="40" rx="3" opacity=".75"/>
-              <rect class="rise" x="32" y="-6" width="10" height="56" rx="3"/>
-            </g>
-            <path d="M214 92l22-18 20 10 22-26" stroke="#63e6be" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M270 52l10 4-2 10" stroke="#63e6be" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-            <g fill="#c0abff">
-              <circle class="twinkle" cx="52" cy="80" r="2.5"/>
-              <circle class="twinkle" cx="282" cy="118" r="2" style="animation-delay:.7s"/>
-              <circle class="twinkle" cx="92" cy="64" r="1.8" style="animation-delay:1.2s"/>
-            </g>
-          </svg>
-          <div class="scene-cap">그걸로 <b>여러 수익의 기회</b>를<br>만들어낼 거예요!</div>
+          <div class="art" data-parallax>
+            <div class="art-zoom">
+              <picture>
+                <source type="image/webp" srcset="assets/scene3_monetize.webp" />
+                <img src="assets/scene3_monetize.png" alt="스마트폰에서 쏟아지는 코인과 상승 그래프" width="760" height="760" loading="lazy" decoding="async" />
+              </picture>
+            </div>
+            <div class="ov ov3">
+              <div class="noti"><span class="ic" aria-hidden="true">📘</span><span class="tt"><b>전자책 1건 판매</b><span>지금 · 훅팟 스토어</span></span><span class="amt">+₩49,000<small>입금</small></span></div>
+              <div class="noti"><span class="ic" style="background:linear-gradient(140deg,#2bd9a5,#0e9e79)" aria-hidden="true">🔥</span><span class="tt"><b>챌린지 10명 정산</b><span>지금 · 3주 완주 챌린지</span></span><span class="amt">+₩1,490,000<small>입금</small></span></div>
+              <div class="noti"><span class="ic" style="background:linear-gradient(140deg,#ffc94d,#f08c00)" aria-hidden="true">🎥</span><span class="tt"><b>VOD 3건 판매</b><span>지금 · 자는 동안 팔림</span></span><span class="amt">+₩87,000<small>입금</small></span></div>
+            </div>
+          </div>
+          <div class="scene-cap"><span>그걸로 <b>여러 수익의 기회</b>를</span><span>만들어낼 거예요</span></div>
         </div>
 
-        <!-- 장면 4: 배지 -->
+        <!-- 장면 4 · 9가지 수익모델 -->
         <div class="scene scene-4" data-scene="4">
-          <p class="badges-lead">SNS에서는 정말 상상도 하지 못한 방식으로 돈을 벌고 있고, 이걸 아는 <b>많은 생산자들</b>이 이런 방법으로 벌고 있어요!</p>
-          <div class="cloud" id="cloud"></div>
+          <p class="badges-lead">SNS에서는 정말 상상도 못한 방식으로 돈을 벌고 있고,<br>이걸 아는 <b>생산자들</b>이 이미 이렇게 벌고 있어요.</p>
+          <div class="marq-wrap">
+            <div class="marq l"><div class="marq-track" id="marqA"></div></div>
+            <div class="marq r"><div class="marq-track" id="marqB"></div></div>
+          </div>
         </div>
       </div>
 
@@ -1781,27 +1811,60 @@
   }));
   $("revealBox").addEventListener("click", () => { if (storyStep === 1) showStep(2); });
 
-  /* STEP 2 */
-  const BADGES = [
-    ["제휴마케팅", 1, 6, "v"], ["광고", 55, 2, ""], ["챌린지", 26, 23, "g"],
-    ["커뮤니티", 58, 32, "o"], ["코호트제", 3, 46, ""], ["1:1 컨설팅", 36, 55, "v"],
-    ["UGC", 66, 66, "g"], ["VOD", 10, 77, "o"], ["전자책", 45, 87, "v"]
+  /* STEP 2 — 3D 씬 + 글래스 마퀴 */
+  const REVENUE = [
+    ["🔗", "제휴마케팅", "링크 하나로"],
+    ["📣", "광고", "협찬 제안"],
+    ["🔥", "챌린지", "3주 완주"],
+    ["💬", "커뮤니티", "찐팬 모임"],
+    ["🎓", "코호트제", "기수 운영"],
+    ["🎯", "1:1 컨설팅", "고단가"],
+    ["🎬", "UGC", "제품 리뷰"],
+    ["🎥", "VOD", "자는 동안 판매"],
+    ["📘", "전자책", "0원으로 시작"]
   ];
-  (function buildCloud() {
-    const cloud = $("cloud");
-    cloud.innerHTML = BADGES.map(([label, x, y, k], i) =>
-      `<span class="fb ${k}" style="left:${x}%;top:${y}%;animation-delay:${(i * 0.42).toFixed(2)}s;animation-duration:${(4.4 + (i % 4) * 0.55).toFixed(2)}s">${label}</span>`
-    ).join("");
-  })();
+  function pillHTML(item) {
+    return `<span class="pill"><span class="pi" aria-hidden="true">${item[0]}</span><span class="pn">${item[1]}</span><span class="pp">${item[2]}</span></span>`;
+  }
+  function fillMarquee(el, items) {
+    if (!el) return;
+    const seq = items.map(pillHTML).join("");
+    el.innerHTML = `<span class="seq">${seq}</span><span class="seq" aria-hidden="true">${seq}</span>`;
+  }
+  fillMarquee($("marqA"), REVENUE.slice(0, 5));
+  fillMarquee($("marqB"), REVENUE.slice(5));
 
-  function clearSceneTimers() { sceneTimers.forEach(clearTimeout); sceneTimers = []; }
+  let recTimer = null;
+  function clearSceneTimers() { sceneTimers.forEach(clearTimeout); sceneTimers = []; clearInterval(recTimer); recTimer = null; }
   function setScene(n) {
     curScene = n;
     document.querySelectorAll(".scene").forEach((s) => s.classList.toggle("on", Number(s.dataset.scene) === n));
     document.querySelectorAll("#sBars i").forEach((b, i) => b.classList.toggle("on", i < n));
     $("storyStart").classList.toggle("hidden", n < 4);
     $("tapHint").classList.toggle("hidden", n >= 4);
+    clearInterval(recTimer); recTimer = null;
+    if (n === 2) {
+      let t = 15;
+      const el = $("recTime");
+      if (!el) return;
+      el.textContent = "00:15";
+      recTimer = setInterval(() => {
+        t += 1;
+        el.textContent = String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+      }, 1000);
+    }
   }
+  (function initStageParallax() {
+    const stage = $("sceneStage");
+    if (!stage || !window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    stage.addEventListener("pointermove", (e) => {
+      const art = stage.querySelector(".scene.on .art");
+      if (!art) return;
+      const r = art.getBoundingClientRect();
+      art.style.setProperty("--px", (((e.clientX - (r.left + r.width / 2)) / r.width) * -10).toFixed(1) + "px");
+      art.style.setProperty("--py", (((e.clientY - (r.top + r.height / 2)) / r.height) * -10).toFixed(1) + "px");
+    });
+  })();
   function startScenes() {
     clearSceneTimers();
     setScene(1);
@@ -1885,19 +1948,24 @@
     list.innerHTML = ids.map((id, i) => {
       const b = BN[id] || BN.etc;
       const custom = id === "etc" && profile.etc ? profile.etc : null;
-      return `<div class="bn" data-bn="${i}">
+      return `<button class="bn" type="button" data-bn="${i}" aria-pressed="false">
         <span class="n">${i + 1}</span>
-        <div>
-          <div class="p">${esc(custom || b.pain)}</div>
-          <div class="s"><b>훅팟 →</b> ${esc(b.fix)}<br>${esc(b.how)}</div>
-        </div>
-      </div>`;
+        <span class="bd">
+          <span class="p">${esc(custom || b.pain)}</span>
+          <span class="s"><b>훅팟 →</b> ${esc(b.fix)}<br>${esc(b.how)}</span>
+        </span>
+      </button>`;
     }).join("");
     $("bnFinal").classList.remove("in");
-    list.querySelectorAll(".bn").forEach((el, i) => {
-      setTimeout(() => el.classList.add("in"), 420 + i * 520);
-    });
-    setTimeout(() => $("bnFinal").classList.add("in"), 480 + ids.length * 520);
+    const cards = [...list.querySelectorAll(".bn")];
+    cards.forEach((el, i) => setTimeout(() => { el.classList.add("in"); setBnActive(el); }, 380 + i * 540));
+    cards.forEach((el) => el.addEventListener("click", () => setBnActive(el)));
+    setTimeout(() => $("bnFinal").classList.add("in"), 480 + ids.length * 540);
+  }
+  function setBnActive(el) {
+    document.querySelectorAll("#bnList .bn").forEach((c) => { c.classList.remove("on"); c.setAttribute("aria-pressed", "false"); });
+    el.classList.add("on");
+    el.setAttribute("aria-pressed", "true");
   }
   $("enterBtn").addEventListener("click", () => {
     store.set(K.SEEN, "1");

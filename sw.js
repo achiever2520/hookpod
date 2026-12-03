@@ -1,5 +1,5 @@
 /* HOOKPOD PWA 서비스 워커 — 앱 껍데기만 캐시, 화면은 항상 최신 우선 */
-const CACHE = "hookpod-shell-v3";
+const CACHE = "hookpod-shell-v4";
 const SHELL = [
   "./",
   "./index.html",
@@ -8,7 +8,10 @@ const SHELL = [
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
-  "./apple-touch-icon-180.png"
+  "./apple-touch-icon-180.png",
+  "./assets/scene1_consumer.webp",
+  "./assets/scene2_creator.webp",
+  "./assets/scene3_monetize.webp"
 ];
 
 self.addEventListener("install", (event) => {
