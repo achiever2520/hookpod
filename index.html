@@ -68,6 +68,7 @@
     margin: 0; background: var(--bg); color: var(--text);
     font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
     line-height: 1.5; -webkit-font-smoothing: antialiased;
+    word-break: keep-all; overflow-wrap: break-word;
   }
   body.locked { overflow: hidden; }
   button { font-family: inherit; cursor: pointer; }
@@ -1747,9 +1748,9 @@
 
   /* STEP 2 */
   const BADGES = [
-    ["제휴마케팅", 1, 4, "v"], ["광고", 55, 0, ""], ["챌린지", 26, 18, "g"],
-    ["커뮤니티", 58, 25, "o"], ["코호트제", 3, 38, ""], ["1:1 컨설팅", 36, 43, "v"],
-    ["UGC", 66, 52, "g"], ["VOD", 10, 64, "o"], ["전자책", 45, 72, "v"]
+    ["제휴마케팅", 1, 6, "v"], ["광고", 55, 2, ""], ["챌린지", 26, 23, "g"],
+    ["커뮤니티", 58, 32, "o"], ["코호트제", 3, 46, ""], ["1:1 컨설팅", 36, 55, "v"],
+    ["UGC", 66, 66, "g"], ["VOD", 10, 77, "o"], ["전자책", 45, 87, "v"]
   ];
   (function buildCloud() {
     const cloud = $("cloud");
