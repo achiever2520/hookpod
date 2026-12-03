@@ -848,7 +848,7 @@
       </div>
     </div>
     <button class="btn ok full" id="obNextStory" style="margin-top:10px;">내 프로필 넣고 시작하기 →</button>
-    <button class="btn ghost full" id="obSkipStory" style="margin-top:6px;background:transparent;color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.2);">그냥 바로 써볼게요</button>
+    <button class="btn ghost full" id="obSkipStory" style="margin-top:6px;background:transparent;color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.2);">프로필 건너뛰고 바로 시작</button>
     <p class="ob-meta">4가지 모두 첫 화면에서 바로 쓸 수 있어요</p>
   </div>
 
@@ -1626,7 +1626,11 @@
   }
   document.getElementById("obNext1").addEventListener("click", () => showObStep(1));
   document.getElementById("obNextStory").addEventListener("click", () => showObStep(2));
-  document.getElementById("obSkipStory").addEventListener("click", () => showObStep(2));
+  document.getElementById("obSkipStory").addEventListener("click", () => {
+    store.set(K_OB, "1");
+    obWrap.classList.remove("open");
+    if (!store.get(K_TOUR)) openTour(0);
+  });
   document.getElementById("obSkipAll").addEventListener("click", () => {
     store.set(K_OB, "1");
     obWrap.classList.remove("open");
