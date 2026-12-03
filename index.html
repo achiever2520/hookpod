@@ -15,6 +15,8 @@
 <meta name="apple-mobile-web-app-title" content="훅팟" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="preload" as="image" href="assets/scene1_consumer.webp" type="image/webp" />
+<link rel="preload" as="image" href="assets/scene2_creator.webp" type="image/webp" />
+<link rel="preload" as="image" href="assets/scene3_monetize.webp" type="image/webp" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
@@ -325,7 +327,7 @@
   .s-dots i.on { background: #fff; }
   .s-back { border: 0; background: transparent; color: rgba(255,255,255,.6); font-size: 12.5px; font-weight: 700; padding: 6px 2px; }
   .story-body {
-    flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
     padding: 0 22px calc(24px + env(safe-area-inset-bottom));
     max-width: 520px; width: 100%; margin: 0 auto; display: flex; flex-direction: column;
   }
@@ -373,10 +375,10 @@
 
   /* 2. 3D 스토리 씬 (토스식) */
   .scene-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; perspective: 1100px; }
-  .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: scale(.965) translateY(6px); transition: opacity .3s ease, transform .3s ease; pointer-events: none; }
-  .scene.on { opacity: 1; transform: none; pointer-events: auto; transition: opacity .5s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1); }
+  .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transform: scale(.965) translateY(6px); transition: opacity .3s ease, transform .3s ease, visibility 0s linear .3s; pointer-events: none; }
+  .scene.on { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity .5s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1), visibility 0s; }
 
-  .art { position: relative; width: min(80vw, 308px); aspect-ratio: 1; isolation: isolate; animation: artFloat 8s cubic-bezier(.42,0,.58,1) infinite; }
+  .art { position: relative; width: min(83vw, 322px); aspect-ratio: 1; isolation: isolate; animation: artFloat 8s cubic-bezier(.42,0,.58,1) infinite; }
   .art::before {
     content: ""; position: absolute; inset: -18% -14%; border-radius: 50%; z-index: -1; pointer-events: none;
     background: radial-gradient(circle at 50% 52%, rgba(139,110,255,.6), rgba(108,71,255,.18) 46%, transparent 70%);
@@ -385,12 +387,12 @@
   .art-zoom { position: absolute; inset: 0; border-radius: 34px; overflow: hidden; box-shadow: 0 34px 64px -22px rgba(4,3,12,.92), 0 0 0 1px rgba(255,255,255,.07); }
   .scene.on .art-zoom { animation: kenburns 9s cubic-bezier(.22,1,.36,1) both; }
   .art-zoom picture, .art-zoom img { display: block; width: 100%; height: 100%; }
-  .art-zoom img { object-fit: cover; transform: translate3d(var(--px,0px), var(--py,0px), 0) scale(1.05); transition: transform .7s cubic-bezier(.22,1,.36,1); }
+  .art-zoom img { object-fit: cover; filter: saturate(1.06) brightness(1.05); transform: translate3d(var(--px,0px), var(--py,0px), 0) scale(1.05); transition: transform .7s cubic-bezier(.22,1,.36,1); }
   .art::after {
     content: ""; position: absolute; inset: 0; border-radius: 34px; pointer-events: none;
     background:
-      radial-gradient(80% 68% at 50% 42%, transparent 48%, rgba(8,6,16,.5) 100%),
-      linear-gradient(180deg, rgba(9,7,18,.3) 0%, transparent 24%, transparent 68%, rgba(7,5,14,.6) 100%);
+      radial-gradient(84% 72% at 50% 44%, transparent 56%, rgba(8,6,16,.34) 100%),
+      linear-gradient(180deg, rgba(9,7,18,.22) 0%, transparent 22%, transparent 72%, rgba(7,5,14,.5) 100%);
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), inset 0 1px 0 rgba(255,255,255,.13);
   }
   @keyframes kenburns { from { transform: scale(1.01); } to { transform: scale(1.12); } }
@@ -424,7 +426,7 @@
   .scene.on .ov1 { animation: hudFade 4.3s cubic-bezier(.22,1,.36,1) forwards; }
   @keyframes hudFade {
     0% { opacity: 0; transform: translateY(10px) scale(.97); filter: blur(9px); }
-    16%, 64% { opacity: 1; transform: none; filter: blur(0); }
+    16%, 74% { opacity: 1; transform: none; filter: blur(0); }
     100% { opacity: 0; transform: translateY(-8px) scale(1.01); filter: blur(7px); }
   }
   .ov1 .rl-top { position: absolute; top: 15px; left: 15px; display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; font-size: 11.5px; font-weight: 800; letter-spacing: -.01em; }
@@ -436,29 +438,34 @@
   .rail .heart svg { color: #ff5c7a; }
   .ov1 .cap { position: absolute; left: 15px; right: 62px; bottom: 17px; font-size: 12px; font-weight: 800; color: rgba(255,255,255,.94); line-height: 1.4; text-shadow: 0 1px 10px rgba(0,0,0,.7); }
   .ov1 .cap small { display: block; font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,.5); margin-top: 3px; text-shadow: none; }
-  .hfl { position: absolute; right: 24px; bottom: 98px; font-size: 15px; color: #ff7b98; opacity: 0; text-shadow: 0 0 14px rgba(255,92,122,.8); animation: hfl 2.8s cubic-bezier(.3,0,.6,1) infinite; }
+  .hfl { position: absolute; right: 26px; bottom: 152px; font-size: 15px; color: #ff7b98; opacity: 0; text-shadow: 0 0 14px rgba(255,92,122,.8); animation: hfl 2.8s cubic-bezier(.3,0,.6,1) infinite; }
   @keyframes hfl { 0% { opacity: 0; transform: translateY(0) scale(.5); } 22% { opacity: 1; } 100% { opacity: 0; transform: translateY(-96px) scale(1.15); } }
 
   /* 장면 2 — REC · 4단 대본 */
   .ov2 .rec { position: absolute; top: 15px; left: 15px; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800; letter-spacing: .03em; }
   .rec .rd { width: 7px; height: 7px; border-radius: 50%; background: #ff4d4f; box-shadow: 0 0 10px rgba(255,77,79,.9); animation: blink 1.4s infinite; }
   .rec .tm { color: rgba(255,255,255,.72); font-variant-numeric: tabular-nums; }
-  .ov2 .script { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
-  .sc-card { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 13px; font-size: 11px; font-weight: 800; letter-spacing: -.02em; color: rgba(255,255,255,.95); opacity: 0; transform: translateY(16px) scale(.92); }
-  .sc-card b { font-size: 9px; font-weight: 900; letter-spacing: .07em; padding: 3px 6px; border-radius: 6px; background: rgba(139,110,255,.34); color: #dccfff; flex: 0 0 auto; }
-  .sc-card:nth-child(2) b { background: rgba(99,230,190,.22); color: #90f0d4; }
-  .sc-card:nth-child(3) b { background: rgba(255,169,77,.22); color: #ffcf9a; }
-  .sc-card:nth-child(4) b { background: rgba(255,255,255,.18); color: #e7e9f2; }
-  .scene.on .sc-card { animation: snapIn .66s cubic-bezier(.22,1.34,.36,1) forwards; }
-  .scene.on .sc-card:nth-child(1) { animation-delay: .55s; }
-  .scene.on .sc-card:nth-child(2) { animation-delay: .85s; }
-  .scene.on .sc-card:nth-child(3) { animation-delay: 1.15s; }
-  .scene.on .sc-card:nth-child(4) { animation-delay: 1.45s; }
-  @keyframes snapIn { 0% { opacity: 0; transform: translateY(20px) scale(.9); filter: blur(6px); } 62% { opacity: 1; } 100% { opacity: 1; transform: none; filter: blur(0); } }
+  .ov2 .sheet2 { position: absolute; left: 9px; right: 9px; bottom: 9px; border-radius: 16px; padding: 9px 11px 10px;
+    background: linear-gradient(152deg, rgba(30,23,52,.74), rgba(15,11,30,.66));
+    border-color: rgba(255,255,255,.16); box-shadow: 0 12px 26px rgba(3,2,9,.5), inset 0 1px 0 rgba(255,255,255,.16); }
+  .s2h { display: flex; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 800; letter-spacing: .02em; color: rgba(255,255,255,.58); margin-bottom: 5px; }
+  .s2h .s2dot { width: 5px; height: 5px; border-radius: 50%; background: #63e6be; box-shadow: 0 0 8px #63e6be; }
+  .s2r { display: flex; align-items: center; gap: 8px; padding: 3px 0; opacity: 0; transform: translateY(10px); }
+  .s2r b { width: 39px; text-align: center; font-size: 8.5px; font-weight: 900; letter-spacing: .06em; color: #dccfff; background: rgba(139,110,255,.3); padding: 2px 0; border-radius: 5px; flex: 0 0 auto; }
+  .s2r:nth-child(3) b { background: rgba(99,230,190,.2); color: #90f0d4; }
+  .s2r:nth-child(4) b { background: rgba(255,169,77,.2); color: #ffcf9a; }
+  .s2r:nth-child(5) b { background: rgba(255,255,255,.16); color: #e7e9f2; }
+  .s2r span { font-size: 10.8px; font-weight: 700; letter-spacing: -.02em; color: rgba(255,255,255,.93); }
+  .scene.on .s2r { animation: snapIn .58s cubic-bezier(.22,1.34,.36,1) forwards; }
+  .scene.on .s2r:nth-child(2) { animation-delay: .5s; }
+  .scene.on .s2r:nth-child(3) { animation-delay: .74s; }
+  .scene.on .s2r:nth-child(4) { animation-delay: .98s; }
+  .scene.on .s2r:nth-child(5) { animation-delay: 1.22s; }
+  @keyframes snapIn { 0% { opacity: 0; transform: translateY(12px) scale(.98); filter: blur(6px); } 62% { opacity: 1; } 100% { opacity: 1; transform: none; filter: blur(0); } }
 
   /* 장면 3 — 입금 푸시 알림 */
-  .ov3 { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 11px; }
-  .noti { display: flex; align-items: center; gap: 11px; padding: 10px 13px; border-radius: 18px; background: rgba(255,255,255,.975); color: #0f1117; box-shadow: 0 16px 32px -10px rgba(0,0,0,.62); opacity: 0; transform: translateY(24px) scale(.84); }
+  .ov3 { display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; padding: 0 11px 13px; }
+  .noti { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 17px; background: rgba(255,255,255,.975); color: #0f1117; box-shadow: 0 16px 32px -10px rgba(0,0,0,.62); opacity: 0; transform: translateY(24px) scale(.84); }
   .noti .ic { width: 33px; height: 33px; border-radius: 11px; display: grid; place-items: center; font-size: 16px; flex: 0 0 auto; background: linear-gradient(140deg,#9b7bff,#5f3dff); box-shadow: 0 6px 14px rgba(108,71,255,.32); }
   .noti .tt { flex: 1; min-width: 0; }
   .noti .tt b { display: block; font-size: 11.5px; font-weight: 900; letter-spacing: -.025em; color: #161a23; }
@@ -473,13 +480,14 @@
 
   /* 장면 4 — 글래스 듀얼 마퀴 */
   .scene-4 { justify-content: center; padding-top: 0; }
+  .s4-eyebrow { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .02em; color: #cbbaff; background: rgba(139,110,255,.16); border: 1px solid rgba(139,110,255,.4); margin-bottom: 14px; }
   .badges-lead { font-size: 13.5px; line-height: 1.62; font-weight: 700; letter-spacing: -0.03em; margin: 0 0 22px; text-align: center; color: rgba(255,255,255,.82); }
   .badges-lead b { color: #c3b1ff; }
-  .marq-wrap { width: 100%; margin: 0 -22px; }
+  .marq-wrap { align-self: stretch; margin-inline: -22px; }
   .marq {
     overflow: hidden; padding: 6px 0;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 13%, #000 87%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0, #000 13%, #000 87%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%);
   }
   .marq-track { display: flex; width: max-content; animation: marqL 26s linear infinite; will-change: transform; }
   .marq .seq { display: flex; gap: 10px; padding-right: 10px; }
@@ -495,10 +503,14 @@
     box-shadow: inset 0 1px 0 rgba(255,255,255,.26), 0 8px 20px rgba(3,2,9,.34);
     transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s, border-color .3s;
   }
-  .pill .pi { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; font-size: 14px; background: rgba(255,255,255,.13); box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
-  .pill .pn { font-size: 12.5px; font-weight: 800; letter-spacing: -.03em; color: #fff; }
-  .pill .pp { font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,.52); }
-  .pill .pp::before { content: "·"; margin-right: 5px; opacity: .7; }
+  .pill .pi { width: 27px; height: 27px; border-radius: 9px; display: grid; place-items: center; font-size: 14px; background: rgba(255,255,255,.13); box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
+  .pill:nth-child(5n+1) .pi { background: linear-gradient(140deg, rgba(139,110,255,.62), rgba(108,71,255,.3)); }
+  .pill:nth-child(5n+2) .pi { background: linear-gradient(140deg, rgba(99,230,190,.5), rgba(14,168,129,.26)); }
+  .pill:nth-child(5n+3) .pi { background: linear-gradient(140deg, rgba(255,169,77,.52), rgba(247,103,7,.24)); }
+  .pill:nth-child(5n+4) .pi { background: linear-gradient(140deg, rgba(112,170,255,.52), rgba(66,133,244,.24)); }
+  .pill:nth-child(5n+5) .pi { background: linear-gradient(140deg, rgba(255,123,152,.5), rgba(255,92,122,.24)); }
+  .pill .pn { font-size: 13px; font-weight: 800; letter-spacing: -.03em; color: #fff; }
+  .pill .pp { font-size: 11.8px; font-weight: 700; color: rgba(255,255,255,.52); }
   .pill:hover, .pill:active, .pill:focus-visible {
     transform: translateY(-2px) scale(1.045); outline: none;
     border-color: rgba(172,150,255,.7);
@@ -606,6 +618,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    .scene.on .ov1 { animation-name: none !important; opacity: 1; transform: none; filter: none; }
+    .marq-track { animation: none !important; }
   }
 </style>
 </head>
@@ -867,21 +881,22 @@
         </div>
 
         <!-- 장면 2 · 창작자 -->
-        <div class="scene" data-scene="2">
+        <div class="scene" data-scene="2" aria-hidden="true">
           <div class="art" data-parallax>
             <div class="art-zoom">
               <picture>
                 <source type="image/webp" srcset="assets/scene2_creator.webp" />
-                <img src="assets/scene2_creator.png" alt="링라이트와 카메라 앞에서 콘텐츠를 만드는 창작자" width="760" height="760" loading="lazy" decoding="async" />
+                <img src="assets/scene2_creator.png" alt="링라이트와 카메라 앞에서 콘텐츠를 만드는 창작자" width="760" height="760" decoding="async" />
               </picture>
             </div>
             <div class="ov ov2">
               <div class="rec glass"><span class="rd"></span>REC <span class="tm" id="recTime">00:15</span></div>
-              <div class="script">
-                <div class="sc-card glass"><b>HOOK</b>3초 안에 손가락 멈추게</div>
-                <div class="sc-card glass"><b>POINT</b>핵심은 딱 한 가지</div>
-                <div class="sc-card glass"><b>PROOF</b>비포 · 애프터로 증명</div>
-                <div class="sc-card glass"><b>CTA</b>댓글 한 줄 부탁</div>
+              <div class="sheet2 glass">
+                <div class="s2h"><span class="s2dot"></span>4단 대본 · 15초</div>
+                <div class="s2r"><b>HOOK</b><span>3초 안에 손가락 멈추게</span></div>
+                <div class="s2r"><b>POINT</b><span>핵심은 딱 한 가지</span></div>
+                <div class="s2r"><b>PROOF</b><span>비포 · 애프터로 증명</span></div>
+                <div class="s2r"><b>CTA</b><span>댓글 한 줄 부탁</span></div>
               </div>
             </div>
           </div>
@@ -889,12 +904,12 @@
         </div>
 
         <!-- 장면 3 · 수익화 -->
-        <div class="scene" data-scene="3">
+        <div class="scene" data-scene="3" aria-hidden="true">
           <div class="art" data-parallax>
             <div class="art-zoom">
               <picture>
                 <source type="image/webp" srcset="assets/scene3_monetize.webp" />
-                <img src="assets/scene3_monetize.png" alt="스마트폰에서 쏟아지는 코인과 상승 그래프" width="760" height="760" loading="lazy" decoding="async" />
+                <img src="assets/scene3_monetize.png" alt="스마트폰에서 쏟아지는 코인과 상승 그래프" width="760" height="760" decoding="async" />
               </picture>
             </div>
             <div class="ov ov3">
@@ -907,7 +922,8 @@
         </div>
 
         <!-- 장면 4 · 9가지 수익모델 -->
-        <div class="scene scene-4" data-scene="4">
+        <div class="scene scene-4" data-scene="4" aria-hidden="true">
+          <span class="s4-eyebrow">수익모델 9가지</span>
           <p class="badges-lead">SNS에서는 정말 상상도 못한 방식으로 돈을 벌고 있고,<br>이걸 아는 <b>생산자들</b>이 이미 이렇게 벌고 있어요.</p>
           <div class="marq-wrap">
             <div class="marq l"><div class="marq-track" id="marqA"></div></div>
@@ -1824,7 +1840,7 @@
     ["📘", "전자책", "0원으로 시작"]
   ];
   function pillHTML(item) {
-    return `<span class="pill"><span class="pi" aria-hidden="true">${item[0]}</span><span class="pn">${item[1]}</span><span class="pp">${item[2]}</span></span>`;
+    return `<span class="pill"><span class="pi" aria-hidden="true">${item[0]}</span><span class="pn">${item[1]}</span><span class="pp">· ${item[2]}</span></span>`;
   }
   function fillMarquee(el, items) {
     if (!el) return;
@@ -1838,7 +1854,18 @@
   function clearSceneTimers() { sceneTimers.forEach(clearTimeout); sceneTimers = []; clearInterval(recTimer); recTimer = null; }
   function setScene(n) {
     curScene = n;
-    document.querySelectorAll(".scene").forEach((s) => s.classList.toggle("on", Number(s.dataset.scene) === n));
+    const target = document.querySelector('.scene[data-scene="' + n + '"]');
+    document.querySelectorAll(".scene").forEach((s) => {
+      if (s === target) return;
+      s.classList.remove("on");
+      s.setAttribute("aria-hidden", "true");
+    });
+    if (target) {
+      target.classList.remove("on");
+      void target.offsetWidth;
+      target.classList.add("on");
+      target.setAttribute("aria-hidden", "false");
+    }
     document.querySelectorAll("#sBars i").forEach((b, i) => b.classList.toggle("on", i < n));
     $("storyStart").classList.toggle("hidden", n < 4);
     $("tapHint").classList.toggle("hidden", n >= 4);
