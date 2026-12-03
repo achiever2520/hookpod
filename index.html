@@ -247,9 +247,9 @@
     border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     font-size: 11px; font-weight: 700; color: #9aa1ad; position: relative; padding: 0; letter-spacing: -0.02em;
   }
-  .nav button .ic { font-size: 19px; line-height: 1; filter: grayscale(1) opacity(.6); transition: filter .2s; }
+  .nav button .ic { font-size: 19px; line-height: 1; opacity: .42; transition: opacity .2s ease, transform .2s ease; }
   .nav button.on { color: var(--accent-text); }
-  .nav button.on .ic { filter: none; }
+  .nav button.on .ic { opacity: 1; transform: translateY(-1px); }
   .nav .nb {
     position: absolute; top: 7px; left: 50%; margin-left: 6px; min-width: 16px; height: 16px; padding: 0 4px;
     border-radius: 8px; background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 800; display: grid; place-items: center;
@@ -695,7 +695,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ══════════ 스토리 온보딩 ══════════ -->
 <div class="story" id="story" hidden>
