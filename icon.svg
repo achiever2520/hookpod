@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="HOOKPOD 훅팟">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7C5CFF"/>
+      <stop offset="1" stop-color="#3B1FB0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="230" fill="url(#g)"/>
+  <g fill="none" stroke="#fff" stroke-width="62" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="536" cy="286" r="84"/>
+    <path d="M536 370 V636 A108 108 0 0 1 320 636 V492"/>
+  </g>
+</svg>
