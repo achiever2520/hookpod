@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>HOOKPOD · 훅팟 — 크리에이터 실행 팟</title>
 <meta name="description" content="생각만 던지면 10초 만에 4단 촬영 대본이 나오고, 4인 실행 팟과 월~일 보드로 매주 릴스를 끝까지 올리게 해주는 크리에이터 실행 앱 훅팟(HOOKPOD)." />
-<meta name="theme-color" content="#6c47ff" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)" />
 <meta name="color-scheme" content="light dark" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -25,444 +26,472 @@
 <meta name="twitter:card" content="summary" />
 <style>
   :root {
-    --bg: #f6f7fb;
+    --bg: #ffffff;
     --surface: #ffffff;
-    --surface-2: #f0f2f8;
-    --text: #14171f;
-    --muted: #656d7e;
-    --border: #e4e7f0;
+    --surface-2: #f4f5f8;
+    --surface-3: #eceef3;
+    --text: #101319;
+    --muted: #79808f;
+    --line: #eaecf1;
     --accent: #6c47ff;
-    --accent-soft: #efeaff;
-    --accent-text: #4c2ad9;
-    --ok: #12b886;
-    --ok-soft: #e6fcf5;
+    --accent-soft: #f1ecff;
+    --accent-text: #5a35e8;
+    --ok: #0ea881;
+    --ok-soft: #e7f8f2;
     --warn: #f76707;
-    --warn-soft: #fff4e6;
-    --gold: #f59f00;
-    --gold-soft: #fff9db;
-    --shadow: 0 6px 20px rgba(20, 23, 31, 0.06);
+    --glass: rgba(255,255,255,0.86);
+    --shadow: 0 8px 24px rgba(16,19,25,0.06);
+    --nav-h: 62px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #0f1117;
-      --surface: #181b24;
-      --surface-2: #212532;
-      --text: #f3f5fa;
-      --muted: #9aa3b5;
-      --border: #2a2f3f;
+      --surface: #171a22;
+      --surface-2: #1d212b;
+      --surface-3: #262b37;
+      --text: #f2f4f9;
+      --muted: #939bad;
+      --line: #262b37;
       --accent: #8b6eff;
-      --accent-soft: #261e47;
-      --accent-text: #cbbcff;
+      --accent-soft: #241d44;
+      --accent-text: #c9b8ff;
       --ok: #20c997;
-      --ok-soft: #12332a;
+      --ok-soft: #10312a;
       --warn: #ff922b;
-      --warn-soft: #332211;
-      --gold: #fcc419;
-      --gold-soft: #332908;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --glass: rgba(15,17,23,0.86);
+      --shadow: 0 8px 24px rgba(0,0,0,0.35);
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
     font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
-    line-height: 1.5; padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    line-height: 1.5; -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 12px 14px 24px; }
+  body.locked { overflow: hidden; }
+  button { font-family: inherit; cursor: pointer; }
+  a { color: inherit; }
+  .hidden, [hidden] { display: none !important; }
 
-  /* 초슬림 상단 바 + 월~일 미니 7칸 보드 */
-  .topbar {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 16px; padding: 10px 14px; margin-bottom: 10px;
-    box-shadow: var(--shadow);
+  /* ─────────── 앱 셸 ─────────── */
+  .app { max-width: 520px; margin: 0 auto; padding: 0 20px calc(var(--nav-h) + 34px + env(safe-area-inset-bottom)); min-height: 100dvh; }
+  .hd {
+    position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between;
+    height: 56px; margin: 0 -20px; padding: 0 20px;
+    background: var(--glass); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px);
   }
-  .top-row1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .brand { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 16.5px; letter-spacing: -0.02em; }
-  .top-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .mini-pill {
-    font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
-    background: var(--accent); color: #fff; border: 0; cursor: pointer;
+  .brand { display: flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 800; letter-spacing: -0.03em; }
+  .brand .hook { font-size: 18px; }
+  .hd-right { display: flex; align-items: center; gap: 8px; }
+  .week-chip {
+    border: 0; background: var(--accent-soft); color: var(--accent-text);
+    font-size: 12px; font-weight: 800; padding: 7px 11px; border-radius: 999px; letter-spacing: -0.01em;
   }
-  .mini-pill.ok { background: var(--ok-soft); color: var(--ok); cursor: default; }
-  .mini-pill.ghost { background: var(--surface-2); color: var(--muted); }
+  .pf-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2);
+    display: grid; place-items: center; font-size: 14px; color: var(--text); font-weight: 800; padding: 0;
+  }
+  .pf-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-  .top-week {
-    display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 9px;
+  .view { padding-top: 6px; animation: viewIn .3s cubic-bezier(.22,1,.36,1); }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ─────────── 기획(첫 화면) ─────────── */
+  .plan-title { font-size: 28px; line-height: 1.3; font-weight: 800; letter-spacing: -0.045em; margin: 26px 0 22px; }
+  .plan-title span { display: block; }
+  .plan-input {
+    width: 100%; min-height: 138px; background: var(--surface-2); color: var(--text);
+    border: 0; border-radius: 20px; padding: 18px; font-family: inherit;
+    font-size: 16px; line-height: 1.55; resize: none; display: block;
   }
-  .tw-cell {
-    background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 9px; padding: 4px 2px; text-align: center;
-    font-size: 11px; font-weight: 700; color: var(--muted);
+  .plan-input::placeholder { color: #a2a9b6; }
+  .plan-input:focus { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--surface); }
+  .ex-row { display: flex; gap: 8px; margin: 12px 0 22px; }
+  .ex-chip {
+    flex: 1; border: 1px solid var(--line); background: transparent; color: var(--muted);
+    font-size: 12.5px; font-weight: 700; padding: 10px 8px; border-radius: 999px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
   }
-  .tw-cell.done {
-    background: var(--ok-soft); border-color: var(--ok); color: var(--ok);
+  .ex-chip:active { background: var(--surface-2); }
+  .btn-primary {
+    width: 100%; height: 56px; border: 0; border-radius: 16px; background: var(--accent); color: #fff;
+    font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; justify-content: center; gap: 7px;
+    transition: transform .15s ease, opacity .2s ease;
   }
-  .tw-cell.today:not(.done) {
-    border-color: var(--accent); color: var(--accent-text);
+  .btn-primary:active { transform: scale(.985); }
+  .btn-primary[disabled] { opacity: .35; }
+  .btn-primary.sm { height: 48px; font-size: 14.5px; border-radius: 13px; }
+  .btn-line {
+    height: 48px; border-radius: 13px; border: 1px solid var(--line); background: transparent; color: var(--text);
+    font-size: 14px; font-weight: 700; padding: 0 16px;
   }
 
-  /* 게임형 캐릭터 온보딩 */
-  .onboard-wrap {
-    position: fixed; inset: 0; z-index: 180;
-    background: linear-gradient(155deg, #171230 0%, #2d1b69 55%, #111522 100%);
-    color: #fff; display: none; flex-direction: column;
-    justify-content: center; align-items: center; padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
-    overflow-y: auto;
+  /* 결과 */
+  .result { margin-top: 26px; animation: viewIn .4s cubic-bezier(.22,1,.36,1); }
+  .res-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .res-badge { font-size: 12px; font-weight: 800; color: var(--accent-text); background: var(--accent-soft); padding: 6px 11px; border-radius: 999px; }
+  .mini-x { border: 0; background: transparent; color: var(--muted); font-size: 15px; padding: 4px 6px; }
+  .stage { background: var(--surface-2); border-radius: 16px; padding: 13px 14px; margin-bottom: 9px; }
+  .stage .slabel { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 6px; letter-spacing: -0.01em; }
+  .stage .slabel em { font-style: normal; font-weight: 700; color: #b0b6c2; font-size: 10.5px; }
+  .stage .sbody { font-size: 14px; white-space: pre-line; word-break: break-word; }
+  .stage textarea {
+    width: 100%; border: 0; background: transparent; color: var(--text); font-family: inherit;
+    font-size: 14px; line-height: 1.55; resize: vertical; padding: 0; display: block;
   }
-  .onboard-wrap.open { display: flex; }
-  .ob-card {
-    width: 100%; max-width: 440px;
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.16);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-radius: 24px; padding: 24px 20px;
-    animation: obPop 0.45s cubic-bezier(.22,1,.36,1);
-  }
-  @keyframes obPop {
-    from { opacity: 0; transform: translateY(18px) scale(0.97); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  .ob-badge {
-    display: inline-block; font-size: 11.5px; font-weight: 800;
-    padding: 4px 10px; border-radius: 999px;
-    background: rgba(56, 217, 169, 0.2); color: #63e6be; margin-bottom: 10px;
-  }
-  .ob-title { font-size: 22px; font-weight: 800; line-height: 1.3; margin: 0 0 8px; letter-spacing: -0.02em; }
-  .ob-sub { font-size: 13.5px; color: rgba(255,255,255,0.8); margin: 0 0 18px; }
-  .ob-field { margin-bottom: 12px; text-align: left; }
-  .ob-field label { display: block; font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.78); margin-bottom: 5px; }
-  .ob-field input {
-    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
-    color: #fff; border-radius: 12px; padding: 11px 12px; font-size: 14px; width: 100%;
-  }
-  .ob-field input::placeholder { color: rgba(255,255,255,0.45); }
+  .stage textarea:focus { outline: none; }
+  .stage.script { background: var(--surface); border: 1px solid var(--line); }
+  .stage.script textarea { font-size: 14.5px; line-height: 1.7; }
+  .stage.pain .slabel { color: #d9480f; }
+  .stage.gain .slabel { color: var(--ok); }
+  .res-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .res-actions .btn-primary { flex: 1; }
+  .skeleton { color: transparent !important; border-radius: 8px; background: linear-gradient(90deg, var(--surface-3) 25%, var(--surface-2) 37%, var(--surface-3) 63%); background-size: 400% 100%; animation: shimmer 1.2s linear infinite; }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
-  /* 스포트라이트 */
-  .tour-focus {
-    position: relative; z-index: 160 !important;
-    box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--accent), 0 16px 40px rgba(0,0,0,0.45) !important;
-    border-radius: 18px;
-  }
-  .tour-backdrop {
-    position: fixed; inset: 0; background: rgba(10, 12, 18, 0.72);
-    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 150; display: none;
-  }
-  .tour-backdrop.open { display: block; }
-  .tour-card {
-    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
-    transform: translateX(-50%); width: calc(100% - 32px); max-width: 460px;
-    background: var(--surface); color: var(--text); border: 1px solid var(--border);
-    border-radius: 18px; padding: 16px; z-index: 170; box-shadow: 0 16px 40px rgba(0,0,0,0.35); display: none;
-  }
-  .tour-card.open { display: block; }
+  /* ─────────── 공통 페이지 ─────────── */
+  .page-title { font-size: 23px; font-weight: 800; letter-spacing: -0.04em; margin: 22px 0 4px; }
+  .page-sub { font-size: 13px; color: var(--muted); margin: 0 0 18px; }
+  .muted { color: var(--muted); }
 
-  .tabs {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-    background: var(--surface); padding: 5px; border-radius: 14px; border: 1px solid var(--border);
-    margin-bottom: 14px; position: sticky; top: 8px; z-index: 20; box-shadow: var(--shadow);
-  }
-  .tab-btn {
-    border: 0; background: transparent; color: var(--muted); font-family: inherit;
-    font-size: 12.5px; font-weight: 700; padding: 9px 4px; border-radius: 10px; cursor: pointer; white-space: nowrap;
-  }
-  .tab-btn.active { background: var(--accent); color: #fff; }
+  /* 촬영 큐 */
+  .q-card { border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 10px; background: var(--surface); }
+  .q-card.top { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .q-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .q-tag { font-size: 11px; font-weight: 800; color: var(--accent-text); background: var(--accent-soft); padding: 4px 9px; border-radius: 7px; }
+  .q-tag.done { color: var(--ok); background: var(--ok-soft); }
+  .q-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; line-height: 1.35; }
+  .q-meta { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-bottom: 2px; }
+  .q-actions { display: flex; gap: 7px; margin-top: 12px; }
+  .q-actions .btn-primary { flex: 1; height: 46px; font-size: 14px; border-radius: 12px; }
+  .q-del { width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 15px; }
+  .empty { text-align: center; padding: 56px 16px; color: var(--muted); }
+  .empty .em { font-size: 34px; margin-bottom: 10px; }
+  .empty p { font-size: 14px; margin: 0 0 18px; line-height: 1.6; }
+  .empty .btn-primary { max-width: 240px; margin: 0 auto; }
 
-  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
-  @media (min-width: 780px) {
-    .grid-2 { grid-template-columns: 1.02fr 1fr; align-items: start; }
-    .pod-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  /* 팟 */
+  .pod-hero { background: linear-gradient(142deg, #6c47ff 0%, #4a28c9 62%, #3a1da6 100%); color: #fff; border-radius: 22px; padding: 20px 18px 18px; }
+  .pod-hero .ph-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pod-hero h2 { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; margin: 0; }
+  .pod-hero .ph-pct { font-size: 12px; font-weight: 800; background: rgba(255,255,255,.18); padding: 5px 10px; border-radius: 999px; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 16px 0 16px; }
+  .wd { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: rgba(255,255,255,.72); }
+  .wd i {
+    width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255,255,255,.14); border: 1.5px solid transparent; font-style: normal; font-size: 13px; color: rgba(255,255,255,.72);
   }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
-  .card h2 { margin: 0 0 5px; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
-  .sub { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
-  textarea, input[type="text"], input[type="url"], input[type="number"], input[type="email"], input[type="password"] {
-    width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 12px; padding: 11px 12px; font-family: inherit; font-size: 14px; line-height: 1.5; resize: vertical;
+  .wd.done i { background: #ffffff; color: #4a28c9; border-color: #fff; }
+  .wd.today:not(.done) i { border-color: rgba(255,255,255,.9); }
+  .pod-hero .btn-white { width: 100%; height: 50px; border: 0; border-radius: 14px; background: #fff; color: #4a28c9; font-size: 15px; font-weight: 800; }
+
+  .sec-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 26px 0 10px; }
+  .sec-title h3 { font-size: 16px; font-weight: 800; letter-spacing: -0.03em; margin: 0; }
+  .sec-title span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+  .mem { display: flex; align-items: center; gap: 12px; padding: 13px 2px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .mem:last-child { border-bottom: 0; }
+  .ava { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; font-size: 14px; font-weight: 800; color: #fff; flex: 0 0 auto; }
+  .mem-main { flex: 1; min-width: 0; }
+  .mem-name { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 5px; }
+  .mem-name .me { font-size: 9.5px; font-weight: 800; color: var(--accent-text); background: var(--accent-soft); padding: 2px 5px; border-radius: 5px; }
+  .mem-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .dots { display: flex; gap: 4px; margin-top: 6px; }
+  .dots i { width: 14px; height: 4px; border-radius: 2px; background: var(--surface-3); }
+  .dots i.done { background: var(--accent); }
+  .mem-plan { background: var(--surface-2); border-radius: 14px; padding: 14px; margin: 2px 0 14px; font-size: 13px; line-height: 1.6; animation: viewIn .28s; }
+  .mem-plan .pl { margin-bottom: 9px; }
+  .mem-plan .pl:last-child { margin-bottom: 0; }
+  .mem-plan .pt { display: block; font-size: 10.5px; font-weight: 800; color: var(--accent-text); margin-bottom: 2px; }
+  .mem-plan .pv { white-space: pre-line; word-break: break-word; color: var(--text); }
+
+  .fb-compose { display: flex; gap: 7px; margin-bottom: 14px; }
+  .fb-compose input { flex: 1; height: 44px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); border-radius: 12px; padding: 0 13px; font-family: inherit; font-size: 13px; }
+  .fb-compose input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .fb-compose button { height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 800; }
+  .feed-item { display: flex; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .feed-item:last-child { border-bottom: 0; }
+  .feed-txt { flex: 1; font-size: 13px; line-height: 1.55; }
+  .feed-txt b { font-weight: 800; }
+  .feed-like { border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 5px 9px; height: fit-content; white-space: nowrap; }
+
+  /* 마이 */
+  .me-card { border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin-bottom: 12px; }
+  .me-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .me-row:last-child { border-bottom: 0; }
+  .me-k { font-size: 12px; color: var(--muted); font-weight: 700; flex: 0 0 auto; }
+  .me-v { font-size: 13.5px; font-weight: 700; text-align: right; word-break: break-all; letter-spacing: -0.01em; }
+  .me-v a { color: var(--accent-text); text-decoration: none; }
+  .me-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .me-actions > * { flex: 1; }
+  details.more { border: 1px solid var(--line); border-radius: 16px; padding: 0 16px; margin-top: 12px; }
+  details.more > summary { list-style: none; cursor: pointer; padding: 15px 0; font-size: 13.5px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+  details.more > summary::-webkit-details-marker { display: none; }
+  details.more > summary::after { content: "⌄"; color: var(--muted); font-weight: 700; }
+  details.more[open] > summary::after { content: "⌃"; }
+  .more-body { padding-bottom: 16px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+  .more-body .tier { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+  .more-body .tier:last-child { border-bottom: 0; }
+
+  /* 하단 탭바 */
+  .nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: var(--glass); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px);
+    border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
   }
-  textarea:focus, input:focus { outline: 2px solid var(--accent); border-color: transparent; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
-  .chip {
-    border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-family: inherit;
-    font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px; cursor: pointer;
+  .nav-in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); height: var(--nav-h); }
+  .nav button {
+    border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-size: 11px; font-weight: 700; color: #9aa1ad; position: relative; padding: 0; letter-spacing: -0.02em;
   }
-  .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .btn {
-    border: 0; background: var(--accent); color: #fff; font-family: inherit; font-size: 14px; font-weight: 700;
-    padding: 12px 16px; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+  .nav button .ic { font-size: 19px; line-height: 1; filter: grayscale(1) opacity(.6); transition: filter .2s; }
+  .nav button.on { color: var(--accent-text); }
+  .nav button.on .ic { filter: none; }
+  .nav .nb {
+    position: absolute; top: 7px; left: 50%; margin-left: 6px; min-width: 16px; height: 16px; padding: 0 4px;
+    border-radius: 8px; background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 800; display: grid; place-items: center;
   }
-  .btn.full { width: 100%; }
-  .btn.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-  .btn.ok { background: var(--ok); color: #fff; }
-  .btn.sm { padding: 7px 11px; font-size: 12.5px; border-radius: 10px; }
 
-  .stage-box { background: var(--surface-2); border-radius: 12px; padding: 11px 12px; margin-bottom: 9px; border-left: 4px solid var(--accent); }
-  .stage-box.pain { border-left-color: var(--warn); }
-  .stage-box.gain { border-left-color: var(--ok); }
-  .stage-label { font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
-  .stage-body { font-size: 14px; white-space: pre-line; }
-
-  .archive-item { border: 1px solid var(--border); background: var(--surface-2); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
-  .archive-item:hover { border-color: var(--accent); }
-
-  .queue-item { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: var(--surface); margin-bottom: 12px; }
-  .queue-item.top { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-  .badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-text); }
-  .badge.ok { background: var(--ok-soft); color: var(--ok); }
-  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-
-  .hero-pod {
-    background: linear-gradient(135deg, #6c47ff 0%, #4626c7 100%);
-    color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
-  }
-  .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
-  .day-cell {
-    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18);
-    border-radius: 12px; padding: 8px 4px; text-align: center; font-size: 12px; font-weight: 700;
-  }
-  .day-cell .d-icon { font-size: 15px; display: block; margin-top: 3px; }
-  .day-cell.done { background: #20c997; border-color: #38d9a9; color: #0b261e; }
-  .day-cell.today:not(.done) { border-color: #fff; background: rgba(255,255,255,0.26); }
-
-  .pod-grid { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; }
-  .member { border: 1px solid var(--border); background: var(--surface-2); border-radius: 14px; padding: 14px; }
-  .member-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 700; font-size: 14px; cursor: pointer; }
-  .ig-link {
-    display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700;
-    color: var(--accent-text); background: var(--accent-soft); padding: 4px 9px; border-radius: 999px;
-    text-decoration: none; margin-bottom: 6px;
-  }
-  .dots { display: flex; gap: 6px; margin: 8px 0; }
-  .dot { flex: 1; height: 8px; border-radius: 999px; background: var(--border); }
-  .dot.done { background: var(--ok); }
-  .member-plan { margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; line-height: 1.55; }
-  .plan-sec { margin-bottom: 8px; white-space: pre-line; }
-  .plan-sec:last-child { margin-bottom: 0; }
-  .plan-tag { font-size: 11px; font-weight: 800; color: var(--accent-text); display: block; margin-bottom: 2px; }
-
-  .fb-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .fb-item { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .gate-banner { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 9px 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 10px; }
-  .gate-banner.open { background: var(--ok-soft); color: var(--ok); }
-
-  .tier-row {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    padding: 10px 12px; border-radius: 12px; background: var(--surface-2); margin-bottom: 8px;
-    border: 1px solid var(--border); font-size: 13px;
-  }
-  .tier-row.current { border-color: var(--accent); background: var(--accent-soft); }
-  .pro-box {
-    background: linear-gradient(135deg, #1b1536 0%, #372087 100%);
-    color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
-  }
-  .pro-item { font-size: 13px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.12); }
-  .pro-item:last-of-type { border-bottom: 0; }
-
-  .bar-bg { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 8px 0; }
-  .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s ease; }
-  .tracker-edit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
-  .tracker-edit input { padding: 8px 10px; font-size: 12.5px; }
-
+  /* 토스트 */
   .toast {
-    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
-    transform: translateX(-50%) translateY(20px); background: #14171f; color: #fff;
-    padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
-    opacity: 0; pointer-events: none; transition: 0.2s; z-index: 200; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    position: fixed; left: 50%; bottom: calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(14px); background: #101319; color: #fff;
+    padding: 11px 17px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: .22s; z-index: 300; max-width: calc(100% - 40px); text-align: center;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+  /* 시트(인증·로그인 유도) */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(8,10,16,.55); z-index: 200; display: flex; align-items: flex-end; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .22s; }
+  .sheet-bg.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    width: 100%; max-width: 520px; background: var(--surface); color: var(--text);
+    border-radius: 22px 22px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+    transform: translateY(18px); transition: transform .26s cubic-bezier(.22,1,.36,1); max-height: 90dvh; overflow-y: auto;
+  }
+  .sheet-bg.open .sheet { transform: none; }
+  .sheet h2 { font-size: 17px; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 6px; }
+  .sheet p { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; line-height: 1.55; }
+  .sheet input {
+    width: 100%; height: 50px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+    border-radius: 13px; padding: 0 14px; font-family: inherit; font-size: 14.5px; margin-bottom: 10px;
+  }
+  .sheet input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .sheet-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .sheet-actions > * { flex: 1; }
+
+  /* 프롬프터 */
   .prompter {
-    position: fixed; inset: 0; background: radial-gradient(circle at 50% 35%, #232838 0%, #0b0d13 85%);
-    color: #fff; z-index: 100; display: none; flex-direction: column; padding: 16px 18px calc(20px + env(safe-area-inset-bottom));
+    position: fixed; inset: 0; z-index: 220; display: none; flex-direction: column;
+    background: radial-gradient(circle at 50% 35%, #232838 0%, #0b0d13 85%); color: #fff;
+    padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
   }
   .prompter.open { display: flex; }
-  .prompter-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.14); }
-  .cam-stage {
-    position: relative; flex: 1; display: flex; flex-direction: column;
-    border: 1px solid rgba(255,255,255,0.18); border-radius: 20px; margin: 12px 0;
-    overflow: hidden; background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.45) 100%);
-  }
-  .cam-hud { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; font-size: 11.5px; color: #cfd6e6; background: rgba(0,0,0,0.35); }
-  .rec-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff4d4f; margin-right: 6px; }
-  .prompter-screen {
-    flex: 1; overflow-y: auto; padding: 24px 18px 120px; font-size: 24px; font-weight: 700; line-height: 1.65;
-    max-width: 680px; margin: 0 auto; width: 100%; white-space: pre-line; text-shadow: 0 2px 10px rgba(0,0,0,0.85);
-  }
-  .cam-guide { text-align: center; font-size: 11.5px; color: rgba(255,255,255,0.6); padding: 6px; background: rgba(0,0,0,0.3); }
-  .prompter-controls { display: flex; gap: 8px; justify-content: center; padding-top: 8px; flex-wrap: wrap; }
-  .hidden { display: none !important; }
+  .p-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.14); }
+  .p-bar .pt { font-size: 14.5px; font-weight: 800; }
+  .p-bar .ps { font-size: 11px; color: #9aa3b5; }
+  .p-close { border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; }
+  .cam { position: relative; flex: 1; display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,.16); border-radius: 18px; margin: 12px 0; overflow: hidden; background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.45)); }
+  .cam-hud { display: flex; justify-content: space-between; padding: 9px 13px; font-size: 11px; color: #cfd6e6; background: rgba(0,0,0,.3); }
+  .rec { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ff4d4f; margin-right: 5px; animation: blink 1.4s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .p-screen { flex: 1; overflow-y: auto; padding: 22px 18px 100px; font-size: 23px; font-weight: 700; line-height: 1.65; white-space: pre-line; text-shadow: 0 2px 10px rgba(0,0,0,.85); }
+  .p-controls { display: flex; gap: 8px; justify-content: center; }
+  .p-controls button { height: 46px; border-radius: 12px; border: 0; padding: 0 18px; font-size: 14px; font-weight: 800; }
+  .p-controls .scroll { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.2); }
+  .p-controls .done { background: #12b886; color: #06251c; }
 
-  /* ─────────────────────────────────────────────
-     2026-12 UX 개편 — 직관성(1줄 가이드·실행 가이드) + 애니메이션
-     ───────────────────────────────────────────── */
-  /* "이 기능은 언제 쓰나요?" 1줄 가이드 */
-  .when-line {
-    display: flex; gap: 7px; align-items: flex-start;
-    background: var(--accent-soft); color: var(--accent-text);
-    border-radius: 10px; padding: 7px 10px; margin: 0 0 10px;
-    font-size: 12.5px; font-weight: 600; line-height: 1.45;
+  /* ═══════════ 스토리 온보딩 ═══════════ */
+  .story {
+    position: fixed; inset: 0; z-index: 500; display: flex; flex-direction: column; color: #fff;
+    background: radial-gradient(120% 92% at 50% 0%, #271c58 0%, #171129 52%, #0a0912 100%);
+    overflow: hidden;
   }
-  .when-line .wl-icon { flex: 0 0 auto; font-size: 13px; line-height: 1.25; }
-  .when-line b { font-weight: 800; }
+  .story-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: calc(14px + env(safe-area-inset-top)) 20px 6px; max-width: 520px; width: 100%; margin: 0 auto;
+  }
+  .s-brand { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; letter-spacing: -0.02em; opacity: .92; }
+  .s-dots { display: flex; gap: 4px; }
+  .s-dots i { width: 16px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.16); transition: background .3s; }
+  .s-dots i.on { background: #fff; }
+  .s-back { border: 0; background: transparent; color: rgba(255,255,255,.6); font-size: 12.5px; font-weight: 700; padding: 6px 2px; }
+  .story-body {
+    flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 0 22px calc(24px + env(safe-area-inset-bottom));
+    max-width: 520px; width: 100%; margin: 0 auto; display: flex; flex-direction: column;
+  }
+  .st { display: none; flex: 1; flex-direction: column; justify-content: flex-start; min-height: 0; }
+  .st.on { display: flex; animation: stIn .45s cubic-bezier(.22,1,.36,1); }
+  #st1 { justify-content: center; }
+  #st3, #st4, #st5 { padding: 10px 0 12px; }
+  @keyframes stIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
-  /* 탭별 "지금 여기서 할 일" 스트립 */
-  .tab-guide {
-    display: flex; align-items: center; gap: 8px;
-    background: var(--surface); border: 1px dashed var(--accent);
-    border-radius: 12px; padding: 8px 12px; margin: -4px 0 10px;
-    font-size: 12.5px; color: var(--muted); line-height: 1.5;
+  /* 1. A/B 퀴즈 */
+  .eyebrow { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: #b7a4ff; margin-bottom: 12px; }
+  .quiz-q { font-size: 27px; line-height: 1.34; font-weight: 800; letter-spacing: -0.045em; margin: 0 0 26px; }
+  .qcard {
+    display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); border-radius: 20px;
+    padding: 19px 17px; color: #fff; margin-bottom: 10px; transition: transform .16s ease, background .2s, border-color .2s;
   }
-  .tab-guide .tg-icon { font-size: 14px; flex: 0 0 auto; }
-  .tab-guide b { color: var(--accent-text); font-weight: 800; }
+  .qcard:active { transform: scale(.983); }
+  .qcard .k {
+    width: 26px; height: 26px; border-radius: 9px; background: rgba(255,255,255,.13); display: grid; place-items: center;
+    font-size: 12px; font-weight: 800; flex: 0 0 auto; color: rgba(255,255,255,.9);
+  }
+  .qcard .t { font-size: 15.5px; font-weight: 700; line-height: 1.5; letter-spacing: -0.02em; }
+  .qcard .t b { color: #c0abff; font-weight: 800; }
+  .qcard[data-pick="B"] { background: rgba(108,71,255,.16); border-color: rgba(139,110,255,.55); }
+  .qcard.picked { border-color: #8b6eff; background: rgba(108,71,255,.28); box-shadow: 0 0 0 3px rgba(108,71,255,.16); }
+  .quiz-hint { font-size: 12px; color: rgba(255,255,255,.42); text-align: center; margin: 12px 0 0; }
 
-  /* 오늘의 1분 실행 가이드 */
-  .guide {
-    position: relative; overflow: hidden; color: #fff; border-radius: 18px;
-    background: linear-gradient(135deg, #241a4d 0%, #4b2bd1 58%, #6c47ff 100%);
-    padding: 13px 15px; margin-bottom: 10px; box-shadow: var(--shadow);
+  .reveal { text-align: center; padding: 10px 0; }
+  .spark { font-size: 40px; line-height: 1; animation: sparkPop .7s cubic-bezier(.22,1.4,.4,1) both; }
+  @keyframes sparkPop { 0% { opacity: 0; transform: scale(.3) rotate(-25deg); } 60% { transform: scale(1.15) rotate(6deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+  .reveal h2 { font-size: 27px; line-height: 1.36; font-weight: 800; letter-spacing: -0.045em; margin: 14px 0 14px; }
+  .reveal h2 span { display: block; opacity: 0; animation: lineIn .55s cubic-bezier(.22,1,.36,1) forwards; }
+  .reveal h2 span:nth-child(1) { animation-delay: .12s; }
+  .reveal h2 span:nth-child(2) { animation-delay: .3s; }
+  .reveal h2 span:nth-child(3) { animation-delay: .48s; }
+  @keyframes lineIn { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+  .reveal-note {
+    font-size: 13px; line-height: 1.65; color: rgba(255,255,255,.76); background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 13px 15px; text-align: left;
+    opacity: 0; animation: lineIn .5s .75s forwards;
   }
-  .guide-glow {
-    position: absolute; width: 200px; height: 200px; border-radius: 50%;
-    right: -70px; top: -100px; pointer-events: none;
-    background: radial-gradient(circle, rgba(167,139,250,.75), rgba(167,139,250,0) 70%);
-    animation: glowMove 7s ease-in-out infinite;
-  }
-  @keyframes glowMove { 0%,100% { opacity: .45; transform: scale(1); } 50% { opacity: .95; transform: scale(1.25); } }
-  .guide-head { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .guide-title { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px; }
-  .pulse-dot {
-    width: 7px; height: 7px; border-radius: 50%; background: #63e6be; flex: 0 0 auto;
-    box-shadow: 0 0 0 0 rgba(99,230,190,.7); animation: dotPulse 1.8s infinite;
-  }
-  @keyframes dotPulse { 70% { box-shadow: 0 0 0 7px rgba(99,230,190,0); } 100% { box-shadow: 0 0 0 0 rgba(99,230,190,0); } }
-  .guide-right { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-  .guide-count { font-size: 11px; font-weight: 800; background: rgba(255,255,255,.2); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
-  .guide-collapse { background: transparent; border: 0; color: rgba(255,255,255,.78); font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; padding: 2px; }
-  .guide-steps { position: relative; display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 9px; }
-  @media (min-width: 680px) { .guide-steps { grid-template-columns: repeat(3, 1fr); } }
-  .gstep {
-    display: flex; align-items: center; gap: 9px; text-align: left; cursor: pointer;
-    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); color: #fff;
-    border-radius: 12px; padding: 8px 11px; font-family: inherit; font-size: 12.5px; font-weight: 700;
-    transition: background .18s ease, transform .18s ease;
-  }
-  .gstep:hover { background: rgba(255,255,255,.2); }
-  .gstep:active { transform: scale(.98); }
-  .gstep .gnum {
-    flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%;
-    display: grid; place-items: center; font-size: 11.5px; font-weight: 800;
-    background: #fff; color: #4c2ad9;
-  }
-  .gstep small { display: block; font-size: 11px; font-weight: 600; opacity: .82; margin-top: 1px; }
-  .gstep.done { background: rgba(32,201,151,.22); border-color: rgba(99,230,190,.7); }
-  .gstep.done .gnum { background: #20c997; color: #08251c; }
-  .gstep.done small { text-decoration: line-through; opacity: .6; }
-  .gstep.now { border-color: rgba(255,255,255,.85); animation: stepGlow 2.6s ease-in-out infinite; }
-  @keyframes stepGlow {
-    0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
-    50% { box-shadow: 0 0 0 4px rgba(255,255,255,.16); }
-  }
-  .guide.min .guide-steps { display: none; }
+  .reveal-note b { color: #c0abff; }
 
-  /* 모바일: 3단계를 한 줄에 압축해 첫 화면에 입력창까지 보이게 */
-  @media (max-width: 679px) {
-    .guide { padding: 11px 12px; }
-    .guide-steps { grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; }
-    .gstep { flex-direction: column; align-items: flex-start; gap: 4px; padding: 7px 8px; font-size: 12px; }
-    .gstep .gnum { width: 19px; height: 19px; font-size: 10px; }
-    .gstep small { font-size: 9.6px; line-height: 1.3; margin-top: 0; }
-    .guide-title { font-size: 13px; }
-    .guide-count { font-size: 10.5px; padding: 2px 8px; }
-  }
+  /* 2. 3단 스토리 애니메이션 */
+  .scene-stage { position: relative; flex: 1; min-height: 330px; display: flex; align-items: center; justify-content: center; }
+  .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0; opacity: 0; transform: scale(.96); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
+  .scene.on { opacity: 1; transform: none; pointer-events: auto; }
+  .scene svg { width: min(72vw, 286px); height: auto; display: block; overflow: visible; }
+  .scene-cap { margin-top: 22px; font-size: 19px; font-weight: 800; line-height: 1.48; text-align: center; letter-spacing: -0.035em; }
+  .scene-cap b { color: #c0abff; }
+  .scene-cap .dim { color: rgba(255,255,255,.45); font-weight: 700; }
+  .s-bars { display: flex; gap: 5px; justify-content: center; margin-top: 20px; }
+  .s-bars i { width: 26px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.16); }
+  .s-bars i.on { background: #fff; }
+  .tap-hint { text-align: center; font-size: 11.5px; color: rgba(255,255,255,.34); margin-top: 12px; }
 
-  /* 샘플 체험 버튼 */
-  .demo-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 3px; }
-  .demo-btn {
-    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
-    border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent-text);
-    font-family: inherit; font-size: 12.5px; font-weight: 800;
-    padding: 8px 12px; border-radius: 999px; transition: transform .15s ease, box-shadow .15s ease;
+  /* 배지 클라우드 */
+  .scene-4 { justify-content: flex-start; padding-top: 4px; }
+  .badges-lead { font-size: 15px; line-height: 1.68; font-weight: 700; letter-spacing: -0.03em; margin: 0 0 4px; text-align: center; }
+  .badges-lead b { color: #c0abff; }
+  .cloud { position: relative; width: 100%; max-width: 340px; height: 322px; margin: 6px auto 0; }
+  .fb {
+    position: absolute; padding: 9px 13px; border-radius: 13px; font-size: 12.5px; font-weight: 800; white-space: nowrap;
+    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.2); color: #fff;
+    animation: floaty 5.2s ease-in-out infinite; will-change: transform;
   }
-  .demo-btn:hover { box-shadow: 0 4px 12px rgba(108,71,255,.25); }
-  .demo-btn:active { transform: scale(.96); }
-  .demo-btn.alt { border-style: dashed; background: var(--surface-2); color: var(--text); border-color: var(--border); }
-  .chip-label { font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 9px 0 -3px; }
-  .input-hint { font-size: 11.5px; color: var(--muted); margin: 6px 0 0; line-height: 1.45; }
+  .fb.v { border-color: rgba(139,110,255,.65); background: rgba(108,71,255,.2); }
+  .fb.g { border-color: rgba(99,230,190,.5); background: rgba(32,201,151,.14); }
+  .fb.o { border-color: rgba(255,169,77,.5); background: rgba(255,146,43,.13); }
+  @keyframes floaty { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-9px) rotate(1.4deg); } }
+  .story-cta { margin-top: 4px; }
 
-  /* 결과 패널: 변환 중 shimmer */
-  .stage-box.loading { position: relative; overflow: hidden; }
-  .stage-box.loading::after {
-    content: ""; position: absolute; inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(108,71,255,.16), transparent);
-    animation: shimmer 1.1s linear infinite;
+  /* 3. 로그인 */
+  .auth-wrap { width: 100%; }
+  .auth-wrap h2 { font-size: 24px; line-height: 1.36; font-weight: 800; letter-spacing: -0.045em; margin: 0 0 8px; }
+  .auth-wrap .asub { font-size: 13px; color: rgba(255,255,255,.6); margin: 0 0 20px; line-height: 1.55; }
+  .a-tabs { display: flex; gap: 4px; background: rgba(255,255,255,.07); border-radius: 13px; padding: 4px; margin-bottom: 14px; }
+  .a-tab { flex: 1; border: 0; background: transparent; color: rgba(255,255,255,.6); font-size: 13px; font-weight: 800; padding: 9px; border-radius: 10px; }
+  .a-tab.on { background: rgba(255,255,255,.95); color: #21163f; }
+  .f-in {
+    width: 100%; height: 51px; border-radius: 14px; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.07); color: #fff; padding: 0 15px; font-family: inherit; font-size: 15px; margin-bottom: 8px;
   }
-  @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  .f-in::placeholder { color: rgba(255,255,255,.36); }
+  .f-in:focus { outline: 2px solid #8b6eff; outline-offset: -2px; }
+  .a-submit { width: 100%; height: 53px; border: 0; border-radius: 14px; background: #fff; color: #21163f; font-size: 15.5px; font-weight: 800; margin-top: 4px; }
+  .a-or { display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,.35); font-size: 11.5px; margin: 14px 0; }
+  .a-or::before, .a-or::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.14); }
+  .a-google { width: 100%; height: 51px; border-radius: 14px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; font-size: 14.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .a-google .g { width: 19px; height: 19px; border-radius: 50%; background: #fff; color: #4285f4; font-size: 12px; font-weight: 900; display: grid; place-items: center; }
+  .a-msg { font-size: 12px; min-height: 17px; margin: 10px 0 0; color: #ffb4a2; line-height: 1.5; }
+  .a-msg.ok { color: #63e6be; }
+  .a-guest { width: 100%; border: 0; background: transparent; color: rgba(255,255,255,.62); font-size: 13px; font-weight: 700; padding: 14px 0 0; }
 
-  /* 탭 전환 애니메이션 */
-  .tab-anim { animation: tabIn .28s cubic-bezier(.22,1,.36,1); }
-  @keyframes tabIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  /* 4. 설문 */
+  .survey-head h2 { font-size: 24px; line-height: 1.34; font-weight: 800; letter-spacing: -0.045em; margin: 0 0 6px; }
+  .survey-head p { font-size: 13px; color: rgba(255,255,255,.58); margin: 0 0 22px; }
+  .q-block { margin-bottom: 24px; }
+  .q-label { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 3px; }
+  .q-label em { color: #a48bff; font-style: normal; margin-right: 4px; }
+  .q-desc { font-size: 11.5px; color: rgba(255,255,255,.42); margin: 0 0 10px; }
+  .ig-row { display: flex; gap: 8px; }
+  .ig-row .f-in2 {
+    flex: 1; height: 52px; border-radius: 14px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07);
+    color: #fff; padding: 0 14px; font-family: inherit; font-size: 14px;
+  }
+  .ig-row .f-in2::placeholder { color: rgba(255,255,255,.36); }
+  .ig-open {
+    flex: 0 0 auto; height: 52px; padding: 0 13px; border-radius: 14px; background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.22); color: #fff; font-size: 12.5px; font-weight: 800; white-space: nowrap;
+    display: flex; align-items: center; text-decoration: none;
+  }
+  .pchips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .pchip {
+    display: inline-flex; align-items: center; border-radius: 999px; padding: 10px 13px; font-size: 12.5px; font-weight: 700;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); color: rgba(255,255,255,.82);
+    transition: background .18s, border-color .18s, color .18s;
+  }
+  .pchip.on { background: rgba(108,71,255,.3); border-color: #8b6eff; color: #fff; }
+  .etc-in {
+    width: 100%; height: 46px; margin-top: 9px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.07); color: #fff; padding: 0 13px; font-family: inherit; font-size: 13.5px;
+  }
+  .etc-in::placeholder { color: rgba(255,255,255,.35); }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
 
-  /* 온보딩: 진행 표시 + 4대 병목 스토리 */
-  .ob-progress { display: flex; gap: 6px; width: 100%; max-width: 440px; margin: 0 auto 10px; }
-  .ob-progress i { flex: 1; height: 4px; border-radius: 999px; background: rgba(255,255,255,.2); transition: background .3s; }
-  .ob-progress i.on { background: #63e6be; }
-  .ob-hero-logo { font-size: 44px; line-height: 1; text-align: center; margin-bottom: 8px; animation: heroBob 2.8s ease-in-out infinite; }
-  @keyframes heroBob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
-  .ob-story { width: 100%; max-width: 470px; display: flex; flex-direction: column; align-items: center; }
-  .ob-story-head { text-align: center; margin-bottom: 9px; }
-  .ob-story-head h2 { margin: 6px 0 3px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
-  .ob-story-head p { margin: 0; font-size: 12.8px; color: rgba(255,255,255,.78); }
-  .story-list { display: flex; flex-direction: column; gap: 7px; width: 100%; }
-  .story-card {
-    display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start;
-    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16);
-    border-radius: 14px; padding: 9px 11px;
-    opacity: 0; transform: translateY(16px);
-    animation: storyIn .55s cubic-bezier(.22,1,.36,1) forwards;
+  /* 5. 병목 */
+  .bn-head h2 { font-size: 19px; line-height: 1.5; font-weight: 800; letter-spacing: -0.035em; margin: 0 0 8px; }
+  .bn-head h2 .hl { color: #63e6be; }
+  .bn-head p { font-size: 13px; color: rgba(255,255,255,.62); line-height: 1.6; margin: 0 0 6px; }
+  .bn-list { margin: 16px 0 6px; }
+  .bn {
+    display: flex; gap: 12px; align-items: flex-start; background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.11); border-radius: 16px; padding: 13px 14px; margin-bottom: 8px;
+    opacity: 0; transform: translateY(14px);
   }
-  @keyframes storyIn { to { opacity: 1; transform: none; } }
-  .story-num {
-    width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
-    font-size: 15px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.12);
-  }
-  .story-pain { font-size: 12px; font-weight: 800; color: #ffc9c9; line-height: 1.4; }
-  .story-fix { font-size: 12.5px; font-weight: 800; color: #63e6be; margin-top: 2px; line-height: 1.4; }
-  .story-fix span { display: block; font-size: 11px; font-weight: 600; color: rgba(255,255,255,.72); margin-top: 2px; }
-  .story-arrow { font-size: 9px; color: rgba(255,255,255,.45); margin: 0; letter-spacing: .06em; }
-  .ob-meta { font-size: 11px; color: rgba(255,255,255,.6); text-align: center; margin: 6px 0 0; }
-  .ob-quick { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 0 0 14px; }
-  .ob-quick span { font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.16); padding: 5px 10px; border-radius: 999px; }
+  .bn.in { animation: bnIn .5s cubic-bezier(.22,1,.36,1) forwards; }
+  @keyframes bnIn { to { opacity: 1; transform: none; } }
+  .bn .n { width: 24px; height: 24px; border-radius: 8px; background: rgba(255,255,255,.12); display: grid; place-items: center; font-size: 11.5px; font-weight: 800; flex: 0 0 auto; }
+  .bn .p { font-size: 13px; font-weight: 800; color: #ffc9c9; line-height: 1.45; letter-spacing: -0.02em; }
+  .bn .s { font-size: 12px; color: #8ee9cb; line-height: 1.5; margin-top: 3px; }
+  .bn .s b { color: #fff; font-weight: 800; }
+  .bn-final { margin-top: 14px; opacity: 0; }
+  .bn-final.in { animation: lineIn .6s forwards; }
+  .bn-final p { font-size: 14.5px; line-height: 1.68; color: rgba(255,255,255,.86); margin: 0 0 18px; letter-spacing: -0.02em; }
+  .bn-final p b { color: #fff; }
 
-  /* 모달 카드 안에서는 다크 오버레이의 흰 글자색을 상속하지 않게 */
-  .prompter .card { color: var(--text); }
-
-  /* ── 계정·로그인·동기화 (Supabase) ── */
-  .save-banner {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    background: var(--gold-soft); color: #7a4d00; border: 1px solid rgba(245,159,0,.45);
-    border-radius: 12px; padding: 8px 11px; margin-bottom: 10px; font-size: 12px; line-height: 1.45;
-  }
-  @media (prefers-color-scheme: dark) { .save-banner { color: #ffd8a8; } }
-  .save-banner b { font-weight: 800; }
-  .save-banner .btn { flex: 0 0 auto; }
-  .auth-tabs { display: flex; gap: 5px; background: var(--surface-2); padding: 4px; border-radius: 12px; margin: 12px 0; }
-  .auth-tab {
-    flex: 1; border: 0; background: transparent; color: var(--muted); font-family: inherit;
-    font-weight: 800; font-size: 13px; padding: 8px; border-radius: 9px; cursor: pointer;
-  }
-  .auth-tab.active { background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow); }
-  #authForm { display: flex; flex-direction: column; gap: 8px; }
-  #authForm input { font-size: 14px; }
-  .auth-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 11.5px; margin: 12px 0; }
-  .auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
-  .auth-msg { font-size: 12px; margin: 10px 0 0; min-height: 16px; color: var(--warn); line-height: 1.45; }
-  .auth-msg.ok { color: var(--ok); }
-  .auth-fine { font-size: 10.5px; color: var(--muted); margin: 8px 0 0; line-height: 1.45; }
-  .account-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .acct-email { font-weight: 800; font-size: 14px; word-break: break-all; }
-  .sync-pill { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
-  .sync-pill.on { background: var(--ok-soft); color: var(--ok); }
-  .g-btn-google::before { content: "G"; font-weight: 900; color: #4285f4; margin-right: 6px; }
+  /* ── 스토리 SVG 애니메이션 ── */
+  .bob { animation: bob 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  .reels-scroll { animation: reels 2.6s linear infinite; }
+  @keyframes reels { from { transform: translateY(0); } to { transform: translateY(-28px); } }
+  .hrt { animation: hrt 2.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes hrt { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px) scale(1.15); } }
+  .glow { animation: glow 3s ease-in-out infinite; }
+  @keyframes glow { 0%,100% { opacity: .35; } 50% { opacity: .8; } }
+  .hand-wave { animation: wave 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 20% 80%; }
+  @keyframes wave { 0%,100% { transform: rotate(0); } 35% { transform: rotate(9deg); } 70% { transform: rotate(-4deg); } }
+  .ring-rays { animation: spin 9s linear infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sbar { animation: sbar 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+  .sbar:nth-child(2) { animation-delay: .35s; }
+  .sbar:nth-child(3) { animation-delay: .7s; }
+  @keyframes sbar { 0%,100% { transform: scaleX(.35); opacity: .55; } 50% { transform: scaleX(1); opacity: 1; } }
+  .coin { animation: coin 3.2s ease-in infinite; transform-box: fill-box; transform-origin: center; }
+  .coin.c2 { animation-delay: .8s; } .coin.c3 { animation-delay: 1.6s; } .coin.c4 { animation-delay: 2.3s; }
+  @keyframes coin { 0% { opacity: 0; transform: translateY(10px) scale(.7); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-64px) scale(1.05); } }
+  .rise { animation: rise 2.8s ease-out infinite; transform-box: fill-box; transform-origin: left bottom; }
+  @keyframes rise { 0% { transform: scaleY(.15); opacity: .5; } 70% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 1; } }
+  .twinkle { animation: twinkle 2s ease-in-out infinite; }
+  @keyframes twinkle { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
@@ -470,708 +499,639 @@
 </style>
 </head>
 <body>
+
 <noscript>
   <div style="max-width:560px;margin:40px auto;padding:20px;border-radius:16px;background:#fff;color:#14171f;font-family:system-ui,sans-serif;line-height:1.6;">
     <b>HOOKPOD · 훅팟</b><br />이 앱은 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜고 다시 열어 주세요.
   </div>
 </noscript>
-<div class="wrap">
-  <!-- 상단 바: 월~일 주간 달성 미니 보드 + 업로드 인증 버튼 -->
-  <header class="topbar" id="tour-1">
-    <div class="top-row1">
-      <div class="brand">🪝 HOOKPOD <span style="font-size:12px;color:var(--muted);font-weight:600;">훅팟</span></div>
-      <div class="top-right">
-        <button class="mini-pill ghost" id="authBtn" title="로그인하면 기록이 계정에 저장돼요">👤 로그인</button>
-        <span class="mini-pill ok" id="topRemainPill">이번 주 남은 릴스 2개</span>
-        <button class="mini-pill" id="quickVerifyBtn">+ 업로드 인증</button>
-        <button class="mini-pill ghost" id="startTourBtn" title="훅팟 사용법 다시 보기">❓ 사용법 보기</button>
-      </div>
+
+<!-- ══════════ 본 화면 ══════════ -->
+<div class="app" id="app">
+  <header class="hd">
+    <div class="brand"><span class="hook">🪝</span>훅팟</div>
+    <div class="hd-right">
+      <button class="week-chip" id="weekChip" type="button">이번 주 0/3 🔥</button>
+      <button class="pf-btn" id="profileBtn" type="button" aria-label="내 계정">👤</button>
     </div>
-    <div class="top-week" id="topWeekStrip"></div>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="훅팟 메뉴">
-    <button class="tab-btn active" data-tab="dump" role="tab" aria-selected="true" aria-controls="tab-dump">⚡ 기획하기</button>
-    <button class="tab-btn" data-tab="queue" role="tab" aria-selected="false" aria-controls="tab-queue">🎬 촬영 큐 (<span id="queueCount">2</span>)</button>
-    <button class="tab-btn" data-tab="pod" role="tab" aria-selected="false" aria-controls="tab-pod">🔥 4인 팟</button>
-    <button class="tab-btn" data-tab="my" role="tab" aria-selected="false" aria-controls="tab-my">👤 마이</button>
-  </nav>
-
-  <!-- 오늘의 1분 실행 가이드: 처음 온 사람도 "뭘 눌러야 하지?"가 1초에 풀리게 -->
-  <section class="guide" id="todayGuide" aria-label="오늘의 1분 실행 가이드">
-    <span class="guide-glow" aria-hidden="true"></span>
-    <div class="guide-head">
-      <div class="guide-title"><span class="pulse-dot"></span>오늘의 1분 실행 가이드</div>
-      <div class="guide-right">
-        <span class="guide-count" id="guideCount">0 / 3 완료</span>
-        <button class="guide-collapse" id="guideToggle" type="button">접기</button>
-      </div>
+  <!-- 기획 -->
+  <section class="view" id="view-plan">
+    <h1 class="plan-title"><span>어떤 릴스를</span><span>찍을까요?</span></h1>
+    <textarea class="plan-input" id="planInput" rows="4" placeholder="릴스 링크를 붙여넣거나,&#10;떠오른 생각을 한 줄 적어주세요."></textarea>
+    <div class="ex-row">
+      <button class="ex-chip" id="exReel" type="button">🎬 릴스 링크 예시</button>
+      <button class="ex-chip" id="exIdea" type="button">💡 생각 한 줄 예시</button>
     </div>
-    <div class="guide-steps" id="guideSteps">
-      <button class="gstep now" type="button" data-step="plan">
-        <span class="gnum" id="gnum-plan">1</span>
-        <span>기획<small>릴스 링크·생각 → 4단 대본</small></span>
-      </button>
-      <button class="gstep" type="button" data-step="shoot">
-        <span class="gnum" id="gnum-shoot">2</span>
-        <span>촬영<small>촬영 큐에서 프롬프터 열기</small></span>
-      </button>
-      <button class="gstep" type="button" data-step="verify">
-        <span class="gnum" id="gnum-verify">3</span>
-        <span>인증<small>올린 링크 인증 → 주간 보드</small></span>
-      </button>
-    </div>
-  </section>
+    <button class="btn-primary" id="makeBtn" type="button">4단 대본 만들기</button>
 
-  <!-- 지금 보고 있는 탭에서 할 일 1줄 -->
-  <div class="tab-guide" id="tabGuide">
-    <span class="tg-icon" id="tabGuideIcon">⚡</span>
-    <span id="tabGuideText"><b>지금 이 탭에서 할 일</b> — 릴스 링크·생각 → 4단 대본 → 촬영 큐 저장</span>
-  </div>
-
-  <!-- 게스트 저장 안내: 로그인 유도 -->
-  <div class="save-banner" id="guestBanner">
-    <span>💾 <b>이 기기에만</b> 저장 중 — 로그인하면 이어져요</span>
-    <button class="btn sm" id="guestSaveBtn" type="button">로그인하고 저장</button>
-  </div>
-
-  <!-- TAB 1 (첫 화면): 핵심 기능 "10초 기획 → 4단 대본" -->
-  <section id="tab-dump" class="grid-2 tab-anim">
-    <div>
-      <div class="card" id="tour-2">
-        <h2>⚡ 10초 기획 → 터지는 4단 대본</h2>
-        <div class="when-line"><span class="wl-icon">🕒</span><span><b>이럴 때 써요</b> — 머릿속에 아이디어만 있고, 뭘 어떻게 찍을지 모를 때</span></div>
-        <p class="sub">인스타 릴스 링크를 붙여넣거나 생각을 한 줄 적으면 <strong>타겟 문제 · 시청자 보상 · 후킹 대본</strong>까지 4단으로 바뀌어요.</p>
-        <div class="demo-row">
-          <button class="demo-btn" type="button" id="demoReelBtn">🎬 샘플 릴스 링크로 1초 체험</button>
-          <button class="demo-btn alt" type="button" id="demoIdeaBtn">💡 생각 한 줄로 체험</button>
-        </div>
-        <textarea id="rawInput" rows="3" placeholder="인스타 릴스 링크(https://www.instagram.com/reel/…)를 붙여넣거나, 떠오른 생각을 한 줄 적어보세요.&#10;예) 메모장에 아이디어만 30개 쌓이고 촬영 못 하는 사람들에게 10초 만에 대본 뽑는 법"></textarea>
-        <p class="input-hint">🔗 릴스 링크를 넣으면 그 영상의 <b>후킹 → 문제 → 해결 → CTA</b> 구조를 내 계정 톤의 4단 기획본으로 바꿔 드려요.</p>
-        <div class="chip-label">오늘의 추천 주제로 바로 체험</div>
-        <div class="chips" id="recChips"></div>
-        <button class="btn full" id="developBtn">✨ 4단 기획본으로 디벨롭하기</button>
+    <div class="result" id="resultPanel" hidden>
+      <div class="res-head">
+        <span class="res-badge" id="resBadge">4단 대본 완성</span>
+        <button class="mini-x" id="closeResult" type="button" aria-label="닫기">✕</button>
       </div>
-
-      <div class="card">
-        <h2>🗂️ 내 기획 보관함 (<span id="archiveCount">2</span>)</h2>
-        <div class="when-line"><span class="wl-icon">🕒</span><span><b>이럴 때 써요</b> — 지난번에 만든 기획본을 다시 꺼내 고치고 싶을 때</span></div>
-        <p class="sub">저장하면 <strong>+50 코인 & 떡상 DNA +3%</strong>! 누르면 오른쪽에서 바로 다시 수정할 수 있어요.</p>
-        <div id="archiveList"></div>
+      <div class="stage">
+        <div class="slabel">💡 원래 아이디어</div>
+        <div class="sbody" id="outRaw"></div>
       </div>
-    </div>
-
-    <div class="card" id="tour-3">
-      <h2>📄 4단 기획본 (여기서 다듬고 저장)</h2>
-      <div class="when-line"><span class="wl-icon">🕒</span><span><b>이럴 때 써요</b> — 대본은 나왔는데 “이대로 찍어도 되나?” 싶을 때</span></div>
-      <p class="sub">단순 메모가 아니라 <strong>타겟 문제</strong>와 <strong>시청자 보상</strong>을 붙여 터지는 구조로 바꿨어요. 문장은 자유롭게 고치세요.</p>
-      <div class="stage-box">
-        <div class="stage-label">💡 원래 아이디어</div>
-        <div class="stage-body" id="outRaw"></div>
-      </div>
-      <div class="stage-box pain">
-        <div class="stage-label">😣 타겟의 현재 문제 상황 (수정 가능)</div>
+      <div class="stage pain">
+        <label class="slabel" for="outPain">😣 타겟의 문제 <em>수정 가능</em></label>
         <textarea id="outPain" rows="2"></textarea>
       </div>
-      <div class="stage-box gain">
-        <div class="stage-label">🎁 보고 얻어갈 것 (시청자 보상)</div>
+      <div class="stage gain">
+        <label class="slabel" for="outGain">🎁 보고 얻어갈 것 <em>수정 가능</em></label>
         <textarea id="outGain" rows="2"></textarea>
       </div>
-      <div class="stage-box">
-        <div class="stage-label">🎬 디벨롭된 촬영 대본 (후킹 · 본론 · CTA)</div>
-        <textarea id="outScript" rows="6"></textarea>
+      <div class="stage script">
+        <label class="slabel" for="outScript">🎬 촬영 대본 <em>후킹 · 본론 · CTA</em></label>
+        <textarea id="outScript" rows="9"></textarea>
       </div>
-      <div class="row-actions">
-        <button class="btn full" id="saveToQueueBtn">📥 보관함 & 촬영 큐 저장 (+50 코인)</button>
-        <button class="btn ghost full" id="copyPlanBtn">📋 기획본 텍스트 복사하기</button>
+      <div class="res-actions">
+        <button class="btn-primary sm" id="saveQueueBtn" type="button">📥 촬영 큐에 담기</button>
+        <button class="btn-line" id="copyBtn" type="button">복사</button>
       </div>
     </div>
   </section>
 
-  <!-- TAB 2: 촬영 큐 -->
-  <section id="tab-queue" class="hidden">
-    <div class="card" id="tour-queue">
-      <h2>🎬 오늘 찍을 촬영 큐</h2>
-      <div class="when-line"><span class="wl-icon">🕒</span><span><b>이럴 때 써요</b> — 대본은 있는데 “오늘 뭐 찍지?” 고민될 때 (맨 위 1개만 찍으면 돼요)</span></div>
-      <p class="sub">결정 피로 없이 맨 위 1개부터 눌러서 카메라 텔레프롬프터로 바로 촬영하세요.</p>
-      <div id="queueList"></div>
+  <!-- 촬영 -->
+  <section class="view hidden" id="view-shoot">
+    <h1 class="page-title">촬영 큐</h1>
+    <p class="page-sub" id="shootSub">맨 위 1개만 찍으면 오늘은 끝이에요.</p>
+    <div id="shootList"></div>
+    <div class="empty hidden" id="shootEmpty">
+      <div class="em">🎬</div>
+      <p>아직 담긴 대본이 없어요.<br>기획에서 4단 대본을 만들어 담아보세요.</p>
+      <button class="btn-primary sm" id="emptyGoPlan" type="button">대본 만들러 가기</button>
     </div>
   </section>
 
-  <!-- TAB 3: 4인 실행 팟 -->
-  <section id="tab-pod" class="hidden">
-    <div class="hero-pod" id="tour-pod">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div>
-          <div style="font-weight:800;font-size:18px;" id="podRemainTitle">이번 주 남은 릴스 2개</div>
-          <div style="font-size:12.5px;opacity:.9;" id="podRemainSub">일요일까지 채우면 이번 주 미션 완료! (정산은 월 1회)</div>
-        </div>
-        <button class="btn sm ok" id="podVerifyBtn">+ 업로드 인증</button>
+  <!-- 팟 -->
+  <section class="view hidden" id="view-pod">
+    <div class="pod-hero">
+      <div class="ph-top">
+        <h2 id="podTitle">이번 주 0개 완료</h2>
+        <span class="ph-pct" id="podPct">0 / 3</span>
       </div>
-      <div class="week-strip" id="weekStrip"></div>
+      <div class="week" id="podWeek"></div>
+      <button class="btn-white" id="verifyBtn" type="button">+ 오늘 업로드 인증</button>
     </div>
 
-    <div class="card">
-      <h2>🔥 12월 1주차 · 4인 실행 팟 (주 3회 목표)</h2>
-      <div class="when-line"><span class="wl-icon">🕒</span><span><b>이럴 때 써요</b> — 혼자 하면 3주를 못 넘기는 사람이 “같이 하니 완주”를 만들 때</span></div>
-      <p class="sub">팀원 인스타 링크로 계정을 구경하고, 카드를 눌러 <strong>기획본 전체</strong>를 확인하세요.</p>
-      <div class="pod-grid" id="podGrid"></div>
-    </div>
+    <div class="sec-title"><h3>🔥 이번 주 4인 팟</h3><span>카드를 누르면 기획본 전체</span></div>
+    <div id="podMembers"></div>
 
-    <div class="card" id="fbBoxCard">
-      <h2>💬 팟원 기획본 피드백 (+100 코인)</h2>
-      <div class="when-line"><span class="wl-icon">🕒</span><span><b>이럴 때 써요</b> — 팟원 릴스를 한 편 봤고 “여기만 고치면 터지겠다” 싶은 구석이 보였을 때</span></div>
-      <div class="gate-banner" id="fbGateBanner">🔒 팟원 기획본에 피드백 1개 이상 남기면 내 기획본 피드백 열람이 잠금 해제돼요!</div>
-      <p class="sub">3명 중 피드백 줄 팟원을 골라 남기고, 도움이 됐다면 `👍 도움됐어요`로 추가 코인(+150)을 선물하세요!</p>
-      <div class="chips" id="fbTargetChips"></div>
-      <div style="display:flex;gap:8px;">
-        <input type="text" id="fbInput" placeholder="예: 첫 줄 훅에 구체적인 숫자 넣으면 훨씬 세질 것 같아요!" />
-        <button class="btn sm" id="addFbBtn" style="white-space:nowrap;">등록 (+100🪙)</button>
-      </div>
-      <div class="fb-list" id="fbList"></div>
+    <div class="sec-title"><h3>💬 팟 피드</h3><span>피드백 1개 = +100 🪙</span></div>
+    <div class="fb-compose">
+      <input type="text" id="fbInput" placeholder="예: 첫 줄 훅에 숫자 넣으면 훨씬 세질 것 같아요!" />
+      <button id="fbSend" type="button">등록</button>
     </div>
+    <div id="fbList"></div>
   </section>
 
-  <!-- TAB 4: 마이페이지 (계정·Pro 안내 + 등급 로드맵 + 코인 + 팔로워 + 지식창고) -->
-  <section id="tab-my" class="hidden">
-    <div class="card" id="accountCard">
-      <h2>👤 내 계정 & 데이터 저장</h2>
-      <div id="accountGuest">
-        <p class="sub" style="margin-bottom:10px;">지금은 <strong>이 기기에만</strong> 기록이 저장돼요. 로그인하면 기획 보관함·주간 보드·훅 코인이 계정에 저장돼 폰과 PC에서 이어서 쓸 수 있어요.</p>
-        <button class="btn full" id="accountLoginBtn" type="button">💾 내 데이터 저장 & 베타 참여하기</button>
-      </div>
-      <div id="accountUser" class="hidden">
-        <div class="account-row">
-          <div class="acct-email" id="accountEmail">-</div>
-          <span class="sync-pill" id="syncPill">계정에 저장 중</span>
-        </div>
-        <p class="sub" style="margin:8px 0 10px;">기획 보관함·주간 보드·훅 코인이 <strong>이 계정에 자동 저장</strong>돼요. 다른 기기에서 로그인하면 그대로 이어집니다.</p>
-        <div class="row-actions">
-          <button class="btn sm" id="syncNowBtn" type="button">☁️ 지금 동기화</button>
-          <button class="btn sm ghost" id="logoutBtn" type="button">로그아웃</button>
-        </div>
+  <!-- 마이 -->
+  <section class="view hidden" id="view-my">
+    <h1 class="page-title">마이</h1>
+    <p class="page-sub" id="myGreeting">오늘도 한 편, 가볍게.</p>
+
+    <div class="me-card">
+      <div class="me-row"><span class="me-k">한 달 목표</span><span class="me-v" id="myGoal">아직 없어요</span></div>
+      <div class="me-row"><span class="me-k">인스타</span><span class="me-v" id="myInsta">-</span></div>
+      <div class="me-row"><span class="me-k">계정</span><span class="me-v" id="myEmail">게스트 (이 기기에만 저장)</span></div>
+      <div class="me-actions">
+        <button class="btn-line" id="editProfileBtn" type="button">목표·인스타 수정</button>
+        <button class="btn-line" id="loginBtn" type="button">로그인</button>
       </div>
     </div>
 
-    <div class="pro-box" id="tour-my">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-        <div style="font-size:17px;font-weight:800;">💎 HOOKPOD Pro 멤버십</div>
-        <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">월 1회 정산 · 언제든 해지</span>
+    <div class="me-card">
+      <div class="me-row" style="border-bottom:0;padding-bottom:0;">
+        <span class="me-k">데이터</span><span class="me-v" id="syncState">이 기기에 저장 중</span>
       </div>
-      <div class="when-line" style="background:rgba(255,255,255,.14);color:#e9e3ff;"><span class="wl-icon">🕒</span><span><b>이럴 때 써요</b> — 발행 습관은 붙었는데 성장이 정체돼 다음 한 단계가 필요할 때</span></div>
-      <div class="pro-item">🎬 <b>발행 후 실제 콘텐츠(영상) 피드백</b>까지 서로 주고받기</div>
-      <div class="pro-item">🔥 <b>데이터 기반 터지는 릴스 추천</b> (조회수·저장률 검증 영상 + 원클릭 대본 변환)</div>
-      <div class="pro-item">📰 <b>성취자 SNS·수익화 칼럼 & 분석 자료집</b> 매주 업데이트</div>
-      <div class="pro-item">🎟️ <b>성취자 전자책·코칭·강의 할인 쿠폰</b> 매월 지급</div>
-      <div class="pro-item">📊 <b>내 계정 1:1 떡상 DNA 성적표</b> (이탈 구간·다음 탄 주제 추천)</div>
-      <button class="btn ok full" style="margin-top:12px;" id="proTrialBtn">✨ Pro 7일 무료 체험 시작하기</button>
-    </div>
-
-    <div class="grid-2">
-      <div>
-        <div class="card">
-          <h2>🏆 내 메이커 등급 & 혜택</h2>
-          <p class="sub">등급은 누적 기록이라 코인을 써도 안 떨어져요! 현재 <strong id="myTierName">🥈 실버 메이커</strong></p>
-          <div class="bar-bg"><div class="bar-fill" id="tierBar" style="width:42%"></div></div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:12px;" id="tierProgressText">골드 메이커까지 750점 남음</div>
-          <div id="tierList"></div>
-        </div>
-
-        <div class="card">
-          <h2>🪙 내 훅 코인 (메소) vs 등급 차이</h2>
-          <div style="font-size:22px;font-weight:800;margin-bottom:6px;"><span id="coinVal">1,250</span> 코인 <span class="badge" id="proTicketBadge">Pro 피드백권 0장</span></div>
-          <p class="sub" style="margin-bottom:10px;">
-            • <b>등급</b>: 안 떨어지는 영구 계급 (상위 팟 입장·코인 보너스)<br>
-            • <b>훅 코인</b>: 필요할 때 꺼내 쓰는 재화 (Pro권·면제권 교환)
-          </p>
-          <button class="btn full ghost" id="redeemBtn">🎟️ 500 코인으로 Pro 콘텐츠 피드백권 1장 교환</button>
-        </div>
-      </div>
-
-      <div>
-        <div class="card">
-          <h2>📸 인스타 팔로워 목표 트래커</h2>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <span style="font-weight:700;" id="igHandleLabel">@sns_value</span>
-            <span class="badge ok" id="igDeltaBadge">어제 대비 +42명</span>
-          </div>
-          <div style="font-size:21px;font-weight:800;"><span id="igCurrentVal">4,280</span>명 <span style="font-size:13px;color:var(--muted);">/ 목표 <span id="igGoalVal">10,000</span>명</span></div>
-          <div class="bar-bg"><div class="bar-fill" id="igBar" style="width:42.8%"></div></div>
-          <div class="tracker-edit">
-            <input type="text" id="igHandleInput" placeholder="@아이디" />
-            <input type="number" id="igCurInput" placeholder="오늘 팔로워" />
-            <input type="number" id="igGoalInput" placeholder="월 목표" />
-            <button class="btn sm" id="saveIgBtn" style="grid-column:span 3;">인스타 목표 저장</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>🧠 내 지식 창고 & 떡상 DNA (<span id="dnaVal">68</span>%)</h2>
-          <p class="sub">전자책·강의 영상을 넣어두면 AI가 내 문체로 매일 4개 추천 주제를 뽑아줘요. (<span id="dnaSamples">24</span>개 학습됨)</p>
-          <div class="bar-bg"><div class="bar-fill" id="dnaBar" style="width:68%;background:var(--ok);"></div></div>
-          <div style="display:flex;gap:6px;margin:10px 0;">
-            <input type="text" id="kbInput" placeholder="추가할 전자책·영상 제목" />
-            <button class="btn sm ghost" id="addKbBtn" style="white-space:nowrap;">+ 저장</button>
-          </div>
-          <div class="chips" id="kbChips" style="margin-bottom:0;"></div>
-        </div>
+      <div class="me-actions">
+        <button class="btn-line" id="syncBtn" type="button">☁️ 지금 동기화</button>
+        <button class="btn-line" id="replayStoryBtn" type="button">처음부터 다시 보기</button>
       </div>
     </div>
 
-    <div class="card">
-      <h2>❓ 훅팟 소개 · 사용법 다시 보기</h2>
-      <p class="sub">처음 볼 때 나왔던 <strong>4대 병목 소개</strong>와 <strong>화면 투어</strong>를 언제든 다시 볼 수 있어요.</p>
-      <div class="row-actions">
-        <button class="btn sm ghost" id="replayOnboardBtn" style="flex:1;">🪝 소개 다시 보기</button>
-        <button class="btn sm" id="replayTourBtn" style="flex:1;">🧭 화면 투어 시작</button>
+    <details class="more">
+      <summary>🏆 내 기록 · 훅 코인</summary>
+      <div class="more-body">
+        <div class="tier"><span>훅 코인</span><b id="coinVal">0</b></div>
+        <div class="tier"><span>누적 점수</span><b id="scoreVal">0</b></div>
+        <div class="tier"><span>등급</span><b id="tierVal">🥉 루키 메이커</b></div>
+        <div class="tier"><span>기획 보관함</span><b id="archiveVal">0편</b></div>
       </div>
-    </div>
+    </details>
+
+    <details class="more">
+      <summary>💎 HOOKPOD Pro</summary>
+      <div class="more-body">
+        월 1회 정산 · 언제든 해지<br>
+        · 발행한 콘텐츠(영상)까지 서로 피드백<br>
+        · 데이터로 검증된 터지는 릴스 추천<br>
+        • 성취자 SNS·수익화 칼럼 & 분석 자료집<br>
+        · 내 계정 1:1 떡상 DNA 성적표
+      </div>
+    </details>
+
+    <p style="font-size:11.5px;color:var(--muted);margin:18px 0 0;line-height:1.6;">훅팟 · HOOKPOD — 크리에이터 실행 팟<br>함께하면 멀리 가고, 함께하면 포기하지 않게.</p>
   </section>
 </div>
 
-<!-- 카메라 뷰파인더형 텔레프롬프터 -->
+<!-- 하단 탭 -->
+<nav class="nav" id="nav">
+  <div class="nav-in">
+    <button type="button" data-tab="plan" class="on"><span class="ic">⚡</span>기획</button>
+    <button type="button" data-tab="shoot"><span class="ic">🎬</span>촬영<span class="nb hidden" id="shootBadge">0</span></button>
+    <button type="button" data-tab="pod"><span class="ic">🔥</span>팟</button>
+    <button type="button" data-tab="my"><span class="ic">👤</span>마이</button>
+  </div>
+</nav>
+
+<!-- 업로드 인증 시트 -->
+<div class="sheet-bg" id="verifySheet">
+  <div class="sheet">
+    <h2>🔗 업로드 인증</h2>
+    <p>오늘 올린 릴스 링크를 넣으면 이번 주 보드가 채워져요. (+200 🪙)</p>
+    <input type="url" id="verifyInput" placeholder="https://www.instagram.com/reel/..." />
+    <div class="sheet-actions">
+      <button class="btn-line" id="verifyCancel" type="button">취소</button>
+      <button class="btn-primary sm" id="verifyOk" type="button" style="flex:1.4;">인증 완료</button>
+    </div>
+  </div>
+</div>
+
+<!-- 게스트 로그인 유도 시트 -->
+<div class="sheet-bg" id="nudgeSheet">
+  <div class="sheet">
+    <h2>☁️ 로그인하면 이어져요</h2>
+    <p>지금은 이 기기에만 저장돼요. 로그인하면 폰·PC 어디서든 기획·보드·코인이 그대로 이어집니다.</p>
+    <div class="sheet-actions">
+      <button class="btn-line" id="nudgeLater" type="button">이 기기에만 저장</button>
+      <button class="btn-primary sm" id="nudgeLogin" type="button" style="flex:1.4;">로그인하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 텔레프롬프터 -->
 <div class="prompter" id="prompter">
-  <div class="prompter-bar">
+  <div class="p-bar">
     <div>
-      <div style="font-size:12px;color:#9aa3b5;">🎥 카메라 + 텔레프롬프터 뷰 (상용 앱 프리뷰)</div>
-      <div style="font-weight:800;font-size:15px;" id="prompterTitle">촬영 대본</div>
+      <div class="ps">🎥 카메라 + 프롬프터</div>
+      <div class="pt" id="prompterTitle">촬영 대본</div>
     </div>
-    <button class="btn sm ghost" id="closePrompterBtn" style="background:#212532;color:#fff;border-color:#343a4d;">닫기</button>
+    <button class="p-close" id="prompterClose" type="button">닫기</button>
   </div>
-  <div class="cam-stage">
-    <div class="cam-hud">
-      <span><span class="rec-dot"></span>REC · 전면 카메라 프레임</span>
-      <span>1080p · 60fps</span>
-    </div>
-    <div class="prompter-screen" id="prompterScreen"></div>
-    <div class="cam-guide">▲ 상단 렌즈 바로 아래에 글이 흘러 시선이 흔들리지 않아요 (카메라 연동 전 미리보기 화면)</div>
+  <div class="cam">
+    <div class="cam-hud"><span><span class="rec"></span>REC · 전면 카메라</span><span>1080p · 60fps</span></div>
+    <div class="p-screen" id="prompterScreen"></div>
   </div>
-  <div class="prompter-controls">
-    <button class="btn sm" id="toggleScrollBtn">▶ 자동 스크롤</button>
-    <button class="btn sm ok" id="prompterDoneBtn">✅ 촬영·발행 인증 (+200🪙)</button>
-  </div>
-</div>
-
-<!-- 인증 모달 -->
-<div class="prompter" id="verifyModal" style="background:rgba(10,12,18,0.86);justify-content:center;align-items:center;">
-  <div class="card" style="width:100%;max-width:440px;">
-    <h2>🔗 업로드 링크 인증</h2>
-    <p class="sub">실제 올린 인스타 릴스 링크를 넣으면 상단 월~일 보드가 채워지고 <strong>+200 코인 & 떡상 DNA +5%</strong>가 적립돼요.</p>
-    <input type="url" id="verifyUrl" placeholder="https://www.instagram.com/reel/..." value="https://www.instagram.com/sns_value" />
-    <div class="row-actions">
-      <button class="btn ghost" id="cancelVerifyBtn" style="flex:1;">취소</button>
-      <button class="btn ok" id="confirmVerifyBtn" style="flex:1;">인증 완료하기</button>
-    </div>
-  </div>
-</div>
-
-<!-- 로그인 / 회원가입 모달 (Supabase Auth) -->
-<div class="prompter" id="authModal" style="background:rgba(10,12,18,0.86);justify-content:center;align-items:center;z-index:210;">
-  <div class="card" style="width:100%;max-width:420px;margin:0;max-height:100%;overflow-y:auto;">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-      <h2 style="margin:0;">🪝 훅팟 시작하기</h2>
-      <button class="btn sm ghost" id="authCloseBtn" type="button">닫기</button>
-    </div>
-    <p class="sub" style="margin:6px 0 0;">로그인하면 <strong>기획 보관함 · 주간 보드 · 훅 코인</strong>이 내 계정에 저장돼 폰·PC 어디서나 이어서 쓸 수 있어요.</p>
-    <div class="auth-tabs">
-      <button class="auth-tab active" type="button" data-auth="login">로그인</button>
-      <button class="auth-tab" type="button" data-auth="signup">회원가입</button>
-    </div>
-    <form id="authForm">
-      <input type="email" id="authEmail" placeholder="이메일 주소" autocomplete="email" inputmode="email" />
-      <input type="password" id="authPw" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" />
-      <button class="btn full" id="authSubmitBtn" type="submit">로그인</button>
-    </form>
-    <div class="auth-or"><span>또는</span></div>
-    <button class="btn full ghost g-btn-google" id="googleBtn" type="button">Google로 계속하기</button>
-    <p class="auth-msg" id="authMsg"></p>
-    <p class="auth-fine">가입하면 훅팟 베타 이용에 동의하는 것으로 보며, 입력한 기록은 내 계정에만 저장됩니다. 언제든 로그아웃할 수 있어요.</p>
-  </div>
-</div>
-
-<!-- 게임형 온보딩 (인트로 → 4대 병목 스토리 → 프로필 → 맞춤 소개) -->
-<div class="onboard-wrap" id="onboardWrap">
-  <div class="ob-progress" id="obProgress" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
-
-  <!-- STEP 1: 인트로 -->
-  <div class="ob-card" id="obStep1">
-    <div class="ob-hero-logo">🪝</div>
-    <span class="ob-badge">HOOKPOD · 시작하기</span>
-    <h1 class="ob-title">생각은 많은데<br>릴스는 못 올리고 있나요?</h1>
-    <p class="ob-sub">훅팟은 <b>기획 10초 → 촬영 큐 → 주간 인증</b>으로 매주 릴스를 끝까지 올리게 만드는 크리에이터 실행 앱이에요.</p>
-    <div class="ob-quick">
-      <span>⚡ 10초 4단 대본</span><span>🎬 카메라 프롬프터</span><span>🔥 4인 실행 팟</span>
-    </div>
-    <button class="btn ok full" id="obNext1">🪝 왜 필요한지 1분만 볼게요</button>
-    <button class="btn ghost full" id="obSkipAll" style="margin-top:8px;background:transparent;color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.2);">건너뛰고 바로 써보기</button>
-  </div>
-
-  <!-- STEP 2: 4대 병목 ↔ 4가지 해결 (스텝 카드 애니메이션) -->
-  <div class="ob-story hidden" id="obStep2">
-    <div class="ob-story-head">
-      <span class="ob-badge">WHY HOOKPOD</span>
-      <h2>릴스를 못 올리는 이유는<br>딱 4가지였어요</h2>
-      <p>병목마다 훅팟의 기능이 1:1로 붙어 있어요.</p>
-    </div>
-    <div class="story-list" id="storyList">
-      <div class="story-card">
-        <div class="story-num">①</div>
-        <div>
-          <div class="story-pain">😣 인풋 부족 — 뭘 올릴지 소재가 안 떠오름</div>
-          <div class="story-arrow">▼</div>
-          <div class="story-fix">⚡ 릴스 레퍼런스 변환<span>보고 싶은 릴스 링크를 넣으면 내 주제의 4단 기획본으로 바뀜</span></div>
-        </div>
-      </div>
-      <div class="story-card">
-        <div class="story-num">②</div>
-        <div>
-          <div class="story-pain">😣 분석적 감 없음 — 잘 된 영상도 뭐가 좋은지 모름</div>
-          <div class="story-arrow">▼</div>
-          <div class="story-fix">🎬 4단 바이럴 구조 자동 변환<span>후킹 · 문제 · 보상 · CTA 구조로 대본을 자동 정리</span></div>
-        </div>
-      </div>
-      <div class="story-card">
-        <div class="story-num">③</div>
-        <div>
-          <div class="story-pain">😣 흩어진 아이디어 — 메모장에 쌓이고 촬영은 안 됨</div>
-          <div class="story-arrow">▼</div>
-          <div class="story-fix">⚡ 10초 덤프 · 촬영 큐 · 프롬프터<span>덤프 → 큐 → 프롬프터로 고민 없이 바로 촬영</span></div>
-        </div>
-      </div>
-      <div class="story-card">
-        <div class="story-num">④</div>
-        <div>
-          <div class="story-pain">😣 혼자 하면 꺾이는 멘탈 — 3주째 혼자 하다 멈춤</div>
-          <div class="story-arrow">▼</div>
-          <div class="story-fix">🔥 4인 실행 팟 · 주간 인증 보드<span>월~일 보드와 팟원 피드백으로 매주 완주</span></div>
-        </div>
-      </div>
-    </div>
-    <button class="btn ok full" id="obNextStory" style="margin-top:10px;">내 프로필 넣고 시작하기 →</button>
-    <button class="btn ghost full" id="obSkipStory" style="margin-top:6px;background:transparent;color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.2);">프로필 건너뛰고 바로 시작</button>
-    <p class="ob-meta">4가지 모두 첫 화면에서 바로 쓸 수 있어요</p>
-  </div>
-
-  <!-- STEP 3: 프로필 -->
-  <div class="ob-card hidden" id="obStep3">
-    <span class="ob-badge">🎮 STEP 1 · 여러분에 대해 궁금해요!</span>
-    <h2 class="ob-title">크리에이터 프로필을<br>알려주세요</h2>
-    <p class="ob-sub">입력해 주시면 내 계정 규모에 딱 맞는 대본 톤과 목표 트래커를 세팅해 드려요.</p>
-    <div class="ob-field">
-      <label>📸 인스타그램 아이디</label>
-      <input type="text" id="obHandle" placeholder="예: @sns_value" value="@sns_value" />
-    </div>
-    <div class="ob-field">
-      <label>👥 현재 팔로워 수가 대략 얼마나 되시나요?</label>
-      <input type="number" id="obCurrent" placeholder="예: 4280" value="4280" />
-    </div>
-    <div class="ob-field">
-      <label>🎯 올해(또는 이번 달) 목표 팔로워 수는요?</label>
-      <input type="number" id="obGoal" placeholder="예: 10000" value="10000" />
-    </div>
-    <button class="btn ok full" id="obNext2" style="margin-top:6px;">다음 → 맞춤 훅팟 보기</button>
-  </div>
-
-  <!-- STEP 4: 환영 -->
-  <div class="ob-card hidden" id="obStep4">
-    <span class="ob-badge">✨ 세팅 완료!</span>
-    <h2 class="ob-title" id="obWelcomeTitle">@sns_value 님께<br>훅팟을 소개해 드릴게요!</h2>
-    <p class="ob-sub" id="obWelcomeSub">현재 4,280명 → 목표 10,000명까지 훅팟이 이렇게 도와드려요.</p>
-    <div style="background:rgba(255,255,255,0.08);border-radius:14px;padding:12px;margin-bottom:12px;font-size:13px;line-height:1.65;">
-      ⚡ <b>첫 화면</b>: 릴스 링크·생각만 던지면 10초 만에 4단 대본<br>
-      🎬 <b>촬영 큐</b>: 맨 위 1개를 프롬프터로 바로 촬영<br>
-      🔥 <b>4인 실행 팟</b>: 월~일 보드 + 서로 기획본 피드백으로 완주
-    </div>
-    <div style="background:rgba(56,217,169,0.16);border:1px solid rgba(99,230,190,0.4);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:12.5px;color:#c3fae8;">
-      💡 첫 화면 맨 위 <b>‘오늘의 1분 실행 가이드’</b>만 따라 하면 오늘 할 일이 끝나요.
-    </div>
-    <button class="btn ok full" id="obSignupBtn">💾 내 데이터 저장 & 베타 참여하기</button>
-    <button class="btn ghost full" id="obFinishBtn" style="margin-top:8px;background:transparent;color:rgba(255,255,255,0.78);border-color:rgba(255,255,255,0.28);">게스트로 먼저 둘러보기</button>
-    <p class="ob-meta">게스트도 모든 기능을 써볼 수 있지만, 기록은 이 기기에만 남아요.</p>
-  </div>
-</div>
-
-<!-- 스포트라이트 튜토리얼 -->
-<div class="tour-backdrop" id="tourBackdrop"></div>
-<div class="tour-card" id="tourCard">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-    <span class="badge" id="tourStepBadge">1 / 3</span>
-    <button class="btn sm ghost" id="tourSkipBtn">건너뛰기</button>
-  </div>
-  <div style="font-size:16px;font-weight:800;margin-bottom:4px;" id="tourTitle"></div>
-  <div style="font-size:13.5px;color:var(--muted);margin-bottom:12px;" id="tourDesc"></div>
-  <div style="display:flex;gap:8px;">
-    <button class="btn sm ghost" id="tourPrevBtn" style="flex:1;">이전</button>
-    <button class="btn sm" id="tourNextBtn" style="flex:2;">다음</button>
+  <div class="p-controls">
+    <button class="scroll" id="prompterScroll" type="button">▶ 자동 스크롤</button>
+    <button class="done" id="prompterDone" type="button">✅ 촬영 완료 · 인증</button>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
+<!-- ══════════ 스토리 온보딩 ══════════ -->
+<div class="story" id="story" hidden>
+  <div class="story-top">
+    <div class="s-brand"><span>🪝</span> 훅팟</div>
+    <div class="s-dots" id="sDots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <button class="s-back hidden" id="sBack" type="button">닫기</button>
+  </div>
+
+  <div class="story-body" id="storyBody">
+
+    <!-- STEP 1: A/B 퀴즈 -->
+    <section class="st on" id="st1">
+      <div id="quizBox">
+        <span class="eyebrow">잠깐, 5초만요</span>
+        <h1 class="quiz-q">둘 중에 어느 게<br>더 궁금하세요?</h1>
+        <button class="qcard" data-pick="A" type="button">
+          <span class="k">A</span>
+          <span class="t">20대가 자기계발하게 된 이유</span>
+        </button>
+        <button class="qcard" data-pick="B" type="button">
+          <span class="k">B</span>
+          <span class="t">20대에 <b>&lt;이거&gt;</b> 5개 안하면 무조건 후회합니다.</span>
+        </button>
+        <p class="quiz-hint">끌리는 쪽을 그냥 눌러보세요</p>
+      </div>
+
+      <div class="reveal hidden" id="revealBox">
+        <div class="spark">✨</div>
+        <h2><span>축하드려요!</span><span>생산자의 시야로</span><span>넘어오셨어요.</span></h2>
+        <p class="reveal-note" id="revealNote"></p>
+      </div>
+    </section>
+
+    <!-- STEP 2: 3단 스토리 애니메이션 -->
+    <section class="st" id="st2">
+      <div class="scene-stage" id="sceneStage">
+        <!-- 장면 1 -->
+        <div class="scene on" data-scene="1">
+          <svg viewBox="0 0 320 240" aria-hidden="true">
+            <ellipse cx="160" cy="206" rx="132" ry="18" fill="#6c47ff" opacity=".16"/>
+            <!-- 침대 -->
+            <rect x="42" y="168" width="236" height="40" rx="12" fill="#2b2444"/>
+            <rect x="58" y="150" width="52" height="26" rx="12" fill="#3d3466"/>
+            <path d="M104 174h160a12 12 0 0 1 12 12v22h-172v-34Z" fill="#4b3f7d"/>
+            <!-- 사람 -->
+            <g class="bob">
+              <circle cx="112" cy="150" r="13" fill="#f0c9a8"/>
+              <path d="M101 142c2-10 20-10 22 0 1 6-3 8-11 8s-12-2-11-8Z" fill="#2a2140"/>
+              <rect x="104" y="161" width="132" height="16" rx="8" fill="#f0c9a8" opacity=".92"/>
+              <g class="hand-wave">
+                <rect x="176" y="140" width="40" height="11" rx="5.5" fill="#f0c9a8" transform="rotate(-16 176 140)"/>
+              </g>
+            </g>
+            <!-- 폰 -->
+            <g>
+              <rect x="206" y="92" width="54" height="90" rx="11" fill="#131020" stroke="#7c5cff" stroke-width="2"/>
+              <rect x="211" y="98" width="44" height="78" rx="8" fill="#1c1734"/>
+              <ellipse class="glow" cx="233" cy="140" rx="26" ry="34" fill="#6c47ff" opacity=".3"/>
+              <g class="reels-scroll">
+                <rect x="215" y="102" width="36" height="26" rx="6" fill="#8b6eff"/>
+                <rect x="215" y="132" width="36" height="26" rx="6" fill="#63e6be"/>
+                <rect x="215" y="162" width="36" height="26" rx="6" fill="#ff9f68"/>
+                <rect x="215" y="192" width="36" height="26" rx="6" fill="#8b6eff"/>
+              </g>
+              <path d="M247 172c0-2.6 2.1-4.7 4.7-4.7s4.7 2.1 4.7 4.7c0 3.4-4.7 6.9-4.7 6.9s-4.7-3.5-4.7-6.9Z" fill="#ff7ba0"/>
+            </g>
+            <!-- 좋아요 -->
+            <g fill="#ff8fab" font-size="13" font-weight="700">
+              <text class="hrt" x="250" y="82">♥</text>
+              <text class="hrt" x="264" y="74" style="animation-delay:.9s">♥</text>
+              <text class="hrt" x="240" y="70" style="animation-delay:1.7s">♥</text>
+            </g>
+            <text x="52" y="96" font-size="11.5" fill="rgba(255,255,255,.42)" font-weight="700">02:47</text>
+            <text x="52" y="114" font-size="11" fill="rgba(255,255,255,.26)" font-weight="600">내일도 뭐 올릴지 모름…</text>
+          </svg>
+          <div class="scene-cap">우리는 지금까지<br><span class="dim">소비자의 시야로</span> 살았지만</div>
+        </div>
+
+        <!-- 장면 2 -->
+        <div class="scene" data-scene="2">
+          <svg viewBox="0 0 320 240" aria-hidden="true">
+            <ellipse cx="160" cy="208" rx="130" ry="16" fill="#6c47ff" opacity=".16"/>
+            <!-- 책상 -->
+            <rect x="38" y="182" width="244" height="10" rx="5" fill="#3a3160"/>
+            <rect x="66" y="192" width="8" height="24" rx="4" fill="#2b2444"/>
+            <rect x="246" y="192" width="8" height="24" rx="4" fill="#2b2444"/>
+            <!-- 링라이트 -->
+            <g transform="translate(74,120)">
+              <g class="ring-rays" stroke="#ffd08a" stroke-width="2" stroke-linecap="round" opacity=".55">
+                <line x1="0" y1="-30" x2="0" y2="-40"/><line x1="26" y1="-15" x2="35" y2="-20"/>
+                <line x1="26" y1="15" x2="35" y2="20"/><line x1="0" y1="30" x2="0" y2="40"/>
+                <line x1="-26" y1="15" x2="-35" y2="20"/><line x1="-26" y1="-15" x2="-35" y2="-20"/>
+              </g>
+              <circle r="21" fill="none" stroke="#ffd08a" stroke-width="3" opacity=".9"/>
+              <circle r="21" fill="#ffd08a" opacity=".12"/>
+              <rect x="-2" y="21" width="4" height="42" fill="#4b3f7d"/>
+            </g>
+            <!-- 노트북 -->
+            <g transform="translate(160,150)">
+              <rect x="0" y="0" width="86" height="54" rx="6" fill="#1b1730" stroke="#7c5cff" stroke-width="2"/>
+              <rect x="6" y="6" width="74" height="42" rx="3" fill="#2a2350"/>
+              <path d="M4 54h78l6 8H-2Z" fill="#4b3f7d"/>
+              <g fill="#8b6eff" opacity=".8">
+                <rect x="12" y="12" width="26" height="4" rx="2"/>
+                <rect x="12" y="21" width="48" height="4" rx="2" opacity=".6"/>
+                <rect x="12" y="30" width="38" height="4" rx="2" opacity=".45"/>
+              </g>
+            </g>
+            <!-- 사람 -->
+            <g class="bob">
+              <circle cx="228" cy="118" r="13" fill="#f0c9a8"/>
+              <path d="M217 110c2-10 20-10 22 0 1 6-3 8-11 8s-12-2-11-8Z" fill="#2a2140"/>
+              <path d="M222 132c10 0 16 8 16 20v30h-32v-30c0-12 6-20 16-20Z" fill="#8b6eff" opacity=".9"/>
+              <g class="hand-wave">
+                <rect x="236" y="132" width="12" height="34" rx="6" fill="#f0c9a8" transform="rotate(14 236 132)"/>
+              </g>
+            </g>
+            <!-- 말풍선 -->
+            <g transform="translate(60,52)">
+              <rect x="0" y="0" width="120" height="58" rx="14" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.24)" stroke-width="1.2"/>
+              <g fill="#9d8bff">
+                <rect class="sbar" x="12" y="14" width="82" height="5" rx="2.5"/>
+                <rect class="sbar" x="12" y="27" width="62" height="5" rx="2.5" opacity=".8"/>
+                <rect class="sbar" x="12" y="40" width="72" height="5" rx="2.5" opacity=".65"/>
+              </g>
+            </g>
+            <circle cx="252" cy="72" r="6" fill="#ff4d4f" class="twinkle"/>
+            <text x="264" y="76" font-size="11" fill="rgba(255,255,255,.42)" font-weight="700">REC</text>
+          </svg>
+          <div class="scene-cap">이제부터는 그 콘텐츠를<br><b>창작하는 사람</b>이 되어</div>
+        </div>
+
+        <!-- 장면 3 -->
+        <div class="scene" data-scene="3">
+          <svg viewBox="0 0 320 240" aria-hidden="true">
+            <ellipse cx="160" cy="212" rx="120" ry="15" fill="#20c997" opacity=".16"/>
+            <!-- 콘텐츠 화면 -->
+            <g transform="translate(96,96)">
+              <rect x="0" y="0" width="128" height="86" rx="14" fill="#1b1730" stroke="#7c5cff" stroke-width="2"/>
+              <rect x="8" y="8" width="112" height="46" rx="8" fill="#2b2350"/>
+              <path d="M58 22l14 9-14 9Z" fill="#c0abff"/>
+              <g fill="#8ee9cb">
+                <rect x="8" y="62" width="60" height="6" rx="3" opacity=".85"/>
+                <rect x="8" y="73" width="90" height="5" rx="2.5" opacity=".45"/>
+              </g>
+              <path d="M100 62c0-2.8 2.3-5 5-5s5 2.2 5 5c0 3.7-5 7.4-5 7.4s-5-3.7-5-7.4Z" fill="#ff7ba0"/>
+            </g>
+            <!-- 코인 -->
+            <g font-size="12" font-weight="800">
+              <g class="coin"><circle cx="72" cy="150" r="13" fill="#ffd43b"/><text x="72" y="155" text-anchor="middle" fill="#7a5200">₩</text></g>
+              <g class="coin c2"><circle cx="112" cy="150" r="13" fill="#ffd43b"/><text x="112" y="155" text-anchor="middle" fill="#7a5200">₩</text></g>
+              <g class="coin c3"><circle cx="206" cy="150" r="13" fill="#ffd43b"/><text x="206" y="155" text-anchor="middle" fill="#7a5200">₩</text></g>
+              <g class="coin c4"><circle cx="248" cy="150" r="13" fill="#ffd43b"/><text x="248" y="155" text-anchor="middle" fill="#7a5200">₩</text></g>
+            </g>
+            <!-- 상승 그래프 -->
+            <g transform="translate(206,96)" fill="#63e6be">
+              <rect class="rise" x="0" y="26" width="10" height="24" rx="3" opacity=".55"/>
+              <rect class="rise" x="16" y="10" width="10" height="40" rx="3" opacity=".75"/>
+              <rect class="rise" x="32" y="-6" width="10" height="56" rx="3"/>
+            </g>
+            <path d="M214 92l22-18 20 10 22-26" stroke="#63e6be" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M270 52l10 4-2 10" stroke="#63e6be" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <g fill="#c0abff">
+              <circle class="twinkle" cx="52" cy="80" r="2.5"/>
+              <circle class="twinkle" cx="282" cy="118" r="2" style="animation-delay:.7s"/>
+              <circle class="twinkle" cx="92" cy="64" r="1.8" style="animation-delay:1.2s"/>
+            </g>
+          </svg>
+          <div class="scene-cap">그걸로 <b>여러 수익의 기회</b>를<br>만들어낼 거예요!</div>
+        </div>
+
+        <!-- 장면 4: 배지 -->
+        <div class="scene scene-4" data-scene="4">
+          <p class="badges-lead">SNS에서는 정말 상상도 하지 못한 방식으로 돈을 벌고 있고,<br>이걸 아는 <b>많은 생산자들</b>이 이런 방법으로 벌고 있어요!</p>
+          <div class="cloud" id="cloud"></div>
+        </div>
+      </div>
+
+      <div class="s-bars" id="sBars"><i class="on"></i><i></i><i></i><i></i></div>
+      <button class="btn-primary story-cta hidden" id="storyStart" type="button">한번 시작해 볼까요? →</button>
+      <p class="tap-hint" id="tapHint">화면을 누르면 넘어가요</p>
+    </section>
+
+    <!-- STEP 3: 로그인 -->
+    <section class="st" id="st3">
+      <div class="auth-wrap">
+        <h2>훅팟에 오신 걸<br>환영해요</h2>
+        <p class="asub">계정을 만들면 기획·주간 보드·훅 코인이<br>어디서든 이어져요.</p>
+        <div class="a-tabs">
+          <button class="a-tab on" data-auth="signup" type="button">회원가입</button>
+          <button class="a-tab" data-auth="login" type="button">로그인</button>
+        </div>
+        <form id="authForm" novalidate>
+          <input class="f-in" type="email" id="authEmail" placeholder="이메일 주소" autocomplete="email" inputmode="email" />
+          <input class="f-in" type="password" id="authPw" placeholder="비밀번호 (6자 이상)" autocomplete="new-password" />
+          <button class="a-submit" id="authSubmit" type="submit">시작하기</button>
+        </form>
+        <div class="a-or"><span>또는</span></div>
+        <button class="a-google" id="googleBtn" type="button"><span class="g">G</span> Google로 계속하기</button>
+        <p class="a-msg" id="authMsg"></p>
+        <button class="a-guest" id="guestBtn" type="button">게스트로 먼저 둘러보기</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: 설문 -->
+    <section class="st" id="st4">
+      <div class="survey-head">
+        <h2>맞춤으로 세팅해<br>드릴게요</h2>
+        <p>3가지만 알려주시면 오늘 할 일까지 잡아드려요.</p>
+      </div>
+
+      <div class="q-block" id="qGoalBlock">
+        <p class="q-label"><em>①</em> 한 달 목표를 적어주세요!</p>
+        <p class="q-desc">예) 팔로워 1,000명 / 첫 수익 100만 원</p>
+        <input class="f-in" id="goalInput" type="text" placeholder="한 달 안에 이루고 싶은 것" />
+      </div>
+
+      <div class="q-block">
+        <p class="q-label"><em>②</em> 인스타그램 링크</p>
+        <p class="q-desc">인스타를 열어 내 계정 주소를 복사해 붙여넣어 주세요.</p>
+        <div class="ig-row">
+          <input class="f-in2" id="instaInput" type="text" placeholder="@아이디 또는 프로필 링크" inputmode="url" />
+          <a class="ig-open" href="https://www.instagram.com/" target="_blank" rel="noopener">📸 인스타 열기</a>
+        </div>
+      </div>
+
+      <div class="q-block" id="qPainBlock">
+        <p class="q-label"><em>③</em> 지금 가장 막막한 부분</p>
+        <p class="q-desc">중복 선택 가능해요.</p>
+        <div class="pchips" id="painChips"></div>
+        <input class="etc-in hidden" id="etcInput" type="text" placeholder="막막한 부분을 직접 적어주세요" />
+      </div>
+
+      <button class="btn-primary" id="surveyDone" type="button">완료</button>
+    </section>
+
+    <!-- STEP 5: 병목 → 솔루션 -->
+    <section class="st" id="st5">
+      <div class="bn-head">
+        <h2>그쵸! 이 목표 <span class="hl">확실히 달성</span>할 수 있고,<br>3개월 안에 <span class="hl">첫 수익전환</span>도 되실 거예요.</h2>
+        <p>근데 병목이 있어요.<br>적어주신 것처럼 결국 이 문제들이 생겨요.</p>
+      </div>
+      <div class="bn-list" id="bnList"></div>
+      <div class="bn-final" id="bnFinal">
+        <p>그래서 이 모든 걸 해결하는 솔루션들이 <b>훅팟에 다 있어요.</b><br>함께하면 멀리 가고, 함께하면 포기하지 않게 됩니다.<br><b>이 안에서 한번 해보자!</b></p>
+        <button class="btn-primary" id="enterBtn" type="button">훅팟 입장하기 →</button>
+      </div>
+    </section>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
-(function() {
-  const K_QUEUE = "hookpod_queue_v7";
-  const K_DAYS = "hookpod_week_days_v7";
-  const K_FBS = "hookpod_feedbacks_v7";
-  const K_IG = "hookpod_ig_goal_v7";
-  const K_META = "hookpod_lockin_meta_v7";
-  const K_KB = "hookpod_kb_v7";
-  const K_TOUR = "hookpod_tour_seen_v9";
-  const K_GUIDE = "hookpod_guide_v9";
-  const K_GUIDE_MIN = "hookpod_guide_min_v9";
+(function () {
+  'use strict';
 
+  /* ════════════════════ 기본 ════════════════════ */
+  const $ = (id) => document.getElementById(id);
+  const SB_URL = "https://bdppkxapsetbbjjpqmah.supabase.co";
+  const SB_KEY = "sb_publishable_LlQofBnccSfardEgnlTrPA_I3TK2415";
+
+  const K = {
+    QUEUE: "hookpod_queue_v7", DAYS: "hookpod_week_days_v7", FBS: "hookpod_feedbacks_v7",
+    META: "hookpod_lockin_meta_v7", PROFILE: "hookpod_profile_v3", SEEN: "hookpod_onboard_seen_v3",
+    NUDGE: "hookpod_nudge_v3", TS: "hookpod_state_ts_v9"
+  };
   const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
-  const TIERS = [
-    { name: "🥉 루키 메이커", min: 0, perk: "기본 4인 실행 팟 배정" },
-    { name: "🥈 실버 메이커", min: 1000, perk: "코인 적립 1.2배 · 팟 우선 매칭" },
-    { name: "🥇 골드 메이커", min: 2000, perk: "달성률 90%+ 고수 팟 입장 · 구독 10% 할인" },
-    { name: "💎 다이아 1% 팟", min: 3000, perk: "상위 1% 크리에이터 팟 · 매월 Pro권 2장 무료" }
-  ];
 
+  /* localStorage + 메모리 폴백 (시크릿 모드에서도 에러 없이) */
+  const mem = Object.create(null);
+  let storageOK = true;
+  const store = {
+    get(k) { try { const v = localStorage.getItem(k); if (v !== null) return v; } catch (e) { storageOK = false; } return k in mem ? mem[k] : null; },
+    set(k, v) { mem[k] = String(v); try { localStorage.setItem(k, String(v)); } catch (e) { storageOK = false; } },
+    getJSON(k, fb) { const r = store.get(k); if (r == null) return fb; try { return JSON.parse(r); } catch (e) { return fb; } },
+    setJSON(k, v) { store.set(k, JSON.stringify(v)); }
+  };
+  try { localStorage.setItem("__hp", "1"); localStorage.removeItem("__hp"); } catch (e) { storageOK = false; }
+
+  const DEFAULT_META = { coins: 0, score: 0 };
+  const DEFAULT_PROFILE = { goal: "", insta: "", pains: [], etc: "", done: false };
+
+  let queue = store.getJSON(K.QUEUE, []);
+  let doneDays = store.getJSON(K.DAYS, []);
+  let feedbacks = store.getJSON(K.FBS, []);
+  let meta = Object.assign({}, DEFAULT_META, store.getJSON(K.META, {}));
+  let profile = Object.assign({}, DEFAULT_PROFILE, store.getJSON(K.PROFILE, {}));
+
+  let restoring = false;
+  function saveJSON(k, v) { store.setJSON(k, v); if (!restoring) touch(); }
+  let syncTimer = null;
+  function touch() {
+    store.set(K.TS, new Date().toISOString());
+    if (sbClient && authUser) { clearTimeout(syncTimer); syncTimer = setTimeout(pushState, 1200); }
+  }
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 2400);
+  }
+
+  /* ════════════════════ 콘텐츠 데이터 ════════════════════ */
   const DAILY_RECS = [
     {
-      chip: "💡 메모장 30개 방치",
       title: "메모장에 아이디어 30개 쌓이고 못 올리는 진짜 이유",
       raw: "메모장에 아이디어만 30개 쌓이고 릴스 못 올리는 사람에게 10초 만에 촬영본 뽑는 루틴 알려주기",
       pain: "아이디어는 카톡·메모장에 흩어져 있고, 막상 찍으려 하면 '뭐 찍지?' 고르다 지쳐서 한 달을 미룸.",
       gain: "누구의 어떤 문제를 푸는지 2줄만 먼저 붙여 바로 촬영 큐로 넘기는 10초 실행 루틴을 얻어감.",
-      script: "[후킹] 아이디어 메모만 30개 넘게 쌓아두고\n릴스는 한 달째 못 올리고 계시죠.\n\n[본론] 게을러서가 아니다.\n촬영 버튼을 누르기 직전에 '뭐 찍지?' 고르다 지치는 거다.\n아이디어 적을 때 '타겟 문제'와 '보상' 2줄만 먼저 붙여두면 대본이 10초 만에 나온다.\n\n[CTA] 지금 메모장에 잠자는 아이디어 1개만 댓글로 남겨보세요.\n터지는 첫 줄로 바로 바꿔드릴게요."
+      script: "[후킹]\n아이디어 메모만 30개 넘게 쌓아두고\n릴스는 한 달째 못 올리고 계시죠.\n\n[본론]\n게을러서가 아니다.\n촬영 버튼을 누르기 직전에 '뭐 찍지?' 고르다 지치는 거다.\n아이디어 적을 때 '타겟 문제'와 '보상' 2줄만 먼저 붙여두면 대본이 10초 만에 나온다.\n\n[CTA]\n지금 메모장에 잠자는 아이디어 1개만 댓글로 남겨보세요.\n터지는 첫 줄로 바로 바꿔드릴게요."
     },
     {
-      chip: "💰 조회수 5만 매출 0원",
       title: "조회수 5만 터졌는데 매출은 0원인 계정의 공통점",
       raw: "조회수만 높고 전자책·상담 전환이 0원인 계정들. 유입/신뢰/전환 5:3:2 비율 설명하기",
       pain: "열심히 릴스를 올려 조회수가 나와도 정작 프로필 유입이나 상품 구매로 1원도 이어지지 않아 현타가 옴.",
       gain: "유입 5 : 신뢰 3 : 전환 2 비율로 피드를 설계해 팔로워가 지갑을 열게 만드는 동선을 이해함.",
-      script: "[후킹] 조회수 5만 터졌는데\n매출은 0원인 계정들 공통점 딱 하나 있습니다.\n\n[본론] 사람들이 좋아요만 누르고 떠나는 글만 올려서 그렇다.\n유입 글 5개 올릴 때, 내 실력을 증명하는 글 3개와\n문제를 끝까지 해결해 주는 상품 연결 글 2개를 반드시 섞어야 한다.\n\n[CTA] 제가 100명 넘게 코칭하며 검증한 발행 비율표,\n프로필 링크에 정리해 뒀습니다."
+      script: "[후킹]\n조회수 5만 터졌는데\n매출은 0원인 계정들 공통점 딱 하나 있습니다.\n\n[본론]\n사람들이 좋아요만 누르고 떠나는 글만 올려서 그렇다.\n유입 글 5개 올릴 때, 내 실력을 증명하는 글 3개와\n문제를 끝까지 해결해 주는 상품 연결 글 2개를 반드시 섞어야 한다.\n\n[CTA]\n제가 100명 넘게 코칭하며 검증한 발행 비율표,\n프로필 링크에 정리해 뒀습니다."
     },
     {
-      chip: "🏢 33부동산 강남 공실",
       title: "강남 상가 공실 난리인데 건물주들이 몰래 계약하는 자리",
       raw: "강남 상가 공실 뉴스가 많은데 실제로 잘 나가는 매물 3가지 기준",
       pain: "공실 뉴스만 보고 겁먹어서, 실제로 돈 되는 알짜 상가 기준을 모른 채 기회만 놓침.",
       gain: "공실이 늘어나는 시기에도 공실률 0%를 유지하는 입지 체크 기준 3가지를 얻어감.",
-      script: "[후킹] 강남 상가 공실 난리 났는데,\n유독 여기만 줄 서서 계약하는 이유 아세요?\n\n[본론] 1층 코너만 찾는 사람은 다 놓친다.\n진짜 수익률 나오는 건물주들은 배후 세대와 야간 유동인구 딱 2가지만 본다.\n\n[CTA] 강남 3구 알짜 매물 체크리스트가 필요하시면 댓글로 '체크' 남겨주세요."
+      script: "[후킹]\n강남 상가 공실 난리 났는데,\n유독 여기만 줄 서서 계약하는 이유 아세요?\n\n[본론]\n1층 코너만 찾는 사람은 다 놓친다.\n진짜 수익률 나오는 건물주들은 배후 세대와 야간 유동인구 딱 2가지만 본다.\n\n[CTA]\n강남 3구 알짜 매물 체크리스트가 필요하시면 댓글로 '체크' 남겨주세요."
     },
     {
-      chip: "🔥 조회수 100 탈출",
       title: "초보가 첫 릴스 올릴 때 가장 많이 하는 치명적 실수",
       raw: "자기 얘기부터 꺼내는 릴스는 1초 만에 스킵된다. 시청자 욕망부터 건드리기",
       pain: "내 이야기를 진심으로 담아 올렸는데 조회수가 100회에서 멈춰서 금방 포기하게 됨.",
       gain: "첫 3초에 내 소개 대신 시청자의 현재 고민을 찔러 완주율을 2배 높이는 법을 배움.",
-      script: "[후킹] 릴스 조회수 100에서 멈추는 분들,\n첫 줄에 '저는요'라고 쓰고 계시죠.\n\n[본론] 남들은 내가 누군지 아직 안 궁금하다.\n처음 3초에는 무조건 '당신이 지금 겪는 문제'부터 찔러야 손가락이 멈춘다.\n\n[CTA] 오늘 올릴 릴스 첫 줄만 바꿔서 다시 올려보세요."
+      script: "[후킹]\n릴스 조회수 100에서 멈추는 분들,\n첫 줄에 '저는요'라고 쓰고 계시죠.\n\n[본론]\n남들은 내가 누군지 아직 안 궁금하다.\n처음 3초에는 무조건 '당신이 지금 겪는 문제'부터 찔러야 손가락이 멈춘다.\n\n[CTA]\n오늘 올릴 릴스 첫 줄만 바꿔서 다시 올려보세요."
     }
   ];
 
-  const DEFAULT_QUEUE = DAILY_RECS.slice(0, 2).map((r, i) => ({
-    id: "q" + (i + 1), title: r.title, raw: r.raw, pain: r.pain, gain: r.gain, script: r.script, status: "ready"
-  }));
-
-  const DEFAULT_POD = [
-    {
-      name: "사은 (@sns_value)", igHandle: "@sns_value", igUrl: "https://www.instagram.com/sns_value/",
-      done: 1, goal: 3, streak: 2, isMe: true,
-      raw: DAILY_RECS[0].raw, pain: DAILY_RECS[0].pain, gain: DAILY_RECS[0].gain, script: DAILY_RECS[0].script
-    },
-    {
-      name: "1조 녹차민성", igHandle: "@green.cha_", igUrl: "https://www.instagram.com/green.cha_/",
-      done: 2, goal: 3, streak: 3, isMe: false,
+  const POD = [
+    { name: "사은", handle: "@sns_value", url: "https://www.instagram.com/sns_value/", me: true, done: 1, goal: 3, streak: 2,
+      raw: DAILY_RECS[0].raw, pain: DAILY_RECS[0].pain, gain: DAILY_RECS[0].gain, script: DAILY_RECS[0].script },
+    { name: "1조 녹차민성", handle: "@green.cha_", url: "https://www.instagram.com/green.cha_/", me: false, done: 2, goal: 3, streak: 3,
       raw: "한복이 촌스러워 보이는 진짜 이유 3가지",
       pain: "한복을 예쁘게 입고 싶은데 색 조합을 몰라서 촌스럽고 무겁게만 코디하게 됨.",
       gain: "배색 원리 1가지만 바꿔도 세련돼 보이는 한복 스타일링 기준을 얻어감.",
-      script: "[후킹] 아마 당신이 한복이 촌스럽다고 생각하는 이유는 바로 이 색깔들 때문일 거예요.\n[본론] 원색 두 개를 정면으로 붙이면 시선이 분산됩니다. 채도를 한 톤만 낮추고 깃 색깔을 맞추면 분위기가 완전히 달라져요.\n[CTA] 내 체형에 맞는 한복 컬러표 저장해 두고 다음 대여 때 써보세요."
-    },
-    {
-      name: "3조 영화안목", igHandle: "@film.anmok", igUrl: "https://www.instagram.com/film.anmok/",
-      done: 3, goal: 3, streak: 4, isMe: false,
+      script: "[후킹]\n아마 당신이 한복이 촌스럽다고 생각하는 이유는 바로 이 색깔들 때문일 거예요.\n[본론]\n원색 두 개를 정면으로 붙이면 시선이 분산됩니다. 채도를 한 톤만 낮추고 깃 색깔을 맞추면 분위기가 완전히 달라져요.\n[CTA]\n내 체형에 맞는 한복 컬러표 저장해 두고 다음 대여 때 써보세요." },
+    { name: "3조 영화안목", handle: "@film.anmok", url: "https://www.instagram.com/film.anmok/", me: false, done: 3, goal: 3, streak: 4,
       raw: "주인장의 인생영화 20선 캐러셀",
       pain: "주말에 영화 한 편 보고 싶은데 넷플릭스 고르다가 30분을 그냥 날림.",
       gain: "실패 없는 명작 영화 20편과 한 줄 명대사 큐레이션을 바로 저장해 감.",
-      script: "[후킹] 이거 제 인생영화야 (저장해두고 주말에 꺼내보세요)\n[본론] 1번 트루먼쇼부터 20번까지, 보고 나면 여운이 일주일 가는 작품만 추렸습니다.\n[CTA] 여러분의 인생영화도 댓글로 알려주세요!"
-    },
-    {
-      name: "4조 오밀조밀", igHandle: "@omilljomill_", igUrl: "https://www.instagram.com/omilljomill_/",
-      done: 1, goal: 3, streak: 1, isMe: false,
+      script: "[후킹]\n이거 제 인생영화야 (저장해두고 주말에 꺼내보세요)\n[본론]\n1번 트루먼쇼부터 20번까지, 보고 나면 여운이 일주일 가는 작품만 추렸습니다.\n[CTA]\n여러분의 인생영화도 댓글로 알려주세요!" },
+    { name: "4조 오밀조밀", handle: "@omilljomill_", url: "https://www.instagram.com/omilljomill_/", me: false, done: 1, goal: 3, streak: 1,
       raw: "설거지통 물 넘쳐서 개빡친 썰 + 주방 공구템",
       pain: "기존 설거지통 배수가 안 돼서 매번 싱크대 밖으로 물이 넘치고 닦느라 스트레스 받음.",
       gain: "물 넘침 없이 10초 만에 빠지는 실사용 검증템과 가격 비교 결과를 얻어감.",
-      script: "[후킹] 설거지하다가 개빡쳐서 내가 벌인 짓, 진심 개빡침\n[본론] 물 넘쳐서 싱크대 바닥 다 젖는 거 보이시죠. 이걸로 바꾸고 나서 물 한 방울 안 튑니다.\n[CTA] 프로필 링크 공구 오픈했습니다."
-    }
+      script: "[후킹]\n설거지하다가 개빡쳐서 내가 벌인 짓, 진심 개빡침\n[본론]\n물 넘쳐서 싱크대 바닥 다 젖는 거 보이시죠. 이걸로 바꾸고 나서 물 한 방울 안 튑니다.\n[CTA]\n프로필 링크 공구 오픈했습니다." }
   ];
 
-  const DEFAULT_FBS = [
-    { id: "f1", text: "🔥 3조 영화안목 → 사은(@sns_value): '게을러서가 아니다' 단정문으로 바로 치고 들어가는 거 진짜 좋아요!", helpful: 1 },
-    { id: "f2", text: "💡 1조 녹차민성 → 4조 오밀조밀: 초반 3초에 설거지 물 넘치는 장면 넣은 거 저장률 높을 듯요.", helpful: 0 }
+  const PAINS = [
+    { id: "topic", label: "주제선정/방향성 세팅", short: "주제선정" },
+    { id: "produce", label: "콘텐츠 제작법", short: "제작법" },
+    { id: "exec", label: "방법은 아는데 실행이 어려워요", short: "실행" },
+    { id: "peer", label: "함께할 동료들이 필요해요", short: "동료" },
+    { id: "money", label: "수익화가 잘 안돼요", short: "수익화" },
+    { id: "coach", label: "매주 누군가의 코칭이 필요해요", short: "코칭" },
+    { id: "fan", label: "찐팬이 없는 것 같아요", short: "찐팬" },
+    { id: "etc", label: "기타", short: "기타" }
   ];
 
-  const DEFAULT_KB = ["📘 SNS 수익화 전자책 (126p)", "🎥 인천프 3주차 라이브", "📝 후킹 10가지 심리"];
-  const DEFAULT_IG = { handle: "@sns_value", current: 4280, prev: 4238, goal: 10000 };
-  const DEFAULT_META = { coins: 1250, tierScore: 1250, proTickets: 0, dnaPct: 68, dnaSamples: 24, fbGiven: 0 };
-
-  // ── 저장소: 일반 브라우저 localStorage + 실패 시 메모리 폴백 ──
-  // (사생활 보호 모드, 쿠키·저장소 차단, file:// 일부 브라우저에서도 에러 없이 동작)
-  const memoryStore = Object.create(null);
-  let storageOK = true;
-  const store = {
-    get(key) {
-      try {
-        const v = window.localStorage.getItem(key);
-        if (v !== null) return v;
-      } catch (e) { storageOK = false; }
-      return key in memoryStore ? memoryStore[key] : null;
-    },
-    set(key, value) {
-      memoryStore[key] = String(value);
-      try { window.localStorage.setItem(key, String(value)); } catch (e) { storageOK = false; }
-    },
-    getJSON(key, fallback) {
-      const raw = store.get(key);
-      if (raw === null || raw === undefined) return fallback;
-      try { return JSON.parse(raw); } catch (e) { return fallback; }
-    },
-    setJSON(key, value) { store.set(key, JSON.stringify(value)); }
+  const BN = {
+    topic:   { pain: "뭘 올려야 할지 매번 처음부터 고민", fix: "릴스 레퍼런스 → 4단 기획본 10초 변환", how: "보고 싶은 릴스 링크만 넣으면 내 주제 대본으로" },
+    produce: { pain: "찍고 싶은데 대본이 없어서 못 찍음", fix: "후킹·문제·보상·CTA 4단 대본 + 프롬프터", how: "생각 한 줄이 바로 촬영 대본이 됨" },
+    exec:    { pain: "메모만 쌓이고 촬영 버튼을 못 누름", fix: "촬영 큐 · 맨 위 1개만 찍기", how: "고민 없이 오늘 찍을 1개만 남김" },
+    peer:    { pain: "혼자 하면 3주를 못 넘김", fix: "4인 실행 팟 · 월~일 주간 보드", how: "같이 인증하면 완주하게 됨" },
+    money:   { pain: "조회수는 나오는데 매출은 0원", fix: "유입 5 : 신뢰 3 : 전환 2 피드 설계", how: "팔로워가 지갑을 여는 동선" },
+    coach:   { pain: "내 대본이 맞는지 봐줄 사람이 없음", fix: "팟원 기획본 피드백 · Pro 콘텐츠 피드백", how: "매주 한 번, 내 편의 피드백" },
+    fan:     { pain: "좋아요만 누르고 다 떠남", fix: "시리즈 주제 · 저장 유도 대본 설계", how: "한 번 본 사람이 다시 오게" },
+    etc:     { pain: "적어주신 막막함", fix: "훅팟 4개 모듈로 한 번에 정리", how: "기획부터 인증까지 한 곳에서" }
   };
-  try {
-    window.localStorage.setItem("__hookpod_test__", "1");
-    window.localStorage.removeItem("__hookpod_test__");
-  } catch (e) { storageOK = false; }
 
-  function loadJSON(key, fb) { return store.getJSON(key, fb); }
-  let restoring = false;
-  function saveJSON(key, val) {
-    store.setJSON(key, val);
-    if (!restoring) touchState();
-  }
-  // 모든 저장(액션)마다 로컬 타임스탬프 갱신 → 로그인 상태면 클라우드로 디바운스 저장
-  function touchState() {
-    try { store.set(K_TS, new Date().toISOString()); } catch (e) {}
-    maybeSync();
-  }
+  const NEW_QUEUE_ITEM = (o) => ({ id: "q" + Date.now(), title: o.title || (o.raw || "").slice(0, 30), raw: o.raw, pain: o.pain, gain: o.gain, script: o.script, status: "ready" });
 
-  let queue = loadJSON(K_QUEUE, DEFAULT_QUEUE);
-  let doneDays = loadJSON(K_DAYS, [0]);
-  let feedbacks = loadJSON(K_FBS, DEFAULT_FBS);
-  let ig = loadJSON(K_IG, DEFAULT_IG);
-  let meta = loadJSON(K_META, DEFAULT_META);
-  let kbList = loadJSON(K_KB, DEFAULT_KB);
-  let openPodIdx = 1;
-  let fbTarget = "1조 녹차민성";
-
-  const toastEl = document.getElementById("toast");
-  function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add("show");
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2300);
-  }
-
-  const TAB_GUIDE = {
-    dump:  { icon: "⚡", text: "<b>지금 이 탭에서 할 일</b> — 릴스 링크·생각 → 4단 대본 → 촬영 큐 저장" },
-    queue: { icon: "🎬", text: "<b>지금 이 탭에서 할 일</b> — 맨 위 1개를 프롬프터로 바로 촬영" },
-    pod:   { icon: "🔥", text: "<b>지금 이 탭에서 할 일</b> — 주간 보드 채우고 피드백 1개 남기기" },
-    my:    { icon: "👤", text: "<b>지금 이 탭에서 할 일</b> — 등급·코인 확인, 인스타 목표 업데이트" }
-  };
-  let currentTab = "dump";
+  /* ════════════════════ 탭 · 헤더 ════════════════════ */
+  let currentTab = "plan";
+  const VIEWS = { plan: "view-plan", shoot: "view-shoot", pod: "view-pod", my: "view-my" };
 
   function switchTab(t) {
     currentTab = t;
-    document.querySelectorAll(".tab-btn").forEach(b => {
-      const on = b.dataset.tab === t;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-selected", on ? "true" : "false");
-    });
-    ["dump", "queue", "pod", "my"].forEach(id => {
-      const el = document.getElementById("tab-" + id);
-      const show = id === t;
-      el.classList.toggle("hidden", !show);
-      if (show) { el.classList.remove("tab-anim"); void el.offsetWidth; el.classList.add("tab-anim"); }
-    });
-    const g = TAB_GUIDE[t];
-    if (g) {
-      document.getElementById("tabGuideIcon").textContent = g.icon;
-      document.getElementById("tabGuideText").innerHTML = g.text;
-      const strip = document.getElementById("tabGuide");
-      strip.classList.remove("tab-anim"); void strip.offsetWidth; strip.classList.add("tab-anim");
-    }
-  }
-  document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-
-  // ── 오늘의 1분 실행 가이드 (기획 → 촬영 → 인증) ──
-  function dayKey() {
-    const d = new Date();
-    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-  }
-  let guide = loadJSON(K_GUIDE, null);
-  if (!guide || guide.date !== dayKey()) guide = { date: dayKey(), plan: false, shoot: false };
-  const GUIDE_KEYS = ["plan", "shoot", "verify"];
-
-  function guideState() {
-    const ti = (new Date().getDay() + 6) % 7;
-    return { plan: !!guide.plan, shoot: !!guide.shoot, verify: doneDays.includes(ti) };
-  }
-  function markGuide(k) {
-    if (!guide || k === "verify" || guide[k]) return;
-    guide.date = dayKey();
-    guide[k] = true;
-    saveJSON(K_GUIDE, guide);
-    renderGuide();
-  }
-  function renderGuide() {
-    if (!guide) return;
-    const st = guideState();
-    const doneCount = GUIDE_KEYS.filter(k => st[k]).length;
-    document.getElementById("guideCount").textContent = doneCount === 3 ? "오늘 미션 완료 🎉" : doneCount + " / 3 완료";
-    const first = GUIDE_KEYS.find(k => !st[k]);
-    GUIDE_KEYS.forEach((k, i) => {
-      const el = document.querySelector('.gstep[data-step="' + k + '"]');
+    Object.keys(VIEWS).forEach((k) => {
+      const el = $(VIEWS[k]);
       if (!el) return;
-      el.classList.toggle("done", !!st[k]);
-      el.classList.toggle("now", !st[k] && k === first);
-      const num = document.getElementById("gnum-" + k);
-      if (num) num.textContent = st[k] ? "✓" : String(i + 1);
+      const show = k === t;
+      el.classList.toggle("hidden", !show);
+      if (show) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
     });
+    document.querySelectorAll(".nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
+    window.scrollTo({ top: 0, behavior: "auto" });
+    if (t === "my") renderMy();
+    if (t === "shoot") renderShoot();
   }
-  document.querySelectorAll(".gstep").forEach(btn => btn.addEventListener("click", () => {
-    const step = btn.dataset.step;
-    if (step === "plan") {
-      switchTab("dump");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      setTimeout(() => { const f = document.getElementById("rawInput"); if (f) f.focus({ preventScroll: true }); }, 320);
-      showToast("① 릴스 링크나 생각 한 줄을 넣고 '디벨롭'을 눌러보세요!");
-    } else if (step === "shoot") {
-      switchTab("queue");
-      setTimeout(() => { const q = document.getElementById("queueList"); if (q) q.scrollIntoView({ behavior: "smooth", block: "center" }); }, 200);
-      showToast("② 맨 위 카드의 '카메라 프롬프터 열기'를 눌러보세요!");
+  document.querySelectorAll(".nav button").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+  function weekDone() { return Math.min(3, new Set(doneDays).size); }
+
+  function renderHeader() {
+    const n = weekDone();
+    $("weekChip").textContent = n >= 3 ? "이번 주 3/3 완료 🎉" : `이번 주 ${n}/3 🔥`;
+    const b = $("profileBtn");
+    if (authUser) {
+      const nm = (authUser.email || "?").trim().charAt(0).toUpperCase();
+      b.textContent = nm; b.classList.add("on");
+      b.setAttribute("aria-label", authUser.email || "내 계정");
     } else {
-      switchTab("pod");
-      setTimeout(() => verifyModal.classList.add("open"), 120);
-      showToast("③ 올린 릴스 링크를 넣으면 주간 보드가 채워져요!");
+      b.textContent = "👤"; b.classList.remove("on");
+      b.setAttribute("aria-label", "로그인");
     }
-  }));
-  document.getElementById("guideToggle").addEventListener("click", () => {
-    const g = document.getElementById("todayGuide");
-    g.classList.toggle("min");
-    document.getElementById("guideToggle").textContent = g.classList.contains("min") ? "펼치기" : "접기";
-    store.set(K_GUIDE_MIN, g.classList.contains("min") ? "1" : "0");
+  }
+  $("weekChip").addEventListener("click", () => switchTab("pod"));
+  $("profileBtn").addEventListener("click", () => { if (authUser) switchTab("my"); else openStory(3, "view"); });
+
+  /* ════════════════════ 기획 ════════════════════ */
+  const planInput = $("planInput");
+
+  $("exReel").addEventListener("click", () => {
+    planInput.value = "https://www.instagram.com/reel/C9xK2mPvQ1a/";
+    planInput.focus();
+    toast("샘플 릴스 링크를 넣었어요. 버튼만 누르면 돼요!");
   });
-  if (store.get(K_GUIDE_MIN) === "1") {
-    document.getElementById("todayGuide").classList.add("min");
-    document.getElementById("guideToggle").textContent = "펼치기";
-  }
+  $("exIdea").addEventListener("click", () => {
+    planInput.value = "메모장에 아이디어만 30개 쌓이고 릴스는 못 올리는 사람에게 10초 만에 촬영본 뽑는 법";
+    planInput.focus();
+    toast("생각 한 줄 예시를 넣었어요!");
+  });
 
-  function setFourStage(obj) {
-    document.getElementById("outRaw").textContent = obj.raw;
-    document.getElementById("outPain").value = obj.pain;
-    document.getElementById("outGain").value = obj.gain;
-    document.getElementById("outScript").value = obj.script;
-  }
-
-  // ── 릴스 링크 → 4단 기획본 변환 (체험용 데모 로직) ──
   const REEL_RE = /instagram\.com\/(reel|reels|p|tv)\//i;
-  function isReelLink(t) { return REEL_RE.test(t) || /^https?:\/\/(www\.)?(instagram|youtube|tiktok)\./i.test(t); }
+  const isReelLink = (t) => REEL_RE.test(t) || /^https?:\/\/(www\.)?(instagram|youtube|tiktok)\./i.test(t);
+
   function pickRec(seed) {
-    let h = 0; for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 9973;
+    let h = 0;
+    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 9973;
     return DAILY_RECS[h % DAILY_RECS.length];
   }
   function scriptParts(s) {
@@ -1181,532 +1141,349 @@
     };
     return { hook: get("후킹"), body: get("본론"), cta: get("CTA") };
   }
+
+  function setResult(o, badge) {
+    $("resBadge").textContent = badge || "4단 대본 완성";
+    $("outRaw").textContent = o.raw;
+    $("outRaw").classList.remove("skeleton");
+    $("outPain").value = o.pain;
+    $("outGain").value = o.gain;
+    $("outScript").value = o.script;
+    $("resultPanel").hidden = false;
+  }
+
   function developFromLink(link) {
     const rec = pickRec(link);
     const p = scriptParts(rec.script);
     const short = link.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-    setFourStage({
-      raw: "🔗 릴스 레퍼런스 분석(데모): " + short +
-        "\n→ 이 영상의 '후킹 3초 → 문제 공감 → 해결 → CTA' 구조를 내 계정 톤으로 옮겼어요.",
+    setResult({
+      raw: "🔗 릴스 레퍼런스: " + short + "\n→ 후킹 3초 · 문제 공감 · 해결 · CTA 구조를 내 계정 톤으로 옮겼어요.",
       pain: rec.pain,
       gain: rec.gain,
       script: "[후킹]\n" + (p.hook || rec.script) + "\n\n[본론]\n" + p.body + "\n\n[CTA]\n" + p.cta
-    });
-    markGuide("plan");
-    showToast("🎬 릴스 링크 → 4단 기획본 변환 완료!");
+    }, "릴스 링크 → 4단 대본");
   }
 
   function developIdea(rawText) {
     const clean = (rawText || "").trim() || "아이디어는 많은데 실행이 안 되는 이유";
     if (isReelLink(clean)) { developFromLink(clean); return; }
-    let pain = "머릿속에 아이디어는 쌓여가는데, 정작 누구의 어떤 문제를 푸는지 정리가 안 되어 촬영과 발행을 계속 미루게 됨.";
-    let gain = "시청자가 자신의 문제라고 느끼는 포인트와 당장 따라 할 수 있는 1가지 실행 해법을 30초 안에 얻어감.";
-    let hook = `아직도 '${clean.slice(0, 18)}…' 때문에\n시간만 쓰고 계신가요?`;
     if (clean.includes("메모") || clean.includes("30개")) {
-      setFourStage({ raw: clean, pain: DAILY_RECS[0].pain, gain: DAILY_RECS[0].gain, script: DAILY_RECS[0].script });
-      markGuide("plan"); return;
+      setResult(DAILY_RECS[0]); return;
     }
+    const hook = `아직도 '${clean.slice(0, 18)}…' 때문에\n시간만 쓰고 계신가요?`;
+    const pain = "머릿속에 아이디어는 쌓여가는데, 정작 누구의 어떤 문제를 푸는지 정리가 안 되어 촬영과 발행을 계속 미루게 됨.";
+    const gain = "시청자가 자기 문제라고 느끼는 포인트와 당장 따라 할 수 있는 1가지 실행 해법을 30초 안에 얻어감.";
     const script = `[후킹]\n${hook}\n\n[본론]\n대부분 열심히 안 해서가 아니다.\n이걸 보는 사람이 지금 가장 답답한 게 뭔지 빠뜨려서 그렇다.\n핵심은 딱 하나다. 시청자가 끝까지 보고 바로 써먹을 수 있는 기준을 먼저 던져주는 것.\n\n[CTA]\n지금 이 구조 그대로 하나만 적용해 보세요.\n막히는 부분이 있으면 댓글로 남겨주시면 바로 봐드릴게요.`;
-    setFourStage({ raw: clean, pain, gain, script });
-    markGuide("plan");
+    setResult({ raw: clean, pain, gain, script });
   }
 
-  setFourStage(DAILY_RECS[0]);
-
-  document.getElementById("developBtn").addEventListener("click", () => {
-    const val = document.getElementById("rawInput").value;
-    if (!val.trim()) { showToast("먼저 릴스 링크나 생각을 짧게 적어주세요!"); return; }
-    developIdea(val);
-    showToast(isReelLink(val) ? "🎬 릴스 링크 분석 → 4단 기획본 완성!" : "✨ 문제 상황·보상·대본까지 완성!");
-    if (window.innerWidth < 780) document.getElementById("tour-3").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-
-  // 1초 체험: 샘플 릴스 링크 / 생각 한 줄
-  const DEMO_LINKS = [
-    "https://www.instagram.com/reel/C9xK2mPvQ1a/",
-    "https://www.instagram.com/reel/C7dR8sTbW3e/"
-  ];
-  function withLoading(panel, work) {
-    panel.classList.add("loading");
-    document.getElementById("outRaw").textContent = "🔍 분석 중… 후킹 · 문제 · 보상 구조를 뽑고 있어요";
-    document.getElementById("outPain").value = "";
-    document.getElementById("outGain").value = "";
-    document.getElementById("outScript").value = "";
+  $("makeBtn").addEventListener("click", () => {
+    const val = planInput.value.trim();
+    if (!val) {
+      planInput.classList.add("shake");
+      setTimeout(() => planInput.classList.remove("shake"), 420);
+      planInput.focus();
+      toast("릴스 링크나 생각 한 줄을 먼저 적어주세요!");
+      return;
+    }
+    const btn = $("makeBtn");
+    btn.disabled = true;
+    const old = btn.innerHTML;
+    btn.innerHTML = "대본 쓰는 중…";
+    $("resultPanel").hidden = false;
+    $("resBadge").textContent = "분석 중";
+    $("outRaw").textContent = "후킹 · 문제 · 보상 구조를 뽑고 있어요";
+    $("outRaw").classList.add("skeleton");
+    $("outPain").value = "";
+    $("outGain").value = "";
+    $("outScript").value = "";
     setTimeout(() => {
-      panel.classList.remove("loading");
-      work();
-      if (window.innerWidth < 780) panel.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 850);
-  }
-  document.getElementById("demoReelBtn").addEventListener("click", () => {
-    const link = DEMO_LINKS[Math.floor(Math.random() * DEMO_LINKS.length)];
-    document.getElementById("rawInput").value = link;
-    withLoading(document.getElementById("tour-3"), () => developFromLink(link));
-  });
-  document.getElementById("demoIdeaBtn").addEventListener("click", () => {
-    const pick = DAILY_RECS[1 + Math.floor(Math.random() * (DAILY_RECS.length - 1))];
-    document.getElementById("rawInput").value = pick.raw;
-    withLoading(document.getElementById("tour-3"), () => {
-      setFourStage(pick); markGuide("plan");
-      showToast("💡 생각 한 줄 → 4단 기획본 완성!");
-    });
+      developIdea(val);
+      btn.disabled = false;
+      btn.innerHTML = old;
+      toast(isReelLink(val) ? "🎬 릴스 링크 → 4단 대본 완성!" : "✨ 4단 대본 완성!");
+      $("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 820);
   });
 
-  document.getElementById("addKbBtn").addEventListener("click", () => {
-    const inp = document.getElementById("kbInput");
-    const v = inp.value.trim();
-    if (!v) return;
-    kbList.unshift("📄 " + v);
-    meta.dnaPct = Math.min(99, meta.dnaPct + 4); meta.dnaSamples += 1;
-    saveJSON(K_KB, kbList); saveJSON(K_META, meta);
-    inp.value = ""; renderAll();
-    showToast("📚 지식 창고에 저장! 떡상 DNA +4% 상승");
-  });
+  $("closeResult").addEventListener("click", () => { $("resultPanel").hidden = true; });
 
-  document.getElementById("saveToQueueBtn").addEventListener("click", () => {
-    const raw = document.getElementById("outRaw").textContent.trim();
-    const pain = document.getElementById("outPain").value.trim();
-    const gain = document.getElementById("outGain").value.trim();
-    const script = document.getElementById("outScript").value.trim();
+  $("saveQueueBtn").addEventListener("click", () => {
+    const script = $("outScript").value.trim();
     if (!script) return;
-    queue.unshift({ id: "q" + Date.now(), title: raw.slice(0, 28) + (raw.length > 28 ? "…" : ""), raw, pain, gain, script, status: "ready" });
-    meta.coins += 50; meta.tierScore += 50; meta.dnaPct = Math.min(99, meta.dnaPct + 3); meta.dnaSamples += 1;
-    saveJSON(K_QUEUE, queue); saveJSON(K_META, meta);
-    renderAll(); showToast("📥 저장 완료! +50 훅 코인 & 떡상 DNA +3%");
-  });
-
-  document.getElementById("redeemBtn").addEventListener("click", () => {
-    if (meta.coins < 500) { showToast("훅 코인이 500개 이상 필요해요!"); return; }
-    meta.coins -= 500; meta.proTickets += 1;
-    saveJSON(K_META, meta); renderMy();
-    showToast("🎟️ Pro 콘텐츠 피드백권 1장으로 교환했어요! (등급은 유지돼요)");
-  });
-
-  document.getElementById("proTrialBtn").addEventListener("click", () => {
-    showToast("💎 Pro 멤버십 7일 무료 체험이 신청됐어요! (프로토타입)");
-  });
-
-  document.getElementById("saveIgBtn").addEventListener("click", () => {
-    const h = document.getElementById("igHandleInput").value.trim() || ig.handle;
-    const c = Number(document.getElementById("igCurInput").value) || ig.current;
-    const g = Number(document.getElementById("igGoalInput").value) || ig.goal;
-    ig = { handle: h.startsWith("@") ? h : "@" + h, prev: ig.current, current: c, goal: g };
-    saveJSON(K_IG, ig); renderMy(); showToast("📸 인스타 팔로워 목표를 저장했어요!");
-  });
-
-  // 텔레프롬프터 & 인증
-  const prompter = document.getElementById("prompter");
-  const pScreen = document.getElementById("prompterScreen");
-  let scrollTimer = null, activeQueueId = null;
-  function openPrompter(item) {
-    activeQueueId = item.id;
-    document.getElementById("prompterTitle").textContent = item.title;
-    pScreen.textContent = item.script; pScreen.scrollTop = 0;
-    prompter.classList.add("open");
-    markGuide("shoot");
-  }
-  function stopScroll() {
-    if (scrollTimer) { clearInterval(scrollTimer); scrollTimer = null; }
-    document.getElementById("toggleScrollBtn").textContent = "▶ 자동 스크롤";
-  }
-  document.getElementById("closePrompterBtn").addEventListener("click", () => { stopScroll(); prompter.classList.remove("open"); });
-  document.getElementById("toggleScrollBtn").addEventListener("click", () => {
-    if (scrollTimer) { stopScroll(); return; }
-    document.getElementById("toggleScrollBtn").textContent = "⏸ 일시정지";
-    scrollTimer = setInterval(() => { pScreen.scrollTop += 1; }, 38);
-  });
-
-  const verifyModal = document.getElementById("verifyModal");
-  document.getElementById("quickVerifyBtn").addEventListener("click", () => verifyModal.classList.add("open"));
-  document.getElementById("podVerifyBtn").addEventListener("click", () => verifyModal.classList.add("open"));
-  document.getElementById("prompterDoneBtn").addEventListener("click", () => { stopScroll(); prompter.classList.remove("open"); verifyModal.classList.add("open"); });
-  document.getElementById("cancelVerifyBtn").addEventListener("click", () => verifyModal.classList.remove("open"));
-  document.getElementById("confirmVerifyBtn").addEventListener("click", () => {
-    const url = document.getElementById("verifyUrl").value.trim();
-    if (!url) { showToast("올린 링크를 입력해 주세요!"); return; }
-    const todayIdx = (new Date().getDay() + 6) % 7;
-    if (!doneDays.includes(todayIdx)) doneDays.push(todayIdx);
-    else { const n = [0,1,2,3,4,5,6].find(d => !doneDays.includes(d)); if (n !== undefined) doneDays.push(n); }
-    saveJSON(K_DAYS, doneDays);
-    if (activeQueueId) {
-      queue = queue.map(it => it.id === activeQueueId ? { ...it, status: "done" } : it);
-      saveJSON(K_QUEUE, queue); activeQueueId = null;
-    }
-    meta.coins += 200; meta.tierScore += 200; meta.dnaPct = Math.min(99, meta.dnaPct + 5); meta.dnaSamples += 1;
-    saveJSON(K_META, meta); verifyModal.classList.remove("open");
-    renderAll(); showToast("🔥 인증 완료! +200 훅 코인 & 떡상 DNA +5%");
-  });
-
-  document.getElementById("addFbBtn").addEventListener("click", () => {
-    const input = document.getElementById("fbInput");
-    const txt = input.value.trim();
-    if (!txt) return;
-    feedbacks.unshift({ id: "f" + Date.now(), text: `💬 사은(${ig.handle}) → ${fbTarget}: ${txt}`, helpful: 0 });
-    meta.coins += 100; meta.tierScore += 100; meta.fbGiven += 1;
-    saveJSON(K_FBS, feedbacks); saveJSON(K_META, meta);
-    input.value = ""; renderAll();
-    showToast(`+100 훅 코인 적립! ${fbTarget} 님께 피드백을 남겼어요.`);
-  });
-
-  function renderTopAndPodHero() {
-    const remain = Math.max(0, 3 - doneDays.length);
-    document.getElementById("topRemainPill").textContent = remain === 0 ? "이번 주 미션 완료 🎉" : `이번 주 남은 릴스 ${remain}개`;
-    document.getElementById("podRemainTitle").textContent = remain === 0 ? "이번 주 릴스 3개 모두 완료! 🎉" : `이번 주 남은 릴스 ${remain}개`;
-    document.getElementById("podRemainSub").textContent = remain === 0 ? "월말 정산까지 안전하게 방어됐어요!" : `일요일까지 ${remain}칸 더 채우면 완료! (정산은 월 1회)`;
-
-    const todayIdx = (new Date().getDay() + 6) % 7;
-
-    // 상단 미니 7칸 보드
-    const topStrip = document.getElementById("topWeekStrip");
-    topStrip.innerHTML = "";
-    DAYS.forEach((d, idx) => {
-      const isDone = doneDays.includes(idx);
-      const cell = document.createElement("div");
-      cell.className = "tw-cell" + (isDone ? " done" : "") + (idx === todayIdx ? " today" : "");
-      cell.textContent = isDone ? `${d} ✓` : d;
-      topStrip.appendChild(cell);
-    });
-
-    // 4인 팟 탭 7칸 보드
-    const strip = document.getElementById("weekStrip");
-    strip.innerHTML = "";
-    DAYS.forEach((d, idx) => {
-      const isDone = doneDays.includes(idx);
-      const cell = document.createElement("div");
-      cell.className = "day-cell" + (isDone ? " done" : "") + (idx === todayIdx ? " today" : "");
-      cell.innerHTML = `<span>${d}</span><span class="d-icon">${isDone ? "✓" : "·"}</span>`;
-      strip.appendChild(cell);
-    });
-  }
-
-  function renderRecChips() {
-    const box = document.getElementById("recChips");
-    box.innerHTML = "";
-    DAILY_RECS.forEach(r => {
-      const b = document.createElement("button");
-      b.className = "chip"; b.textContent = r.chip;
-      b.addEventListener("click", () => {
-        document.getElementById("rawInput").value = r.raw;
-        setFourStage(r);
-        markGuide("plan");
-        showToast("✨ 오늘의 추천 주제를 4단 대본으로 불러왔어요!");
-        if (window.innerWidth < 780) document.getElementById("tour-3").scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-      box.appendChild(b);
-    });
-  }
-
-  function renderArchive() {
-    document.getElementById("archiveCount").textContent = queue.length;
-    const box = document.getElementById("archiveList");
-    box.innerHTML = "";
-    queue.forEach(item => {
-      const el = document.createElement("div");
-      el.className = "archive-item";
-      el.innerHTML = `<div style="font-weight:700;font-size:13.5px;">${item.status === "done" ? "✅ " : "📝 "}${item.title}</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:2px;">${item.pain.slice(0, 42)}…</div>`;
-      el.addEventListener("click", () => { setFourStage(item); showToast("불러왔어요! 오른쪽에서 바로 수정 가능해요."); });
-      box.appendChild(el);
-    });
-  }
-
-  function renderQueue() {
-    document.getElementById("queueCount").textContent = queue.filter(i => i.status !== "done").length;
-    const list = document.getElementById("queueList");
-    list.innerHTML = "";
-    queue.forEach((item, idx) => {
-      const div = document.createElement("div");
-      div.className = "queue-item" + (idx === 0 && item.status !== "done" ? " top" : "");
-      div.innerHTML = `
-        <div style="margin-bottom:6px;"><span class="badge ${item.status === "done" ? "ok" : ""}">${item.status === "done" ? "✅ 발행 완료" : (idx === 0 ? "🔥 오늘 1순위 촬영" : "대기 중")}</span></div>
-        <div style="font-weight:800;font-size:15px;margin-bottom:6px;">${item.title}</div>
-        <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px;">😣 <b>문제:</b> ${item.pain}</div>
-        <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">🎁 <b>보상:</b> ${item.gain}</div>
-        <div class="row-actions">
-          <button class="btn sm" data-play="${item.id}">🎥 카메라 프롬프터 열기</button>
-          <button class="btn sm ghost" data-del="${item.id}">삭제</button>
-        </div>
-      `;
-      list.appendChild(div);
-    });
-    list.querySelectorAll("[data-play]").forEach(b => b.addEventListener("click", () => {
-      const f = queue.find(x => x.id === b.dataset.play); if (f) openPrompter(f);
+    const raw = $("outRaw").textContent.trim();
+    queue.unshift(NEW_QUEUE_ITEM({
+      title: raw.replace(/^🔗 릴스 레퍼런스: /, "").split("\n")[0].slice(0, 30),
+      raw, pain: $("outPain").value.trim(), gain: $("outGain").value.trim(), script
     }));
-    list.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
-      queue = queue.filter(x => x.id !== b.dataset.del);
-      saveJSON(K_QUEUE, queue); renderAll(); showToast("촬영 큐에서 뺐어요.");
-    }));
-  }
-
-  function renderPod() {
-    const grid = document.getElementById("podGrid");
-    grid.innerHTML = "";
-    DEFAULT_POD.forEach((m, idx) => {
-      const done = m.isMe ? Math.min(3, doneDays.length) : m.done;
-      const dots = Array.from({ length: m.goal }, (_, i) => `<div class="dot ${i < done ? "done" : ""}"></div>`).join("");
-      const el = document.createElement("div");
-      el.className = "member";
-      el.innerHTML = `
-        <div class="member-top" data-toggle="${idx}">
-          <span>${m.name} ${m.isMe ? '<span class="badge">나</span>' : ""}</span>
-          <span style="font-size:12.5px;color:var(--ok);">${done}/${m.goal} 완료 ${openPodIdx === idx ? "▲" : "▼"}</span>
-        </div>
-        <a class="ig-link" href="${m.igUrl}" target="_blank" rel="noopener">📸 ${m.igHandle} 인스타 구경하기 ↗</a>
-        <div class="dots">${dots}</div>
-        <div style="font-size:12px;color:var(--muted);">🔥 연속 ${m.streak}주 달성 · 위 제목 눌러 기획본 전체 보기</div>
-        ${openPodIdx === idx ? `
-          <div class="member-plan">
-            <div class="plan-sec"><span class="plan-tag">💡 원래 아이디어</span>${m.raw}</div>
-            <div class="plan-sec"><span class="plan-tag">😣 타겟 문제 상황</span>${m.pain}</div>
-            <div class="plan-sec"><span class="plan-tag">🎁 시청자 보상</span>${m.gain}</div>
-            <div class="plan-sec"><span class="plan-tag">🎬 촬영 대본 전체</span>${m.script}</div>
-            ${!m.isMe ? `<button class="btn sm full" style="margin-top:10px;" data-fb="${m.name}">💬 ${m.name} 님에게 바로 피드백 쓰기 (+100🪙)</button>` : ""}
-          </div>` : ""}
-      `;
-      grid.appendChild(el);
-    });
-    grid.querySelectorAll("[data-toggle]").forEach(t => t.addEventListener("click", () => {
-      const idx = Number(t.dataset.toggle); openPodIdx = (openPodIdx === idx ? -1 : idx); renderPod();
-    }));
-    grid.querySelectorAll("[data-fb]").forEach(btn => btn.addEventListener("click", (e) => {
-      e.stopPropagation(); fbTarget = btn.dataset.fb; renderFbTargets();
-      document.getElementById("fbBoxCard").scrollIntoView({ behavior: "smooth", block: "center" });
-      document.getElementById("fbInput").focus();
-    }));
-  }
-
-  function renderFbTargets() {
-    const box = document.getElementById("fbTargetChips");
-    box.innerHTML = "";
-    DEFAULT_POD.filter(m => !m.isMe).forEach(m => {
-      const b = document.createElement("button");
-      b.className = "chip" + (fbTarget === m.name ? " active" : "");
-      b.textContent = m.name;
-      b.addEventListener("click", () => { fbTarget = m.name; renderFbTargets(); document.getElementById("fbInput").focus(); });
-      box.appendChild(b);
-    });
-    const gate = document.getElementById("fbGateBanner");
-    if (meta.fbGiven >= 1) {
-      gate.className = "gate-banner open";
-      gate.textContent = `🔓 이번 주 피드백 ${meta.fbGiven}건 완료! 내 기획본 피드백 열람이 잠금 해제됐어요.`;
-    } else {
-      gate.className = "gate-banner";
-      gate.textContent = "🔒 팟원 기획본에 피드백 1개 이상 남기면 내 기획본 피드백 열람이 잠금 해제돼요!";
-    }
-  }
-
-  function renderFeedbacks() {
-    const box = document.getElementById("fbList");
-    box.innerHTML = "";
-    feedbacks.forEach(f => {
-      const row = document.createElement("div");
-      row.className = "fb-item";
-      row.innerHTML = `<span style="flex:1;">${f.text}</span>
-        <button class="btn sm ghost" data-help="${f.id}">👍 도움됐어요 (${f.helpful})</button>`;
-      box.appendChild(row);
-    });
-    box.querySelectorAll("[data-help]").forEach(b => b.addEventListener("click", () => {
-      feedbacks = feedbacks.map(f => f.id === b.dataset.help ? { ...f, helpful: f.helpful + 1 } : f);
-      meta.coins += 150; meta.tierScore += 150;
-      saveJSON(K_FBS, feedbacks); saveJSON(K_META, meta);
-      renderAll(); showToast("👍 도움됐어요! 작성자에게 +150 훅 코인이 지급됐어요.");
-    }));
-  }
-
-  function renderMy() {
-    const score = meta.tierScore ?? meta.coins;
-    let curIdx = 0;
-    TIERS.forEach((t, i) => { if (score >= t.min) curIdx = i; });
-    const curTier = TIERS[curIdx], nextTier = TIERS[curIdx + 1];
-    document.getElementById("myTierName").textContent = curTier.name;
-    document.getElementById("tierBar").style.width = Math.min(100, Math.round((score / 3000) * 100)) + "%";
-    document.getElementById("tierProgressText").textContent = nextTier
-      ? `${nextTier.name}까지 ${(nextTier.min - score).toLocaleString()}점 남음 (현재 누적 ${score.toLocaleString()}점)`
-      : `최고 등급 달성! (누적 ${score.toLocaleString()}점)`;
-
-    const tList = document.getElementById("tierList");
-    tList.innerHTML = "";
-    TIERS.forEach((t, i) => {
-      const row = document.createElement("div");
-      row.className = "tier-row" + (i === curIdx ? " current" : "");
-      row.innerHTML = `<div><b>${t.name}</b> ${i === curIdx ? '<span class="badge">현재 등급</span>' : ""}<div style="font-size:12px;color:var(--muted);">${t.perk}</div></div><span style="font-weight:700;font-size:12px;">${t.min.toLocaleString()}점+</span>`;
-      tList.appendChild(row);
-    });
-
-    document.getElementById("coinVal").textContent = meta.coins.toLocaleString();
-    document.getElementById("proTicketBadge").textContent = `Pro 피드백권 ${meta.proTickets}장`;
-    document.getElementById("igHandleLabel").textContent = ig.handle;
-    document.getElementById("igCurrentVal").textContent = ig.current.toLocaleString();
-    document.getElementById("igGoalVal").textContent = ig.goal.toLocaleString();
-    const diff = ig.current - ig.prev;
-    document.getElementById("igDeltaBadge").textContent = `어제 대비 ${diff >= 0 ? "+" : ""}${diff.toLocaleString()}명`;
-    document.getElementById("igBar").style.width = Math.min(100, Math.round((ig.current / Math.max(1, ig.goal)) * 1000) / 10) + "%";
-    document.getElementById("igHandleInput").value = ig.handle;
-    document.getElementById("igCurInput").value = ig.current;
-    document.getElementById("igGoalInput").value = ig.goal;
-
-    document.getElementById("dnaVal").textContent = meta.dnaPct;
-    document.getElementById("dnaSamples").textContent = meta.dnaSamples;
-    document.getElementById("dnaBar").style.width = meta.dnaPct + "%";
-    document.getElementById("kbChips").innerHTML = kbList.map(k => `<span class="badge">${k}</span>`).join(" ");
-  }
-
-  const TOUR_STEPS = [
-    { tab: "dump", id: "todayGuide", title: "① 여기서 시작 — 오늘의 1분 실행 가이드", desc: "이 3단계만 따라 하면 돼요. '기획 → 촬영 → 인증'을 누르면 알아서 화면이 이동해요. 3개를 다 채우면 오늘 미션 완료!" },
-    { tab: "dump", id: "tour-2", title: "② 릴스 링크·생각 덤프 → 4단 대본", desc: "인스타 릴스 링크를 붙여넣거나 생각을 한 줄 적고 '디벨롭'을 누르면 타겟 문제·보상·후킹 대본까지 자동으로 나와요. 샘플 버튼으로 1초 만에 체험할 수 있어요." },
-    { tab: "dump", id: "tour-3", title: "③ 나온 대본은 여기서 다듬고 저장", desc: "문제 상황과 보상을 내 말로 고친 뒤 '촬영 큐 저장'을 누르면, 촬영 큐 맨 위에서 바로 찍을 수 있어요." },
-    { tab: "queue", id: "tour-queue", title: "④ 촬영 큐 → 카메라 프롬프터", desc: "맨 위 카드의 '카메라 프롬프터 열기'를 누르면 대본이 렌즈 바로 아래로 흘러서 시선이 흔들리지 않아요." },
-    { tab: "pod", id: "tour-pod", title: "⑤ 4인 팟 · 주간 보드 · 피드백", desc: "월~일 보드로 이번 주 3개를 채우고, 팟원 기획본에 피드백을 1개 남기면 내 피드백도 열려요." },
-    { tab: "my", id: "tour-my", title: "⑥ 마이 — 등급·코인·목표", desc: "훅 코인·등급·인스타 목표·지식 창고를 여기서 관리하고, Pro 멤버십 안내도 이 탭에 있어요." },
-    { tab: "dump", id: "tour-1", title: "⑦ 언제든 다시 보기", desc: "상단의 '❓ 사용법 보기'를 누르면 이 투어를 다시 시작해요. 업로드 인증도 상단 버튼 한 번으로 끝!" }
-  ];
-  let tourIdx = 0;
-
-  function openTour(idx) {
-    tourIdx = idx;
-    document.querySelectorAll(".tour-focus").forEach(el => el.classList.remove("tour-focus"));
-    const step = TOUR_STEPS[tourIdx];
-    if (step.tab) switchTab(step.tab);
-    if (step.id === "todayGuide") {
-      const g = document.getElementById("todayGuide");
-      if (g.classList.contains("min")) {
-        g.classList.remove("min");
-        document.getElementById("guideToggle").textContent = "접기";
-      }
-    }
-    const target = document.getElementById(step.id);
-    if (target) {
-      target.classList.add("tour-focus");
-      setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
-    }
-    document.getElementById("tourStepBadge").textContent = `${tourIdx + 1} / ${TOUR_STEPS.length}`;
-    document.getElementById("tourTitle").textContent = step.title;
-    document.getElementById("tourDesc").textContent = step.desc;
-    document.getElementById("tourPrevBtn").disabled = tourIdx === 0;
-    document.getElementById("tourNextBtn").textContent = tourIdx === TOUR_STEPS.length - 1 ? "완료!" : "다음";
-    document.getElementById("tourBackdrop").classList.add("open");
-    document.getElementById("tourCard").classList.add("open");
-  }
-  function closeTour() {
-    document.querySelectorAll(".tour-focus").forEach(el => el.classList.remove("tour-focus"));
-    document.getElementById("tourBackdrop").classList.remove("open");
-    document.getElementById("tourCard").classList.remove("open");
-    store.set(K_TOUR, "1");
-  }
-  document.getElementById("startTourBtn").addEventListener("click", () => openTour(0));
-  document.getElementById("tourSkipBtn").addEventListener("click", closeTour);
-  document.getElementById("tourPrevBtn").addEventListener("click", () => { if (tourIdx > 0) openTour(tourIdx - 1); });
-  document.getElementById("tourNextBtn").addEventListener("click", () => {
-    if (tourIdx < TOUR_STEPS.length - 1) openTour(tourIdx + 1);
-    else closeTour();
+    meta.coins += 50; meta.score += 50;
+    saveJSON(K.QUEUE, queue); saveJSON(K.META, meta);
+    renderAll();
+    toast("📥 촬영 큐에 담았어요! +50 🪙");
+    switchTab("shoot");
+    maybeNudge();
   });
 
-  // 게임형 온보딩: 인트로 → 4대 병목 스토리 → 프로필 → 맞춤 소개
-  const obWrap = document.getElementById("onboardWrap");
-  const obSteps = ["obStep1", "obStep2", "obStep3", "obStep4"].map(id => document.getElementById(id));
-  const K_OB = "hookpod_onboard_seen_v9";
-
-  function showObStep(n) {
-    obSteps.forEach((el, i) => el.classList.toggle("hidden", i !== n));
-    document.querySelectorAll("#obProgress i").forEach((b, i) => b.classList.toggle("on", i <= Math.min(n, 2)));
-    document.getElementById("obProgress").classList.toggle("hidden", n === 3);
-    obWrap.scrollTop = 0;
-    if (n === 1) {
-      document.querySelectorAll(".story-card").forEach((c, i) => {
-        c.style.animation = "none";
-        void c.offsetWidth;
-        c.style.animation = "";
-        c.style.animationDelay = (0.08 * i) + "s";
-      });
-    }
-  }
-  function openOnboarding() {
-    showObStep(0);
-    obWrap.classList.add("open");
-  }
-  document.getElementById("obNext1").addEventListener("click", () => showObStep(1));
-  document.getElementById("obNextStory").addEventListener("click", () => showObStep(2));
-  document.getElementById("obSkipStory").addEventListener("click", () => {
-    store.set(K_OB, "1");
-    obWrap.classList.remove("open");
-    if (!store.get(K_TOUR)) openTour(0);
-  });
-  document.getElementById("obSkipAll").addEventListener("click", () => {
-    store.set(K_OB, "1");
-    obWrap.classList.remove("open");
-  });
-  document.getElementById("obNext2").addEventListener("click", () => {
-    const hRaw = document.getElementById("obHandle").value.trim() || "@sns_value";
-    const h = hRaw.startsWith("@") ? hRaw : "@" + hRaw;
-    const c = Number(document.getElementById("obCurrent").value) || 4280;
-    const g = Number(document.getElementById("obGoal").value) || 10000;
-    ig = { handle: h, prev: Math.max(0, c - 42), current: c, goal: g };
-    saveJSON(K_IG, ig);
-    renderMy();
-    document.getElementById("obWelcomeTitle").innerHTML = `${h} 님께<br>훅팟을 소개해 드릴게요!`;
-    document.getElementById("obWelcomeSub").textContent = `현재 ${c.toLocaleString()}명 → 목표 ${g.toLocaleString()}명까지 훅팟이 함께 달릴게요.`;
-    showObStep(3);
-  });
-  document.getElementById("obFinishBtn").addEventListener("click", () => {
-    store.set(K_OB, "1");
-    obWrap.classList.remove("open");
-    if (!store.get(K_TOUR)) openTour(0);
-  });
-  document.getElementById("obSignupBtn").addEventListener("click", () => {
-    store.set(K_OB, "1");
-    obWrap.classList.remove("open");
-    openAuth("signup");
-  });
-  document.getElementById("replayOnboardBtn").addEventListener("click", openOnboarding);
-  document.getElementById("replayTourBtn").addEventListener("click", () => openTour(0));
-
-  // 기획본 텍스트 복사 (외부 웹에는 피클 링크가 없어 클립보드 복사로 대체)
-  document.getElementById("copyPlanBtn").addEventListener("click", () => {
+  $("copyBtn").addEventListener("click", () => {
     const text = [
-      "[원래 아이디어]", document.getElementById("outRaw").textContent.trim(), "",
-      "[타겟의 현재 문제 상황]", document.getElementById("outPain").value.trim(), "",
-      "[보고 얻어갈 것]", document.getElementById("outGain").value.trim(), "",
-      document.getElementById("outScript").value.trim()
+      "[원래 아이디어]", $("outRaw").textContent.trim(), "",
+      "[타겟의 문제]", $("outPain").value.trim(), "",
+      "[보고 얻어갈 것]", $("outGain").value.trim(), "",
+      $("outScript").value.trim()
     ].join("\n");
-    const done = () => showToast("📋 기획본 + 대본을 복사했어요! 메모장·노션에 붙여넣어 보세요.");
+    const done = () => toast("📋 기획본을 복사했어요. 메모장·노션에 붙여넣으세요.");
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(done).catch(() => legacyCopy(text, done));
-    } else {
-      legacyCopy(text, done);
-    }
+    } else legacyCopy(text, done);
   });
   function legacyCopy(text, done) {
     const ta = document.createElement("textarea");
-    ta.value = text; ta.setAttribute("readonly", "");
-    ta.style.position = "fixed"; ta.style.top = "-1000px";
+    ta.value = text; ta.style.position = "fixed"; ta.style.top = "-1000px";
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); done(); }
-    catch (e) { showToast("복사가 안 돼요. 대본을 길게 눌러 직접 복사해 주세요."); }
+    try { document.execCommand("copy"); done(); } catch (e) { toast("복사가 안 돼요. 길게 눌러 직접 복사해 주세요."); }
     document.body.removeChild(ta);
   }
 
-  // ══════════════════════════════════════════════════════════════
-  //  계정 · 로그인(Supabase Auth) · 유저별 데이터 저장
-  //   1) user_metadata.hookpod_state — 항상 동작하는 1차 저장
-  //   2) hookpod_states 테이블 — 있으면 upsert, 없으면 조용히 건너뜀
-  //   3) localStorage — 게스트·오프라인 캐시
-  // ══════════════════════════════════════════════════════════════
-  const SB_URL = "https://bdppkxapsetbbjjpqmah.supabase.co";
-  const SB_KEY = "sb_publishable_LlQofBnccSfardEgnlTrPA_I3TK2415";
-  const K_TS = "hookpod_state_ts_v9";
-  var sbClient = null, authUser = null, syncTimer = null, syncBusy = false, tableState = "unknown", authMode = "login";
-  var providers = { google: null };
+  /* ════════════════════ 촬영 큐 ════════════════════ */
+  function renderShoot() {
+    const list = $("shootList");
+    const open = queue.filter((q) => q.status !== "done");
+    $("shootBadge").textContent = open.length;
+    $("shootBadge").classList.toggle("hidden", open.length === 0);
+    $("shootSub").textContent = open.length ? "맨 위 1개만 찍으면 오늘은 끝이에요." : "담긴 대본을 다 찍었어요. 다음 한 편을 담아볼까요?";
+    $("shootEmpty").classList.toggle("hidden", queue.length > 0);
+    list.innerHTML = "";
+    queue.forEach((item, i) => {
+      const isTop = i === 0 && item.status !== "done";
+      const el = document.createElement("div");
+      el.className = "q-card" + (isTop ? " top" : "");
+      el.innerHTML = `
+        <div class="q-top">
+          <span class="q-tag ${item.status === "done" ? "done" : ""}">${item.status === "done" ? "✅ 발행 완료" : isTop ? "🔥 오늘 1순위" : "대기"}</span>
+          <button class="q-del" data-del="${item.id}" aria-label="삭제">✕</button>
+        </div>
+        <div class="q-title">${esc(item.title)}</div>
+        <div class="q-meta">😣 ${esc((item.pain || "").slice(0, 60))}${(item.pain || "").length > 60 ? "…" : ""}</div>
+        <div class="q-actions">
+          <button class="btn-primary" data-play="${item.id}">${item.status === "done" ? "대본 다시 보기" : "🎥 프롬프터 열고 촬영"}</button>
+        </div>`;
+      list.appendChild(el);
+    });
+    list.querySelectorAll("[data-play]").forEach((b) => b.addEventListener("click", () => {
+      const it = queue.find((x) => x.id === b.dataset.play);
+      if (it) openPrompter(it);
+    }));
+    list.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
+      queue = queue.filter((x) => x.id !== b.dataset.del);
+      saveJSON(K.QUEUE, queue);
+      renderAll();
+      toast("큐에서 뺐어요.");
+    }));
+  }
+  $("emptyGoPlan").addEventListener("click", () => switchTab("plan"));
 
-  // Google 로그인 제공자 활성화 여부 (미리 확인해 깨진 리다이렉트를 막는다)
-  (async function checkProviders() {
-    try {
-      const r = await fetch(SB_URL + "/auth/v1/settings", { headers: { apikey: SB_KEY } });
-      if (r.ok) {
-        const j = await r.json();
-        providers.google = !!((j.external || {}).google);
-      }
-    } catch (e) { providers.google = null; }
-  })();
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  let scrollTimer = null, activeItem = null;
+  function openPrompter(item) {
+    activeItem = item;
+    $("prompterTitle").textContent = item.title;
+    const s = $("prompterScreen");
+    s.textContent = item.script;
+    s.scrollTop = 0;
+    $("prompter").classList.add("open");
+    document.body.classList.add("locked");
+  }
+  function closePrompter() {
+    stopScroll();
+    $("prompter").classList.remove("open");
+    if ($("story").hidden) document.body.classList.remove("locked");
+  }
+  function stopScroll() {
+    if (scrollTimer) { clearInterval(scrollTimer); scrollTimer = null; }
+    $("prompterScroll").textContent = "▶ 자동 스크롤";
+  }
+  $("prompterClose").addEventListener("click", closePrompter);
+  $("prompterScroll").addEventListener("click", () => {
+    if (scrollTimer) { stopScroll(); return; }
+    $("prompterScroll").textContent = "⏸ 일시정지";
+    scrollTimer = setInterval(() => { $("prompterScreen").scrollTop += 1; }, 40);
+  });
+  $("prompterDone").addEventListener("click", () => { closePrompter(); openVerify(); });
+
+  /* ════════════════════ 인증(업로드) ════════════════════ */
+  function openSheet(id) { $(id).classList.add("open"); document.body.classList.add("locked"); }
+  function closeSheet(id) {
+    $(id).classList.remove("open");
+    if ($("story").hidden && !$("prompter").classList.contains("open")) document.body.classList.remove("locked");
+  }
+  function openVerify() {
+    const inp = $("verifyInput");
+    if (!inp.value && profile.insta) {
+      const h = profile.insta.replace(/^https?:\/\/(www\.)?instagram\.com\/?/, "").replace(/\/$/, "");
+      inp.value = "https://www.instagram.com/" + h;
+    }
+    openSheet("verifySheet");
+  }
+  $("verifyBtn").addEventListener("click", openVerify);
+  $("verifyCancel").addEventListener("click", () => closeSheet("verifySheet"));
+  $("verifySheet").addEventListener("click", (e) => { if (e.target === $("verifySheet")) closeSheet("verifySheet"); });
+  $("verifyOk").addEventListener("click", () => {
+    const url = $("verifyInput").value.trim();
+    if (!url) { toast("올린 링크를 넣어주세요!"); return; }
+    const todayIdx = (new Date().getDay() + 6) % 7;
+    if (!doneDays.includes(todayIdx)) doneDays.push(todayIdx);
+    else { const n = [0,1,2,3,4,5,6].find((d) => !doneDays.includes(d)); if (n !== undefined) doneDays.push(n); }
+    saveJSON(K.DAYS, doneDays);
+    if (activeItem) {
+      queue = queue.map((it) => it.id === activeItem.id ? Object.assign({}, it, { status: "done" }) : it);
+      saveJSON(K.QUEUE, queue);
+      activeItem = null;
+    }
+    meta.coins += 200; meta.score += 200;
+    saveJSON(K.META, meta);
+    closeSheet("verifySheet");
+    renderAll();
+    switchTab("pod");
+    toast("🔥 인증 완료! 이번 주 보드가 채워졌어요. +200 🪙");
+    maybeNudge();
+  });
+
+  /* 게스트 로그인 유도(하루 1번) */
+  function maybeNudge() {
+    if (authUser) return;
+    const today = new Date().toDateString();
+    if (store.get(K.NUDGE) === today) return;
+    store.set(K.NUDGE, today);
+    setTimeout(() => openSheet("nudgeSheet"), 700);
+  }
+  $("nudgeLater").addEventListener("click", () => closeSheet("nudgeSheet"));
+  $("nudgeLogin").addEventListener("click", () => { closeSheet("nudgeSheet"); openStory(3, "view"); });
+  $("nudgeSheet").addEventListener("click", (e) => { if (e.target === $("nudgeSheet")) closeSheet("nudgeSheet"); });
+
+  /* ════════════════════ 팟 ════════════════════ */
+  let openMember = -1;
+  let fbTargetName = POD[1].name;
+
+  function renderPod() {
+    const n = weekDone();
+    $("podTitle").textContent = n === 0 ? "이번 주 아직 0개" : `이번 주 ${n}개 완료`;
+    $("podPct").textContent = `${n} / 3`;
+    const todayIdx = (new Date().getDay() + 6) % 7;
+    $("podWeek").innerHTML = DAYS.map((d, i) => {
+      const done = doneDays.includes(i);
+      return `<div class="wd ${done ? "done" : ""} ${i === todayIdx ? "today" : ""}"><span>${d}</span><i>${done ? "✓" : ""}</i></div>`;
+    }).join("");
+
+    const box = $("podMembers");
+    box.innerHTML = "";
+    POD.forEach((m, idx) => {
+      const done = m.me ? Math.min(3, weekDone()) : m.done;
+      const initial = m.name.replace(/^[0-9]조\s*/, "").charAt(0);
+      const colors = ["linear-gradient(135deg,#6c47ff,#9b7bff)", "linear-gradient(135deg,#12b886,#63e6be)", "linear-gradient(135deg,#f59f00,#ffc078)", "linear-gradient(135deg,#e64980,#ffa8c5)"];
+      const el = document.createElement("div");
+      el.innerHTML = `
+        <div class="mem" data-open="${idx}">
+          <div class="ava" style="background:${colors[idx % colors.length]}">${esc(initial)}</div>
+          <div class="mem-main">
+            <div class="mem-name">${esc(m.name)}${m.me ? '<span class="me">나</span>' : ""}</div>
+            <div class="mem-sub">${esc(m.handle)} · 🔥 ${m.streak}주 연속</div>
+            <div class="dots">${Array.from({ length: m.goal }, (_, i) => `<i class="${i < done ? "done" : ""}"></i>`).join("")}</div>
+          </div>
+          <span style="font-size:12px;color:var(--muted);font-weight:800;">${done}/${m.goal} ${openMember === idx ? "⌃" : "⌄"}</span>
+        </div>
+        ${openMember === idx ? `
+          <div class="mem-plan">
+            <div class="pl"><span class="pt">💡 원래 아이디어</span><span class="pv">${esc(m.raw)}</span></div>
+            <div class="pl"><span class="pt">😣 타겟의 문제</span><span class="pv">${esc(m.pain)}</span></div>
+            <div class="pl"><span class="pt">🎁 시청자 보상</span><span class="pv">${esc(m.gain)}</span></div>
+            <div class="pl"><span class="pt">🎬 촬영 대본</span><span class="pv">${esc(m.script)}</span></div>
+            <a class="pt" style="display:inline-block;margin-top:10px;text-decoration:none;" href="${m.url}" target="_blank" rel="noopener">📸 ${esc(m.handle)} 인스타 구경하기 ↗</a>
+          </div>` : ""}`;
+      box.appendChild(el);
+    });
+    updateFbPlaceholder();
+    box.querySelectorAll("[data-open]").forEach((d) => d.addEventListener("click", () => {
+      const idx = Number(d.dataset.open);
+      openMember = openMember === idx ? -1 : idx;
+      if (!POD[idx].me) fbTargetName = POD[idx].name;
+      renderPod();
+      if (openMember !== -1) updateFbPlaceholder();
+    }));
+    renderFeed();
+  }
+
+  function updateFbPlaceholder() {
+    $("fbInput").placeholder = `${fbTargetName}님께: 첫 줄 훅에 숫자 넣으면 훨씬 세질 것 같아요!`;
+  }
+
+  function renderFeed() {
+    const box = $("fbList");
+    if (!feedbacks.length) {
+      box.innerHTML = `<p style="font-size:13px;color:var(--muted);padding:14px 0;line-height:1.6;">아직 피드백이 없어요. 팟원 카드를 열고 첫 한 줄을 남겨보세요.<br>피드백 1개마다 <b>+100 🪙</b>가 쌓여요.</p>`;
+      return;
+    }
+    box.innerHTML = feedbacks.slice(0, 12).map((f) => `
+      <div class="feed-item">
+        <div class="feed-txt"><b>${esc(f.from || "사은")} → ${esc(f.to || "팟")}</b><br>${esc(f.text)}</div>
+        <button class="feed-like" data-like="${f.id}">👍 ${f.helpful || 0}</button>
+      </div>`).join("");
+    box.querySelectorAll("[data-like]").forEach((b) => b.addEventListener("click", () => {
+      feedbacks = feedbacks.map((f) => f.id === b.dataset.like ? Object.assign({}, f, { helpful: (f.helpful || 0) + 1 }) : f);
+      meta.coins += 150; meta.score += 150;
+      saveJSON(K.FBS, feedbacks); saveJSON(K.META, meta);
+      renderAll();
+      toast("👍 도움됐어요! 작성자에게 +150 🪙");
+    }));
+  }
+
+  $("fbSend").addEventListener("click", () => {
+    const inp = $("fbInput");
+    const txt = inp.value.trim();
+    if (!txt) { inp.focus(); return; }
+    const from = profile.insta ? profile.insta.replace(/^https?:\/\/(www\.)?instagram\.com\/?/, "@").replace(/\/$/, "").replace(/^@?/, "@") : "사은";
+    feedbacks.unshift({ id: "f" + Date.now(), from: from || "사은", to: fbTargetName, text: txt, helpful: 0 });
+    meta.coins += 100; meta.score += 100;
+    saveJSON(K.FBS, feedbacks); saveJSON(K.META, meta);
+    inp.value = "";
+    renderAll();
+    toast(`+100 🪙 ${fbTargetName}님께 피드백을 남겼어요.`);
+    maybeNudge();
+  });
+  $("fbInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("fbSend").click(); });
+
+  /* ════════════════════ 마이 ════════════════════ */
+  function renderMy() {
+    $("myGoal").textContent = profile.goal || "아직 없어요";
+    const ig = profile.insta || "";
+    if (ig) {
+      const url = ig.startsWith("http") ? ig : "https://www.instagram.com/" + ig.replace(/^@/, "");
+      $("myInsta").innerHTML = `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(ig)} ↗</a>`;
+    } else $("myInsta").textContent = "아직 없어요";
+    $("myEmail").textContent = authUser ? (authUser.email || "내 계정") : "게스트 (이 기기에만 저장)";
+    $("loginBtn").textContent = authUser ? "로그아웃" : "로그인";
+    $("syncState").textContent = authUser ? "☁️ 계정에 저장 중" : "이 기기에 저장 중";
+    $("coinVal").textContent = meta.coins.toLocaleString();
+    $("scoreVal").textContent = meta.score.toLocaleString();
+    $("tierVal").textContent = meta.score >= 3000 ? "💎 다이아 팟" : meta.score >= 2000 ? "🥇 골드 메이커" : meta.score >= 1000 ? "🥈 실버 메이커" : "🥉 루키 메이커";
+    $("archiveVal").textContent = queue.length + "편";
+    $("myGreeting").textContent = profile.goal ? `목표: ${profile.goal}` : "오늘도 한 편, 가볍게.";
+  }
+
+  $("editProfileBtn").addEventListener("click", () => openStory(4, "view"));
+  $("replayStoryBtn").addEventListener("click", () => openStory(1, "view"));
+  $("syncBtn").addEventListener("click", async () => {
+    if (!authUser) { openStory(3, "view"); return; }
+    await pushState();
+    toast("☁️ 계정에 저장했어요!");
+  });
+
+  /* ════════════════════ Supabase ════════════════════ */
+  let sbClient = null, authUser = null, syncBusy = false, tableState = "unknown";
+  let authMode = "signup";
+  const providers = { google: null };
 
   try {
     if (window.supabase && typeof window.supabase.createClient === "function") {
@@ -1714,79 +1491,55 @@
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       });
     }
-  } catch (e) {
-    sbClient = null;
-  }
+  } catch (e) { sbClient = null; }
 
-  function snapshotState() {
+  (async function checkProviders() {
+    try {
+      const r = await fetch(SB_URL + "/auth/v1/settings", { headers: { apikey: SB_KEY } });
+      if (r.ok) { const j = await r.json(); providers.google = !!((j.external || {}).google); }
+    } catch (e) { providers.google = null; }
+  })();
+
+  function snapshot() {
     return {
-      v: 9,
-      updatedAt: new Date().toISOString(),
-      onboarded: !!store.get(K_OB),
-      ig: ig, meta: meta, queue: queue, doneDays: doneDays,
-      feedbacks: feedbacks, kbList: kbList,
-      guide: { date: guide.date, plan: !!guide.plan, shoot: !!guide.shoot },
-      profile: { handle: ig.handle, current: ig.current, goal: ig.goal }
+      v: 10, updatedAt: new Date().toISOString(),
+      profile: profile, queue: queue, doneDays: doneDays, feedbacks: feedbacks, meta: meta
     };
   }
 
-  function applyRemoteState(s) {
+  function applyState(s) {
     if (!s || typeof s !== "object") return false;
     restoring = true;
     try {
-      if (s.ig && typeof s.ig === "object") ig = Object.assign({}, DEFAULT_IG, s.ig);
-      if (s.meta && typeof s.meta === "object") meta = Object.assign({}, DEFAULT_META, s.meta);
+      if (s.profile && typeof s.profile === "object") profile = Object.assign({}, DEFAULT_PROFILE, s.profile);
       if (Array.isArray(s.queue)) queue = s.queue;
       if (Array.isArray(s.doneDays)) doneDays = s.doneDays;
       if (Array.isArray(s.feedbacks)) feedbacks = s.feedbacks;
-      if (Array.isArray(s.kbList)) kbList = s.kbList;
-      if (s.guide && typeof s.guide === "object" && s.guide.date) {
-        guide = { date: s.guide.date, plan: !!s.guide.plan, shoot: !!s.guide.shoot };
-        if (guide.date !== dayKey()) guide = { date: dayKey(), plan: false, shoot: false };
-      }
-      saveJSON(K_QUEUE, queue); saveJSON(K_DAYS, doneDays); saveJSON(K_FBS, feedbacks);
-      saveJSON(K_IG, ig); saveJSON(K_META, meta); saveJSON(K_KB, kbList); saveJSON(K_GUIDE, guide);
-      if (s.onboarded) {
-        store.set(K_OB, "1");
-        document.getElementById("onboardWrap").classList.remove("open");
-      }
-      if (s.updatedAt) store.set(K_TS, s.updatedAt);
-    } finally {
-      restoring = false;
-    }
+      if (s.meta && typeof s.meta === "object") meta = Object.assign({}, DEFAULT_META, s.meta);
+      store.setJSON(K.PROFILE, profile); store.setJSON(K.QUEUE, queue); store.setJSON(K.DAYS, doneDays);
+      store.setJSON(K.FBS, feedbacks); store.setJSON(K.META, meta);
+      if (s.updatedAt) store.set(K.TS, s.updatedAt);
+    } finally { restoring = false; }
     renderAll();
     return true;
-  }
-
-  function maybeSync() {
-    if (!sbClient || !authUser) return;
-    clearTimeout(syncTimer);
-    setSyncStatus("saving");
-    syncTimer = setTimeout(pushState, 1200);
   }
 
   async function pushState() {
     if (!sbClient || !authUser || syncBusy) return;
     syncBusy = true;
-    const snap = snapshotState();
+    const snap = snapshot();
     try {
-      const res = await sbClient.auth.updateUser({ data: { hookpod_state: snap } });
-      if (res && res.error) { setSyncStatus("error", res.error.message); return; }
+      await sbClient.auth.updateUser({ data: { hookpod_state: snap, hookpod_profile: profile } });
       if (tableState !== "missing") {
         try {
-          const t = await sbClient.from("hookpod_states").upsert(
-            { user_id: authUser.id, state: snap, updated_at: snap.updatedAt },
-            { onConflict: "user_id" }
-          );
+          const t = await sbClient.from("hookpod_states").upsert({ user_id: authUser.id, state: snap, updated_at: snap.updatedAt }, { onConflict: "user_id" });
           tableState = (t && t.error) ? "missing" : "ok";
         } catch (e) { tableState = "missing"; }
       }
-      setSyncStatus("saved");
+      if ($("view-my")) renderMy();
     } catch (e) {
-      setSyncStatus("error", e && e.message ? e.message : String(e));
-    } finally {
-      syncBusy = false;
-    }
+      /* 조용히 실패: 로컬 저장은 이미 완료 */
+    } finally { syncBusy = false; }
   }
 
   async function pullState(user) {
@@ -1794,118 +1547,50 @@
     let remote = null;
     if (sbClient && tableState !== "missing") {
       try {
-        const { data, error } = await sbClient.from("hookpod_states")
-          .select("state, updated_at").eq("user_id", user.id).maybeSingle();
+        const { data, error } = await sbClient.from("hookpod_states").select("state, updated_at").eq("user_id", user.id).maybeSingle();
         if (error) tableState = "missing";
-        else {
-          tableState = "ok";
-          if (data && data.state) remote = data.state;
-        }
+        else { tableState = "ok"; if (data && data.state) remote = data.state; }
       } catch (e) { tableState = "missing"; }
     }
-    if (!remote && user.user_metadata && user.user_metadata.hookpod_state) {
-      remote = user.user_metadata.hookpod_state;
-    }
-    const localTs = store.get(K_TS);
-    const remoteTs = remote && remote.updatedAt;
-    const remoteNewer = remoteTs && (!localTs || new Date(remoteTs) >= new Date(localTs));
-    if (remote && remoteNewer) {
-      applyRemoteState(remote);
-      setSyncStatus("restored");
-      showToast("☁️ 계정에 저장된 내 기록을 불러왔어요!");
+    if (!remote && user.user_metadata && user.user_metadata.hookpod_state) remote = user.user_metadata.hookpod_state;
+    const localTs = store.get(K.TS); const remoteTs = remote && remote.updatedAt;
+    if (remote && remoteTs && (!localTs || new Date(remoteTs) >= new Date(localTs))) {
+      applyState(remote);
+      toast("☁️ 계정에 저장된 내 기록을 불러왔어요!");
     } else {
       await pushState();
     }
   }
 
-  function setSyncStatus(kind, detail) {
-    const el = document.getElementById("syncPill");
-    if (!el) return;
-    if (!authUser) { el.className = "sync-pill"; el.textContent = "게스트 · 이 기기에만 저장"; el.title = ""; return; }
-    if (kind === "saving") { el.className = "sync-pill"; el.textContent = "☁️ 저장 중…"; }
-    else if (kind === "error") { el.className = "sync-pill"; el.textContent = "⚠️ 저장 실패"; el.title = detail || ""; }
-    else if (kind === "restored") { el.className = "sync-pill on"; el.textContent = "☁️ 계정에서 불러옴"; }
-    else { el.className = "sync-pill on"; el.textContent = "☁️ 계정에 저장됨"; el.title = ""; }
-  }
-
-  function renderAuth() {
-    const signed = !!authUser;
-    const btn = document.getElementById("authBtn");
-    if (btn) {
-      if (signed) {
-        const nm = (authUser.email || "").split("@")[0] || "내 계정";
-        btn.textContent = "👤 " + (nm.length > 11 ? nm.slice(0, 11) + "…" : nm);
-        btn.classList.add("ok");
-      } else {
-        btn.textContent = "👤 로그인";
-        btn.classList.remove("ok");
-      }
-      btn.title = signed ? (authUser.email || "내 계정") : "로그인하면 기록이 계정에 저장돼요";
-    }
-    document.getElementById("guestBanner").classList.toggle("hidden", signed);
-    document.getElementById("accountGuest").classList.toggle("hidden", signed);
-    document.getElementById("accountUser").classList.toggle("hidden", !signed);
-    if (signed) document.getElementById("accountEmail").textContent = authUser.email || "(이메일 없음)";
-    setSyncStatus("idle");
-  }
-
   function setAuthMode(m) {
     authMode = m;
-    document.querySelectorAll(".auth-tab").forEach(b => b.classList.toggle("active", b.dataset.auth === m));
-    document.getElementById("authSubmitBtn").textContent = m === "signup" ? "회원가입하기" : "로그인";
-    document.getElementById("authPw").setAttribute("autocomplete", m === "signup" ? "new-password" : "current-password");
-    document.getElementById("authMsg").textContent = "";
+    document.querySelectorAll(".a-tab").forEach((b) => b.classList.toggle("on", b.dataset.auth === m));
+    $("authSubmit").textContent = m === "signup" ? "시작하기" : "로그인";
+    $("authPw").setAttribute("autocomplete", m === "signup" ? "new-password" : "current-password");
+    $("authMsg").textContent = "";
+    $("authMsg").className = "a-msg";
   }
+  document.querySelectorAll(".a-tab").forEach((b) => b.addEventListener("click", () => setAuthMode(b.dataset.auth)));
 
-  function openAuth(mode) {
-    setAuthMode(mode || "login");
-    document.getElementById("authMsg").className = "auth-msg";
-    document.getElementById("authModal").classList.add("open");
-    setTimeout(() => { const e = document.getElementById("authEmail"); if (e) e.focus(); }, 200);
-  }
-  function closeAuth() { document.getElementById("authModal").classList.remove("open"); }
-
-  function humanizeAuthError(msg) {
+  function humanize(msg) {
     const m = String(msg || "");
     if (/invalid login credentials/i.test(m)) return "이메일 또는 비밀번호가 맞지 않아요. 처음이라면 '회원가입'을 눌러주세요.";
-    if (/email not confirmed/i.test(m)) return "인증 메일을 먼저 확인해 주세요. 메일함(스팸함 포함)을 확인한 뒤 로그인하면 돼요.";
+    if (/email not confirmed/i.test(m)) return "인증 메일을 먼저 확인해 주세요. 메일함(스팸함 포함)을 열어 링크를 눌러주세요.";
     if (/already registered|already been registered/i.test(m)) return "이미 가입된 이메일이에요. '로그인'으로 들어와 주세요.";
-    if (/password/i.test(m) && /6|least/i.test(m)) return "비밀번호는 6자 이상으로 정해주세요.";
-    if (/rate limit|too many requests/i.test(m)) return "요청이 너무 많았어요. 1~2분 뒤에 다시 시도해 주세요.";
-    if (/provider is not enabled|unsupported provider/i.test(m)) return "Google 로그인이 아직 설정되지 않았어요. 이메일로 가입해 주세요!";
+    if (/password/i.test(m) && /(6|least|short)/i.test(m)) return "비밀번호는 6자 이상으로 정해주세요.";
+    if (/rate limit|too many requests/i.test(m)) return "요청이 너무 많았어요. 1~2분 뒤 다시 시도해 주세요.";
+    if (/provider is not enabled|unsupported provider/i.test(m)) return "Google 로그인이 아직 준비 중이에요. 이메일로 가입해 주세요!";
     if (/failed to fetch|network/i.test(m)) return "네트워크 연결을 확인하고 다시 시도해 주세요.";
     return m || "잠시 후 다시 시도해 주세요.";
   }
 
-  // ── 로그인 UI 이벤트 ──
-  document.getElementById("authBtn").addEventListener("click", () => {
-    if (authUser) {
-      switchTab("my");
-      setTimeout(() => document.getElementById("accountCard").scrollIntoView({ behavior: "smooth", block: "start" }), 150);
-    } else {
-      openAuth("login");
-    }
-  });
-  ["guestSaveBtn", "accountLoginBtn"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener("click", () => openAuth("signup"));
-  });
-  document.getElementById("authCloseBtn").addEventListener("click", closeAuth);
-  document.getElementById("authModal").addEventListener("click", (e) => {
-    if (e.target === document.getElementById("authModal")) closeAuth();
-  });
-  document.querySelectorAll(".auth-tab").forEach(b => b.addEventListener("click", () => setAuthMode(b.dataset.auth)));
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && document.getElementById("authModal").classList.contains("open")) closeAuth();
-  });
-
-  document.getElementById("authForm").addEventListener("submit", async (e) => {
+  $("authForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const msg = document.getElementById("authMsg");
-    const email = document.getElementById("authEmail").value.trim();
-    const pw = document.getElementById("authPw").value;
-    const btn = document.getElementById("authSubmitBtn");
-    msg.className = "auth-msg";
+    const msg = $("authMsg");
+    const email = $("authEmail").value.trim();
+    const pw = $("authPw").value;
+    const btn = $("authSubmit");
+    msg.className = "a-msg";
     if (!email || email.indexOf("@") < 1) { msg.textContent = "이메일을 정확히 입력해 주세요."; return; }
     if (pw.length < 6) { msg.textContent = "비밀번호는 6자 이상으로 정해주세요."; return; }
     if (!sbClient) { msg.textContent = "로그인 서버를 불러오지 못했어요. 네트워크 확인 후 새로고침해 주세요."; return; }
@@ -1913,120 +1598,288 @@
     btn.disabled = true; btn.textContent = authMode === "signup" ? "가입 중…" : "로그인 중…";
     try {
       if (authMode === "signup") {
-        const { data, error } = await sbClient.auth.signUp({
-          email, password: pw,
-          options: { data: { hookpod_state: snapshotState() } }
-        });
+        const { data, error } = await sbClient.auth.signUp({ email, password: pw, options: { data: { hookpod_state: snapshot(), hookpod_profile: profile } } });
         if (error) throw error;
-        if (data && data.session) {
-          closeAuth();
-        } else {
-          msg.className = "auth-msg ok";
-          msg.textContent = "✅ 인증 메일을 보냈어요. 메일함(스팸함 포함)에서 링크를 누른 뒤 로그인해 주세요.";
+        if (data && data.session) { afterAuth(); }
+        else {
+          msg.className = "a-msg ok";
+          msg.textContent = "✅ 인증 메일을 보냈어요. 메일함에서 링크를 누르면 계정에 저장돼요.";
+          setTimeout(afterAuth, 1600);
         }
       } else {
         const { error } = await sbClient.auth.signInWithPassword({ email, password: pw });
         if (error) throw error;
-        closeAuth();
+        afterAuth();
       }
     } catch (err) {
-      msg.className = "auth-msg";
-      msg.textContent = humanizeAuthError(err && err.message);
+      msg.className = "a-msg";
+      msg.textContent = humanize(err && err.message);
     } finally {
       btn.disabled = false; btn.textContent = old;
     }
   });
 
-  document.getElementById("googleBtn").addEventListener("click", async () => {
-    const msg = document.getElementById("authMsg");
-    msg.className = "auth-msg";
-    if (!sbClient) { msg.textContent = "로그인 서버를 불러오지 못했어요. 네트워크 확인 후 다시 시도해 주세요."; return; }
-    if (providers.google === false) {
-      msg.textContent = "Google 로그인은 아직 준비 중이에요. 지금은 이메일로 가입해 주세요!";
-      return;
-    }
+  function afterAuth() {
+    $("authMsg").textContent = "";
+    if (storyMode === "onboard") showStep(4);
+    else { closeStory(); toast("🪝 로그인 완료! 기록이 계정에 저장돼요."); }
+  }
+
+  $("googleBtn").addEventListener("click", async () => {
+    const msg = $("authMsg");
+    msg.className = "a-msg";
+    if (!sbClient) { msg.textContent = "로그인 서버를 불러오지 못했어요."; return; }
+    if (providers.google === false) { msg.textContent = "Google 로그인은 아직 준비 중이에요. 이메일로 가입해 주세요!"; return; }
     try {
-      const { error } = await sbClient.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: "https://achiever2520.github.io/hookpod/" }
-      });
+      const { error } = await sbClient.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
       if (error) throw error;
-    } catch (err) {
-      msg.textContent = humanizeAuthError(err && err.message);
-    }
+    } catch (err) { msg.textContent = humanize(err && err.message); }
   });
 
-  document.getElementById("logoutBtn").addEventListener("click", async () => {
-    if (!sbClient) return;
-    const btn = document.getElementById("logoutBtn");
-    btn.disabled = true;
-    try { await sbClient.auth.signOut(); } catch (e) { showToast("로그아웃에 실패했어요. 잠시 후 다시 시도해 주세요."); }
-    btn.disabled = false;
+  $("guestBtn").addEventListener("click", () => {
+    if (storyMode === "onboard") showStep(4);
+    else closeStory();
   });
 
-  document.getElementById("syncNowBtn").addEventListener("click", async () => {
-    if (!authUser) { openAuth("login"); return; }
-    await pushState();
-    showToast("☁️ 계정에 저장했어요!");
+  $("loginBtn").addEventListener("click", async () => {
+    if (authUser && sbClient) {
+      await sbClient.auth.signOut();
+      toast("로그아웃했어요. 기록은 이 기기에 남아 있어요.");
+    } else openStory(3, "view");
   });
 
   async function initAuth() {
-    if (!sbClient) { renderAuth(); return; }
+    if (!sbClient) { renderHeader(); return; }
     try {
       const res = await sbClient.auth.getSession();
       authUser = res && res.data && res.data.session ? res.data.session.user : null;
     } catch (e) { authUser = null; }
-    renderAuth();
+    renderHeader();
     if (authUser) await pullState(authUser);
-
     sbClient.auth.onAuthStateChange((event, session) => {
-      const prevId = authUser && authUser.id;
+      const prev = authUser && authUser.id;
       authUser = session ? session.user : null;
-      renderAuth();
-      if (event === "SIGNED_IN" && authUser && prevId !== authUser.id) {
+      renderHeader(); renderMy();
+      if (event === "SIGNED_IN" && authUser && prev !== authUser.id) {
         setTimeout(async () => {
           await pullState(authUser);
-          closeAuth();
-          showToast("🪝 로그인 완료! 이제 기록이 계정에 저장돼요.");
-          if (!store.get(K_TOUR)) openTour(0);
+          if (!$("story").hidden && storyStep === 3) afterAuth();
+          else if ($("story").hidden) toast("🪝 로그인 완료! 기록이 계정에 저장돼요.");
         }, 0);
-      } else if (event === "SIGNED_OUT") {
-        setTimeout(() => showToast("로그아웃했어요. 기록은 이 기기에 남아 있어요."), 0);
       }
     });
-
-    // Google OAuth 등 리다이렉트 실패 시 이유를 보여준다
     if (/error_description=/.test(location.hash || "")) {
       const m = decodeURIComponent((location.hash.match(/error_description=([^&]+)/) || [])[1] || "");
       setTimeout(() => {
-        openAuth("login");
-        document.getElementById("authMsg").textContent = humanizeAuthError(m);
+        openStory(3, "view");
+        $("authMsg").textContent = humanize(m);
       }, 600);
     }
   }
+
+  /* ════════════════════ 스토리 온보딩 ════════════════════ */
+  const storyEl = $("story");
+  let storyStep = 1;
+  let storyMode = "onboard";
+  let sceneTimers = [];
+  let curScene = 0;
+  const sceneDuration = 4300;
+
+  function openStory(step, mode) {
+    storyMode = mode || "onboard";
+    storyEl.hidden = false;
+    document.body.classList.add("locked");
+    $("sBack").classList.toggle("hidden", storyMode !== "view");
+    if (storyMode === "view" && step === 4) prefillSurvey();
+    showStep(step || 1);
+  }
+  function closeStory() {
+    clearSceneTimers();
+    storyEl.hidden = true;
+    document.body.classList.remove("locked");
+    renderAll();
+  }
+  $("sBack").addEventListener("click", () => {
+    if (storyStep > 1 && storyMode === "view") { showStep(storyStep - 1); return; }
+    closeStory();
+  });
+
+  function showStep(n) {
+    storyStep = n;
+    for (let i = 1; i <= 5; i++) $("st" + i).classList.toggle("on", i === n);
+    const dots = $("sDots").children;
+    for (let i = 0; i < dots.length; i++) dots[i].classList.toggle("on", i <= n - 1);
+    $("storyBody").scrollTop = 0;
+    clearSceneTimers();
+    if (n === 2) startScenes();
+    if (n === 3) { $("authMsg").textContent = ""; $("authMsg").className = "a-msg"; }
+    if (n === 4) renderPainChips();
+    if (n === 5) startBottlenecks();
+  }
+
+  /* STEP 1 */
+  document.querySelectorAll(".qcard").forEach((c) => c.addEventListener("click", () => {
+    if (c.classList.contains("picked")) return;
+    const pick = c.dataset.pick;
+    c.classList.add("picked");
+    $("revealNote").innerHTML = pick === "B"
+      ? "방금 <b>'이거'</b>가 뭔지 궁금해서 B를 누르셨죠? <b>그게 후킹</b>이에요. 훅팟은 그 시선을 만드는 법을 알려드려요."
+      : "A도 좋아요. 근데 B처럼 <b>정답을 비워두면</b> 손이 먼저 가요. <b>그게 후킹</b>이고, 생산자의 첫 기술이에요.";
+    setTimeout(() => {
+      $("quizBox").classList.add("hidden");
+      $("revealBox").classList.remove("hidden");
+      $("revealBox").classList.remove("hit");
+    }, 240);
+    setTimeout(() => { if (storyStep === 1) showStep(2); }, 3800);
+  }));
+  $("revealBox").addEventListener("click", () => { if (storyStep === 1) showStep(2); });
+
+  /* STEP 2 */
+  const BADGES = [
+    ["제휴마케팅", 1, 4, "v"], ["광고", 55, 0, ""], ["챌린지", 26, 18, "g"],
+    ["커뮤니티", 58, 25, "o"], ["코호트제", 3, 38, ""], ["1:1 컨설팅", 36, 43, "v"],
+    ["UGC", 66, 52, "g"], ["VOD", 10, 64, "o"], ["전자책", 45, 72, "v"]
+  ];
+  (function buildCloud() {
+    const cloud = $("cloud");
+    cloud.innerHTML = BADGES.map(([label, x, y, k], i) =>
+      `<span class="fb ${k}" style="left:${x}%;top:${y}%;animation-delay:${(i * 0.42).toFixed(2)}s;animation-duration:${(4.4 + (i % 4) * 0.55).toFixed(2)}s">${label}</span>`
+    ).join("");
+  })();
+
+  function clearSceneTimers() { sceneTimers.forEach(clearTimeout); sceneTimers = []; }
+  function setScene(n) {
+    curScene = n;
+    document.querySelectorAll(".scene").forEach((s) => s.classList.toggle("on", Number(s.dataset.scene) === n));
+    document.querySelectorAll("#sBars i").forEach((b, i) => b.classList.toggle("on", i < n));
+    $("storyStart").classList.toggle("hidden", n < 4);
+    $("tapHint").classList.toggle("hidden", n >= 4);
+  }
+  function startScenes() {
+    clearSceneTimers();
+    setScene(1);
+    sceneTimers.push(setTimeout(() => setScene(2), sceneDuration));
+    sceneTimers.push(setTimeout(() => setScene(3), sceneDuration * 2));
+    sceneTimers.push(setTimeout(() => setScene(4), sceneDuration * 3));
+  }
+  $("sceneStage").addEventListener("click", () => {
+    if (storyStep !== 2 || curScene >= 4) return;
+    clearSceneTimers();
+    setScene(curScene + 1);
+    if (curScene < 4) sceneTimers.push(setTimeout(() => setScene(curScene + 1), sceneDuration));
+  });
+  $("storyStart").addEventListener("click", () => showStep(3));
+
+  /* STEP 3 — auth mode tabs 기본값 */
+
+  /* STEP 4 */
+  function renderPainChips() {
+    const box = $("painChips");
+    box.innerHTML = PAINS.map((p) => `<button type="button" class="pchip ${profile.pains.includes(p.id) ? "on" : ""}" data-pain="${p.id}">${esc(p.label)}</button>`).join("");
+    box.querySelectorAll("[data-pain]").forEach((b) => b.addEventListener("click", () => {
+      const id = b.dataset.pain;
+      if (id === "etc") {
+        const i = profile.pains.indexOf("etc");
+        if (i >= 0) profile.pains.splice(i, 1); else profile.pains.push("etc");
+        $("etcInput").classList.toggle("hidden", !profile.pains.includes("etc"));
+        if (profile.pains.includes("etc")) setTimeout(() => $("etcInput").focus(), 60);
+      } else {
+        const i = profile.pains.indexOf(id);
+        if (i >= 0) profile.pains.splice(i, 1); else profile.pains.push(id);
+      }
+      renderPainChips();
+    }));
+  }
+  function prefillSurvey() {
+    $("goalInput").value = profile.goal || "";
+    $("instaInput").value = profile.insta || "";
+    $("etcInput").value = profile.etc || "";
+    $("etcInput").classList.toggle("hidden", !profile.pains.includes("etc"));
+  }
+  $("etcInput").addEventListener("input", () => { profile.etc = $("etcInput").value; });
+
+  $("surveyDone").addEventListener("click", () => {
+    const goal = $("goalInput").value.trim();
+    if (!goal) {
+      $("goalInput").classList.add("shake");
+      setTimeout(() => $("goalInput").classList.remove("shake"), 420);
+      $("goalInput").focus();
+      toast("한 달 목표를 한 줄만 적어주세요!");
+      return;
+    }
+    if (!profile.pains.length) {
+      $("qPainBlock").classList.add("shake");
+      setTimeout(() => $("qPainBlock").classList.remove("shake"), 420);
+      toast("지금 막막한 부분을 하나만 골라주세요!");
+      return;
+    }
+    profile.goal = goal;
+    profile.insta = $("instaInput").value.trim();
+    profile.etc = $("etcInput").value.trim();
+    profile.done = true;
+    profile.at = new Date().toISOString();
+    saveJSON(K.PROFILE, profile);
+    if (authUser) pushState();
+    if (storyMode === "view") { closeStory(); toast("저장했어요!"); return; }
+    showStep(5);
+  });
+
+  /* STEP 5 */
+  function bottleneckIds() {
+    const order = ["topic", "produce", "exec", "peer", "money", "coach", "fan", "etc"];
+    const picked = order.filter((id) => profile.pains.includes(id));
+    const out = picked.slice(0, 4);
+    order.forEach((id) => { if (out.length < 4 && !out.includes(id)) out.push(id); });
+    return out;
+  }
+  function startBottlenecks() {
+    const ids = bottleneckIds();
+    const list = $("bnList");
+    list.innerHTML = ids.map((id, i) => {
+      const b = BN[id] || BN.etc;
+      const custom = id === "etc" && profile.etc ? profile.etc : null;
+      return `<div class="bn" data-bn="${i}">
+        <span class="n">${i + 1}</span>
+        <div>
+          <div class="p">${esc(custom || b.pain)}</div>
+          <div class="s"><b>훅팟 →</b> ${esc(b.fix)}<br>${esc(b.how)}</div>
+        </div>
+      </div>`;
+    }).join("");
+    $("bnFinal").classList.remove("in");
+    list.querySelectorAll(".bn").forEach((el, i) => {
+      setTimeout(() => el.classList.add("in"), 420 + i * 520);
+    });
+    setTimeout(() => $("bnFinal").classList.add("in"), 480 + ids.length * 520);
+  }
+  $("enterBtn").addEventListener("click", () => {
+    store.set(K.SEEN, "1");
+    closeStory();
+    switchTab("plan");
+    const nm = profile.goal ? `목표: ${profile.goal}` : "오늘 한 편부터";
+    toast(`🪝 훅팟 입장! ${nm}`);
+  });
+
+  /* ════════════════════ 렌더 · 시작 ════════════════════ */
+  function renderAll() {
+    renderHeader();
+    renderShoot();
+    renderPod();
+    renderMy();
+  }
+
+  renderAll();
+  switchTab("plan");
   initAuth();
 
-  function renderAll() {
-    renderTopAndPodHero(); renderRecChips(); renderArchive(); renderQueue(); renderPod(); renderFbTargets(); renderFeedbacks(); renderMy(); renderGuide();
-  }
-  renderAll();
-  switchTab("dump");
-  if (!store.get(K_OB)) {
-    openOnboarding();
-  } else if (!store.get(K_TOUR)) {
-    openTour(0);
+  if (!store.get(K.SEEN) && !profile.done) {
+    openStory(1, "onboard");
   }
 
-  // 저장이 막힌 브라우저(시크릿 모드·저장소 차단)에서만 안내
-  if (!storageOK) {
-    setTimeout(() => showToast("⚠️ 이 브라우저는 저장이 제한돼 새로고침하면 기록이 초기화돼요"), 2400);
-  }
+  if (!storageOK) setTimeout(() => toast("⚠️ 이 브라우저는 저장이 제한돼 새로고침하면 기록이 초기화돼요"), 2600);
 
-  // PWA: HTTPS(localhost 포함)에서만 서비스 워커 등록, 실패해도 앱 동작엔 영향 없음
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
-    });
+    window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
   }
 })();
 </script>
