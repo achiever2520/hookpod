@@ -780,12 +780,12 @@
   }
   .sol-tab b { font-size: 12px; font-weight: 900; }
   .sol-tab.on { background: rgba(108,71,255,.32); border-color: #8b6eff; color: #fff; transform: translateY(-1px); }
-  .sol-stage { position: relative; touch-action: pan-y; }
+  .sol-stage { position: relative; touch-action: pan-y; flex: 1 1 auto; display: flex; flex-direction: column; min-height: 246px; }
   .sol-card {
     background: linear-gradient(154deg, rgba(255,255,255,.13), rgba(255,255,255,.045));
     border: 1px solid rgba(255,255,255,.16); border-radius: 24px; padding: 22px 20px 20px;
     box-shadow: 0 26px 52px -26px rgba(3,2,9,.85), inset 0 1px 0 rgba(255,255,255,.18);
-    min-height: 246px; display: flex; flex-direction: column;
+    min-height: 246px; flex: 1; display: flex; flex-direction: column;
   }
   .sol-card.in { animation: solIn .42s cubic-bezier(.22,1,.36,1); }
   .sol-card.in.rev { animation-name: solInRev; }
