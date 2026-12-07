@@ -616,6 +616,204 @@
   .bn-final p { font-size: 14.5px; line-height: 1.68; color: rgba(255,255,255,.86); margin: 0 0 18px; letter-spacing: -0.02em; }
   .bn-final p b { color: #fff; }
 
+  /* ═══════════ v5 · 기획 인박스(메모 + 벤치마킹 릴스) ═══════════ */
+  .inbox-label {
+    display: inline-flex; align-items: center; gap: 6px; margin: 22px 0 12px;
+    font-size: 11.5px; font-weight: 800; letter-spacing: -.01em; color: var(--accent-text);
+    background: var(--accent-soft); padding: 6px 11px; border-radius: 999px;
+  }
+  .plan-title.inbox { font-size: 25px; margin: 0 0 10px; }
+  .plan-title.inbox span { display: inline; }
+  .plan-title.inbox .dim { color: var(--muted); }
+  .inbox-sub { font-size: 13px; color: var(--muted); line-height: 1.62; margin: 0 0 14px; letter-spacing: -.02em; }
+  .plan-input { min-height: 148px; }
+  .inbox-hint { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted); font-weight: 600; margin: 10px 2px 0; line-height: 1.5; }
+
+  /* 콘텐츠 기둥 선택 */
+  .pillar-row { display: flex; gap: 7px; margin: 16px 0 2px; }
+  .pillar {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+    border-radius: 15px; padding: 10px 4px 9px; transition: border-color .18s, background .18s, color .18s, box-shadow .18s;
+  }
+  .pillar .pe { font-size: 16px; line-height: 1.2; }
+  .pillar b { font-size: 12.5px; font-weight: 800; letter-spacing: -.02em; color: var(--text); }
+  .pillar span { font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; }
+  .pillar.on {
+    border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text);
+    box-shadow: 0 0 0 3px rgba(108,71,255,.1);
+  }
+  .pillar.on b { color: var(--accent-text); }
+  .pillar-row-label { font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 16px 2px -6px; letter-spacing: -.01em; }
+
+  /* 기둥 배지 */
+  .p-badge {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800;
+    padding: 4px 9px; border-radius: 999px; letter-spacing: -.02em; white-space: nowrap;
+  }
+  .p-badge.inflow { color: #1971c2; background: #e7f1ff; }
+  .p-badge.trust { color: #0b7285; background: #e3fafc; }
+  .p-badge.convert { color: #d9480f; background: #fff0e6; }
+  @media (prefers-color-scheme: dark) {
+    .p-badge.inflow { color: #a5d8ff; background: #10263d; }
+    .p-badge.trust { color: #99e9f2; background: #0b2c33; }
+    .p-badge.convert { color: #ffc9a3; background: #3a1e0d; }
+  }
+  .q-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  /* ═══════════ v5 · 피드백 덱 (포인트 경제) ═══════════ */
+  .pt-bar {
+    margin-top: 18px; border-radius: 24px; padding: 20px 18px 16px;
+    background: linear-gradient(142deg, #6c47ff 0%, #4a28c9 64%, #3a1da6 100%); color: #fff;
+    box-shadow: 0 20px 40px -24px rgba(74,40,201,.95);
+  }
+  .pt-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .pt-label { font-size: 11.5px; font-weight: 800; color: rgba(255,255,255,.62); letter-spacing: .02em; }
+  .pt-value { display: flex; align-items: baseline; gap: 3px; line-height: 1; }
+  .pt-value b { font-size: 34px; font-weight: 900; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  .pt-value span { font-size: 14px; font-weight: 800; color: rgba(255,255,255,.68); }
+  .pt-rule { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 13px; }
+  .pt-rule span { font-size: 10.5px; font-weight: 800; letter-spacing: -.01em; background: rgba(255,255,255,.15); padding: 5px 9px; border-radius: 999px; }
+  .pt-rule span.plus { background: rgba(99,230,190,.24); color: #c3fae8; }
+  .pt-rule span.minus { background: rgba(255,148,148,.22); color: #ffdcdc; }
+
+  .deck-card {
+    border: 1px solid var(--line); border-radius: 24px; background: var(--surface); padding: 20px 18px 18px;
+    box-shadow: 0 18px 40px -28px rgba(16,19,25,.55); animation: deckIn .34s cubic-bezier(.22,1,.36,1);
+  }
+  .deck-card.out-r { animation: deckOutR .24s cubic-bezier(.55,0,.9,.4) forwards; }
+  .deck-card.out-l { animation: deckOutL .24s cubic-bezier(.55,0,.9,.4) forwards; }
+  @keyframes deckIn { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes deckOutR { to { opacity: 0; transform: translateX(64px) rotate(3deg) scale(.97); } }
+  @keyframes deckOutL { to { opacity: 0; transform: translateX(-64px) rotate(-3deg) scale(.97); } }
+  .dc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+  .dc-who { font-size: 11.5px; font-weight: 800; color: var(--muted); letter-spacing: -.01em; }
+  .dc-hook { font-size: 21px; line-height: 1.4; font-weight: 800; letter-spacing: -.042em; }
+  .dc-body { font-size: 13px; color: var(--muted); line-height: 1.65; margin-top: 10px; white-space: pre-line; letter-spacing: -.02em; }
+  .dc-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+  .dc-chip { font-size: 11px; font-weight: 700; color: var(--muted); background: var(--surface-2); border-radius: 8px; padding: 5px 8px; }
+  .dc-comment {
+    width: 100%; margin-top: 16px; height: 46px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+    border-radius: 13px; padding: 0 13px; font-family: inherit; font-size: 13px;
+  }
+  .dc-comment:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .dc-act { display: flex; gap: 8px; margin-top: 10px; }
+  .dc-act button {
+    flex: 1; height: 54px; border-radius: 16px; font-size: 14.5px; font-weight: 800; letter-spacing: -.02em;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--text); transition: transform .15s ease;
+  }
+  .dc-act button:active { transform: scale(.98); }
+  .dc-act .hook { background: #fff0e6; border-color: #ffd8a8; color: #d9480f; }
+  .dc-act .meh { background: var(--surface-2); color: var(--muted); }
+  @media (prefers-color-scheme: dark) { .dc-act .hook { background: #3a1e0d; border-color: #5c3a12; color: #ffc9a3; } }
+  .deck-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+  .deck-ind { font-size: 12px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .deck-ind b { color: var(--text); font-size: 14px; }
+  .deck-skip { border: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; padding: 8px 4px; text-decoration: underline; text-underline-offset: 3px; }
+  .deck-empty {
+    border: 1px dashed var(--line); border-radius: 22px; padding: 30px 20px; text-align: center; background: var(--surface-2);
+  }
+  .deck-empty .em { font-size: 34px; margin-bottom: 10px; }
+  .deck-empty h3 { font-size: 16.5px; font-weight: 800; letter-spacing: -.03em; margin: 0 0 7px; }
+  .deck-empty p { font-size: 12.8px; color: var(--muted); line-height: 1.6; margin: 0 0 16px; }
+  .deck-empty .btn-line { width: 100%; }
+  .feed-note { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin: 9px 2px 0; }
+  .week.light { margin: 12px 0 0; }
+  .week.light .wd { color: var(--muted); }
+  .week.light .wd i { background: var(--surface-2); color: var(--muted); border-color: transparent; }
+  .week.light .wd.done i { background: var(--accent); color: #fff; }
+  .week.light .wd.today:not(.done) i { border-color: var(--accent); color: var(--accent-text); }
+  .mypost { border: 1px solid var(--line); border-radius: 18px; padding: 15px 16px; margin-bottom: 10px; background: var(--surface); }
+  .mypost .mp-hook { font-size: 14.5px; font-weight: 800; letter-spacing: -.03em; line-height: 1.45; margin: 9px 0 4px; }
+  .mypost .mp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mypost .mp-state { font-size: 10.5px; font-weight: 800; color: var(--muted); }
+  .rv { display: flex; align-items: flex-start; gap: 9px; padding: 11px 0; border-top: 1px dashed var(--line); }
+  .rv:first-of-type { margin-top: 10px; }
+  .rv .rv-v { font-size: 17px; line-height: 1.2; flex: 0 0 auto; }
+  .rv .rv-main { flex: 1; min-width: 0; }
+  .rv .rv-name { font-size: 11px; font-weight: 800; color: var(--muted); }
+  .rv .rv-c { font-size: 12.8px; line-height: 1.5; margin-top: 2px; letter-spacing: -.01em; }
+  .rv .rv-help {
+    flex: 0 0 auto; height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--accent-soft); color: var(--accent-text); font-size: 11px; font-weight: 800; white-space: nowrap;
+  }
+  .rv .rv-help[disabled] { background: var(--surface-2); color: var(--muted); border-color: var(--line); }
+  .meet-card {
+    border: 1px solid var(--line); border-radius: 22px; padding: 18px; margin: 24px 0 6px;
+    background: linear-gradient(150deg, var(--surface-2), var(--surface)); box-shadow: var(--shadow);
+  }
+  .mc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .mc-tag { font-size: 10.5px; font-weight: 800; color: var(--accent-text); background: var(--accent-soft); padding: 4px 9px; border-radius: 999px; }
+  .mc-when { font-size: 11px; font-weight: 800; color: var(--muted); }
+  .meet-card h4 { font-size: 16.5px; font-weight: 800; letter-spacing: -.03em; margin: 0 0 7px; }
+  .meet-card p { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin: 0 0 14px; }
+  .meet-card button {
+    width: 100%; height: 46px; border-radius: 13px; border: 1px solid var(--line); background: var(--surface);
+    color: var(--text); font-size: 13.5px; font-weight: 800;
+  }
+  .meet-card button.on { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
+  .ask-list { max-height: 34dvh; overflow-y: auto; margin: 4px 0 12px; border-radius: 14px; }
+  .ask-item {
+    display: flex; gap: 9px; align-items: flex-start; width: 100%; text-align: left;
+    border: 1px solid var(--line); background: var(--surface-2); border-radius: 13px; padding: 11px 12px; margin-bottom: 7px;
+    font-family: inherit; color: var(--text); font-size: 12.5px; line-height: 1.45;
+  }
+  .ask-item.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px rgba(108,71,255,.12); }
+  .ask-item b { font-weight: 800; }
+
+  /* ═══════════ v5 · Step5 토스식 솔루션 카드 ═══════════ */
+  .sol-goal {
+    display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 11.5px; font-weight: 800; letter-spacing: -.01em; color: #cbbaff;
+    background: rgba(139,110,255,.16); border: 1px solid rgba(139,110,255,.38); padding: 7px 12px; border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .sol-title { font-size: 26px; line-height: 1.32; font-weight: 800; letter-spacing: -.05em; margin: 0 0 8px; }
+  .sol-title em { font-style: normal; color: #63e6be; }
+  .sol-sub { font-size: 12.5px; color: rgba(255,255,255,.56); line-height: 1.6; margin: 0 0 18px; letter-spacing: -.02em; }
+  .sol-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  .sol-tab {
+    flex: 1; min-width: 0; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05);
+    color: rgba(255,255,255,.52); border-radius: 13px; padding: 8px 3px 9px;
+    display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 10.5px; font-weight: 800; letter-spacing: -.03em;
+    transition: background .2s, border-color .2s, color .2s, transform .2s cubic-bezier(.22,1,.36,1);
+  }
+  .sol-tab b { font-size: 12px; font-weight: 900; }
+  .sol-tab.on { background: rgba(108,71,255,.32); border-color: #8b6eff; color: #fff; transform: translateY(-1px); }
+  .sol-stage { position: relative; touch-action: pan-y; }
+  .sol-card {
+    background: linear-gradient(154deg, rgba(255,255,255,.13), rgba(255,255,255,.045));
+    border: 1px solid rgba(255,255,255,.16); border-radius: 24px; padding: 22px 20px 20px;
+    box-shadow: 0 26px 52px -26px rgba(3,2,9,.85), inset 0 1px 0 rgba(255,255,255,.18);
+    min-height: 246px; display: flex; flex-direction: column;
+  }
+  .sol-card.in { animation: solIn .42s cubic-bezier(.22,1,.36,1); }
+  .sol-card.in.rev { animation-name: solInRev; }
+  @keyframes solIn { from { opacity: 0; transform: translateX(26px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes solInRev { from { opacity: 0; transform: translateX(-26px) scale(.985); } to { opacity: 1; transform: none; } }
+  .sol-step { font-size: 11.5px; font-weight: 800; color: #ffc9c9; letter-spacing: -.01em; }
+  .sol-problem { font-size: 26px; line-height: 1.3; font-weight: 800; letter-spacing: -.05em; margin: 9px 0 0; }
+  .sol-fix { margin-top: auto; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); }
+  .sol-fix .fl { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .03em; color: #8ee9cb; margin-bottom: 5px; }
+  .sol-fix .fv { display: block; font-size: 15px; font-weight: 800; line-height: 1.45; letter-spacing: -.02em; }
+  .sol-fix .fh { display: block; font-size: 12px; color: rgba(255,255,255,.52); margin-top: 5px; line-height: 1.5; }
+  .sol-act {
+    margin-top: 16px; width: 100%; height: 48px; border-radius: 14px; border: 1px solid rgba(255,255,255,.22);
+    background: rgba(255,255,255,.11); color: #fff; font-size: 14px; font-weight: 800; letter-spacing: -.02em;
+  }
+  .sol-act:active { background: rgba(255,255,255,.2); }
+  .sol-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+  .sol-ind { font-size: 12px; font-weight: 800; color: rgba(255,255,255,.42); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+  .sol-ind b { color: #fff; font-size: 15px; }
+  .sol-arrows { display: flex; gap: 7px; }
+  .sol-arrow {
+    width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.07); color: #fff; font-size: 17px; line-height: 1; padding: 0 0 2px;
+  }
+  .sol-arrow[disabled] { opacity: .26; }
+  .sol-cta { position: sticky; bottom: 0; margin-top: 16px; padding: 14px 0 calc(6px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(10,9,18,0), rgba(10,9,18,.94) 34%); }
+  .sol-cta .btn-primary { background: #6c47ff; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
     .scene.on .ov1 { animation-name: none !important; opacity: 1; transform: none; filter: none; }
@@ -643,17 +841,31 @@
 
   <!-- 기획 -->
   <section class="view" id="view-plan">
-    <h1 class="plan-title"><span>어떤 릴스를 </span><span>찍을까요?</span></h1>
-    <textarea class="plan-input" id="planInput" rows="4" placeholder="릴스 링크를 붙여넣거나,&#10;떠오른 생각을 한 줄 적어주세요."></textarea>
-    <div class="ex-row">
-      <button class="ex-chip" id="exReel" type="button">🎬 릴스 링크 예시</button>
-      <button class="ex-chip" id="exIdea" type="button">💡 생각 한 줄 예시</button>
+    <span class="inbox-label">🗒️ 내 메모 · 벤치마킹 인박스</span>
+    <h1 class="plan-title inbox"><span>지금 스친 생각,</span><br><span class="dim">여기 한 곳에 던져두세요</span></h1>
+    <p class="inbox-sub">떠오른 한 줄 메모부터 벤치마킹할 릴스 링크까지,<br>다듬지 말고 그대로 적으면 돼요.</p>
+    <textarea class="plan-input" id="planInput" rows="5" placeholder="예) 아까 본 카페 릴스 훅 좋았음 (링크 붙여넣기)&#10;월급 300 이하 직장인 타겟 아이디어..."></textarea>
+    <p class="inbox-hint">🔗 릴스 링크를 그대로 붙여넣어도, 메모만 적어도 여기서 기획본이 돼요.</p>
+
+    <div class="pillar-row-label">이 콘텐츠의 기둥 <span style="font-weight:700;color:var(--muted)">· 하나만</span></div>
+    <div class="pillar-row" id="pillarRow" role="group" aria-label="콘텐츠 기둥 선택">
+      <button class="pillar" data-pillar="inflow" type="button" aria-pressed="false" title="알고리즘·저장·공유 목표"><span class="pe">💡</span><b>유입 · 정보성</b><span>저장·공유</span></button>
+      <button class="pillar" data-pillar="trust" type="button" aria-pressed="false" title="경험·비포애프터·찐팬 목표"><span class="pe">📖</span><b>신뢰 · 스토리</b><span>비포애프터</span></button>
+      <button class="pillar" data-pillar="convert" type="button" aria-pressed="false" title="신청·문의·판매 목표"><span class="pe">🎯</span><b>전환 · 구매</b><span>신청·판매</span></button>
     </div>
-    <button class="btn-primary" id="makeBtn" type="button">4단 대본 만들기</button>
+
+    <div class="ex-row" style="margin-top:14px">
+      <button class="ex-chip" id="exReel" type="button">🎬 릴스 링크 예시</button>
+      <button class="ex-chip" id="exIdea" type="button">💡 떠오른 메모 예시</button>
+    </div>
+    <button class="btn-primary" id="makeBtn" type="button">이 메모로 4단 대본 만들기</button>
 
     <div class="result" id="resultPanel" hidden>
       <div class="res-head">
-        <span class="res-badge" id="resBadge">4단 대본 완성</span>
+        <div class="q-badges">
+          <span class="res-badge" id="resBadge">4단 대본 완성</span>
+          <span id="resPillar"></span>
+        </div>
         <button class="mini-x" id="closeResult" type="button" aria-label="닫기">✕</button>
       </div>
       <div class="stage">
@@ -691,26 +903,35 @@
     </div>
   </section>
 
-  <!-- 팟 -->
-  <section class="view hidden" id="view-pod">
-    <div class="pod-hero">
-      <div class="ph-top">
-        <h2 id="podTitle">이번 주 0개 완료</h2>
-        <span class="ph-pct" id="podPct">0 / 3</span>
+  <!-- 피드백 덱 -->
+  <section class="view hidden" id="view-feed">
+    <div class="pt-bar">
+      <div class="pt-main">
+        <span class="pt-label">내 포인트</span>
+        <div class="pt-value"><b id="ptValue">20</b><span>P</span></div>
       </div>
-      <div class="week" id="podWeek"></div>
-      <button class="btn-white" id="verifyBtn" type="button">+ 오늘 업로드 인증</button>
+      <div class="pt-rule">
+        <span class="plus">+1 남 피드백</span>
+        <span class="plus">+5 도움됐어요</span>
+        <span class="minus">-10 내 글 평가받기</span>
+      </div>
     </div>
 
-    <div class="sec-title"><h3>🔥 이번 주 4인 팟</h3><span>카드를 누르면 기획본 전체</span></div>
-    <div id="podMembers"></div>
+    <div class="sec-title"><h3>🃏 피드백 덱</h3><span id="deckLeft">한 장씩</span></div>
+    <div id="deckArea"></div>
 
-    <div class="sec-title"><h3>💬 팟 피드</h3><span>피드백 1개 = +100 🪙</span></div>
-    <div class="fb-compose">
-      <input type="text" id="fbInput" placeholder="예: 첫 줄 훅에 숫자 넣으면 훨씬 세질 것 같아요!" />
-      <button id="fbSend" type="button">등록</button>
+    <button class="btn-primary" id="askBtn" type="button" style="margin-top:14px">내 글 피드백 받기 · -10P</button>
+    <p class="feed-note" id="askNote">기획에 적어둔 훅·대본을 올리면, 다른 크리에이터가 딱 한 줄로 봐줘요.</p>
+
+    <div class="sec-title"><h3>💌 내가 받은 피드백</h3><span id="myPostCount"></span></div>
+    <div id="myPosts"></div>
+
+    <div class="meet-card">
+      <div class="mc-top"><span class="mc-tag">오프라인 모임</span><span class="mc-when">이번 주 토요일 오후 2시</span></div>
+      <h4>🪝 훅팟 오프라인 팟데이</h4>
+      <p>서로 대본 한 편씩 읽고, 그 자리에서 바로 한 편 찍고 옵니다.<br>장소·최종 일정은 신청자에게 개별로 안내돼요.</p>
+      <button id="meetBtn" type="button">참여 신청</button>
     </div>
-    <div id="fbList"></div>
   </section>
 
   <!-- 마이 -->
@@ -726,6 +947,13 @@
         <button class="btn-line" id="editProfileBtn" type="button">목표·인스타 수정</button>
         <button class="btn-line" id="loginBtn" type="button">로그인</button>
       </div>
+    </div>
+
+    <div class="me-card">
+      <div class="me-row" style="border-bottom:0;padding-bottom:0;">
+        <span class="me-k">이번 주 업로드</span><span class="me-v" id="myWeekPct">0 / 3</span>
+      </div>
+      <div class="week light" id="myWeek"></div>
     </div>
 
     <div class="me-card">
@@ -768,7 +996,7 @@
   <div class="nav-in">
     <button type="button" data-tab="plan" class="on"><span class="ic">⚡</span>기획</button>
     <button type="button" data-tab="shoot"><span class="ic">🎬</span>촬영<span class="nb hidden" id="shootBadge">0</span></button>
-    <button type="button" data-tab="pod"><span class="ic">🔥</span>팟</button>
+    <button type="button" data-tab="feed"><span class="ic">🃏</span>피드백</button>
     <button type="button" data-tab="my"><span class="ic">👤</span>마이</button>
   </div>
 </nav>
@@ -794,6 +1022,40 @@
     <div class="sheet-actions">
       <button class="btn-line" id="nudgeLater" type="button">이 기기에만 저장</button>
       <button class="btn-primary sm" id="nudgeLogin" type="button" style="flex:1.4;">로그인하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 피드백 요청 (-10P) 시트 -->
+<div class="sheet-bg" id="askSheet" inert aria-hidden="true">
+  <div class="sheet">
+    <h2>💌 내 글 피드백 받기</h2>
+    <p>올리면 <b>-10P</b>. 다른 크리에이터가 🔥 / 🤔 중에 하나 고르고 한 줄 코멘트를 남겨줘요.</p>
+    <p style="font-size:11.5px;font-weight:800;color:var(--text);margin-bottom:7px;">① 어떤 걸 올릴까요?</p>
+    <div class="ask-list" id="askList"></div>
+    <input type="text" id="askHook" placeholder="또는 새 훅을 바로 적기 — 예) 월급 300 직장인이 퇴근 후 30분으로 끝내는 법" maxlength="120" autocomplete="off" />
+    <p style="font-size:11.5px;font-weight:800;color:var(--text);margin:14px 0 7px;">② 기둥</p>
+    <div class="pillar-row" id="askPillarRow" style="margin-top:0">
+      <button class="pillar" data-pillar="inflow" type="button"><span class="pe">💡</span><b>유입 · 정보성</b><span>저장·공유</span></button>
+      <button class="pillar" data-pillar="trust" type="button"><span class="pe">📖</span><b>신뢰 · 스토리</b><span>비포애프터</span></button>
+      <button class="pillar" data-pillar="convert" type="button"><span class="pe">🎯</span><b>전환 · 구매</b><span>신청·판매</span></button>
+    </div>
+    <div class="sheet-actions" style="margin-top:16px">
+      <button class="btn-line" id="askCancel" type="button">취소</button>
+      <button class="btn-primary sm" id="askOk" type="button" style="flex:1.4;">-10P 쓰고 올리기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 포인트 부족 안내 시트 -->
+<div class="sheet-bg" id="ptShortSheet" inert aria-hidden="true">
+  <div class="sheet">
+    <h2>🪙 포인트가 조금 모자라요</h2>
+    <p>지금 <b id="ptShortNow">0P</b>. 내 글을 올리려면 10P가 필요해요.<br>둘 중 하나면 금방 채워져요.</p>
+    <button class="btn-primary sm" id="ptShortReview" type="button" style="margin-bottom:8px;">피드백 남기고 +1P씩 모으기</button>
+    <button class="btn-line" id="ptShortInvite" type="button" style="width:100%">친구 초대 링크 복사 · +20P</button>
+    <div class="sheet-actions" style="margin-top:12px">
+      <button class="btn-line" id="ptShortClose" type="button" style="flex:1">닫기</button>
     </div>
   </div>
 </div>
@@ -995,16 +1257,25 @@
       <button class="a-guest" id="surveySkip" type="button">나중에 할게요</button>
     </section>
 
-    <!-- STEP 5: 병목 → 솔루션 -->
+    <!-- STEP 5: 병목 → 솔루션 (토스식 1장씩 집중 카드) -->
     <section class="st" id="st5">
-      <div class="bn-head">
-        <h2>그쵸! 이 목표 <span class="hl">확실히 달성</span>할 수 있고,<br>3개월 안에 <span class="hl">첫 수익전환</span>도 되실 거예요.</h2>
-        <p>근데 병목이 있어요.<br>적어주신 것처럼 결국 이 문제들이 생겨요.</p>
+      <span class="sol-goal" id="solGoal">🎯 목표 · 첫 릴스 1편부터</span>
+      <h2 class="sol-title">딱 <em>4가지</em>만<br>바꾸면 돼요</h2>
+      <p class="sol-sub">1순위부터 하나씩. 순서대로만 하면 3개월 안에 첫 수익까지 갑니다.</p>
+
+      <div class="sol-tabs" id="solTabs" role="tablist" aria-label="병목 4가지"></div>
+      <div class="sol-stage" id="solStage"></div>
+
+      <div class="sol-nav">
+        <span class="sol-ind" id="solInd"><b>1</b> / 4</span>
+        <div class="sol-arrows">
+          <button class="sol-arrow" id="solPrev" type="button" aria-label="이전 병목">‹</button>
+          <button class="sol-arrow" id="solNext" type="button" aria-label="다음 병목">›</button>
+        </div>
       </div>
-      <div class="bn-list" id="bnList"></div>
-      <div class="bn-final" id="bnFinal">
-        <p>그래서 이 모든 걸 해결하는 솔루션들이 <b>훅팟에 다 있어요.</b><br>함께하면 멀리 가고, 함께하면 포기하지 않게 됩니다.<br><b>이 안에서 한번 해보자!</b></p>
-        <button class="btn-primary" id="enterBtn" type="button">훅팟 입장하기 →</button>
+
+      <div class="sol-cta">
+        <button class="btn-primary" id="enterBtn" type="button">이 플랜으로 훅팟 시작하기 →</button>
       </div>
     </section>
   </div>
@@ -1023,7 +1294,9 @@
   const K = {
     QUEUE: "hookpod_queue_v7", DAYS: "hookpod_week_days_v7", FBS: "hookpod_feedbacks_v7",
     META: "hookpod_lockin_meta_v7", PROFILE: "hookpod_profile_v3", SEEN: "hookpod_onboard_seen_v3",
-    NUDGE: "hookpod_nudge_v3", TS: "hookpod_state_ts_v9"
+    NUDGE: "hookpod_nudge_v3", TS: "hookpod_state_ts_v9",
+    POINTS: "hookpod_points_v5", REVIEWED: "hookpod_reviewed_v5", MYPOSTS: "hookpod_myposts_v5",
+    REF: "hookpod_ref_v5", MEET: "hookpod_meet_v5"
   };
   const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
 
@@ -1095,24 +1368,23 @@
     }
   ];
 
-  const POD = [
-    { name: "사은", handle: "@sns_value", url: "https://www.instagram.com/sns_value/", me: true, done: 1, goal: 3, streak: 2,
-      raw: DAILY_RECS[0].raw, pain: DAILY_RECS[0].pain, gain: DAILY_RECS[0].gain, script: DAILY_RECS[0].script },
-    { name: "1조 녹차민성", handle: "@green.cha_", url: "https://www.instagram.com/green.cha_/", me: false, done: 2, goal: 3, streak: 3,
-      raw: "한복이 촌스러워 보이는 진짜 이유 3가지",
-      pain: "한복을 예쁘게 입고 싶은데 색 조합을 몰라서 촌스럽고 무겁게만 코디하게 됨.",
-      gain: "배색 원리 1가지만 바꿔도 세련돼 보이는 한복 스타일링 기준을 얻어감.",
-      script: "[후킹]\n아마 당신이 한복이 촌스럽다고 생각하는 이유는 바로 이 색깔들 때문일 거예요.\n[본론]\n원색 두 개를 정면으로 붙이면 시선이 분산됩니다. 채도를 한 톤만 낮추고 깃 색깔을 맞추면 분위기가 완전히 달라져요.\n[CTA]\n내 체형에 맞는 한복 컬러표 저장해 두고 다음 대여 때 써보세요." },
-    { name: "3조 영화안목", handle: "@film.anmok", url: "https://www.instagram.com/film.anmok/", me: false, done: 3, goal: 3, streak: 4,
-      raw: "주인장의 인생영화 20선 캐러셀",
-      pain: "주말에 영화 한 편 보고 싶은데 넷플릭스 고르다가 30분을 그냥 날림.",
-      gain: "실패 없는 명작 영화 20편과 한 줄 명대사 큐레이션을 바로 저장해 감.",
-      script: "[후킹]\n이거 제 인생영화야 (저장해두고 주말에 꺼내보세요)\n[본론]\n1번 트루먼쇼부터 20번까지, 보고 나면 여운이 일주일 가는 작품만 추렸습니다.\n[CTA]\n여러분의 인생영화도 댓글로 알려주세요!" },
-    { name: "4조 오밀조밀", handle: "@omilljomill_", url: "https://www.instagram.com/omilljomill_/", me: false, done: 1, goal: 3, streak: 1,
-      raw: "설거지통 물 넘쳐서 개빡친 썰 + 주방 공구템",
-      pain: "기존 설거지통 배수가 안 돼서 매번 싱크대 밖으로 물이 넘치고 닦느라 스트레스 받음.",
-      gain: "물 넘침 없이 10초 만에 빠지는 실사용 검증템과 가격 비교 결과를 얻어감.",
-      script: "[후킹]\n설거지하다가 개빡쳐서 내가 벌인 짓, 진심 개빡침\n[본론]\n물 넘쳐서 싱크대 바닥 다 젖는 거 보이시죠. 이걸로 바꾸고 나서 물 한 방울 안 튑니다.\n[CTA]\n프로필 링크 공구 오픈했습니다." }
+  const SAMPLE_CARDS = [
+    { id: "s1", author: "@sns_value", pillar: "inflow",
+      hook: "월급 300 직장인이 퇴근 후 30분으로 릴스 한 편 끝내는 법",
+      body: "타겟: 월급 250~350 직장인\n문제: 퇴근하면 체력이 없어 편집까지 못 감\n약속: 30분 컷 촬영 루틴 3단계",
+      meta: ["정보성", "저장 유도"] },
+    { id: "s2", author: "@film.anmok", pillar: "trust",
+      hook: "릴스 100개 올리고 조회수 100에서 멈춘 썰",
+      body: "타겟: 릴스 시작한 지 3개월 이하\n문제: 자기소개로 시작해서 3초에 다 스킵됨\n약속: 첫 문장만 바꾸는 법 1가지",
+      meta: ["스토리형", "비포애프터"] },
+    { id: "s3", author: "@omilljomill_", pillar: "convert",
+      hook: "설거지통 하나 바꿨는데 주방 스트레스가 사라진 이유",
+      body: "타겟: 원룸·오피스텔 1인 가구\n문제: 배수가 안 돼 물이 넘침\n약속: 실사용 검증 + 공구 링크",
+      meta: ["구매전환", "공구"] },
+    { id: "s4", author: "@green.cha_", pillar: "inflow",
+      hook: "한복이 촌스러워 보이는 건 색이 아니라 '이것' 때문",
+      body: "타겟: 한복 대여해서 입는 20대\n문제: 원색 배색으로 무거워 보임\n약속: 채도 한 톤 낮추는 배색 기준",
+      meta: ["정보성", "저장 유도"] }
   ];
 
   const PAINS = [
@@ -1127,21 +1399,21 @@
   ];
 
   const BN = {
-    topic:   { pain: "뭘 올려야 할지 매번 처음부터 고민", fix: "릴스 레퍼런스 → 4단 기획본 10초 변환", how: "보고 싶은 릴스 링크만 넣으면 내 주제 대본으로" },
-    produce: { pain: "찍고 싶은데 대본이 없어서 못 찍음", fix: "후킹·문제·보상·CTA 4단 대본 + 프롬프터", how: "생각 한 줄이 바로 촬영 대본이 됨" },
-    exec:    { pain: "메모만 쌓이고 촬영 버튼을 못 누름", fix: "촬영 큐 · 맨 위 1개만 찍기", how: "고민 없이 오늘 찍을 1개만 남김" },
-    peer:    { pain: "혼자 하면 3주를 못 넘김", fix: "4인 실행 팟 · 월~일 주간 보드", how: "같이 인증하면 완주하게 됨" },
-    money:   { pain: "조회수는 나오는데 매출은 0원", fix: "유입 5 : 신뢰 3 : 전환 2 피드 설계", how: "팔로워가 지갑을 여는 동선" },
-    coach:   { pain: "내 대본이 맞는지 봐줄 사람이 없음", fix: "팟원 기획본 피드백 · Pro 콘텐츠 피드백", how: "매주 한 번, 내 편의 피드백" },
-    fan:     { pain: "좋아요만 누르고 다 떠남", fix: "시리즈 주제 · 저장 유도 대본 설계", how: "한 번 본 사람이 다시 오게" },
-    etc:     { pain: "적어주신 막막함", fix: "훅팟 4개 모듈로 한 번에 정리", how: "기획부터 인증까지 한 곳에서" }
+    topic:   { short: "주제", head: "뭘 올릴지 매번 고민", pain: "뭘 올려야 할지 매번 처음부터 고민", fix: "릴스 레퍼런스 → 4단 기획본 10초 변환", how: "보고 싶은 릴스 링크만 넣으면 내 주제 대본으로", act: "벤치마킹 릴스 1개 담기 →", tab: "plan" },
+    produce: { short: "제작", head: "대본이 없어서 못 찍음", pain: "찍고 싶은데 대본이 없어서 못 찍음", fix: "후킹·문제·보상·CTA 4단 대본 + 프롬프터", how: "생각 한 줄이 바로 촬영 대본이 됨", act: "오늘 대본 1개 뽑기 →", tab: "plan" },
+    exec:    { short: "실행", head: "메모만 쌓이고 못 올림", pain: "메모만 쌓이고 촬영 버튼을 못 누름", fix: "촬영 큐 · 맨 위 1개만 찍기", how: "고민 없이 오늘 찍을 1개만 남김", act: "촬영 큐 1개만 찍기 →", tab: "shoot" },
+    peer:    { short: "동료", head: "혼자 하면 3주를 못 넘김", pain: "혼자 하면 3주를 못 넘김", fix: "피드백 덱에서 서로 한 줄씩", how: "내 글도 평가받고, 남의 글도 봐주기", act: "다른 크리에이터 피드백 주기 →", tab: "feed" },
+    money:   { short: "수익", head: "조회수는 나오는데 매출 0원", pain: "조회수는 나오는데 매출은 0원", fix: "유입 5 : 신뢰 3 : 전환 2 피드 설계", how: "팔로워가 지갑을 여는 동선", act: "전환 피드 설계 보기 →", tab: "plan" },
+    coach:   { short: "코칭", head: "내 대본, 봐줄 사람이 없음", pain: "내 대본이 맞는지 봐줄 사람이 없음", fix: "피드백 덱 · 도움된 한 줄만 남기기", how: "매주 한 번, 내 편의 피드백", act: "피드백 받으러 가기 →", tab: "feed" },
+    fan:     { short: "찐팬", head: "좋아요만 누르고 다 떠남", pain: "좋아요만 누르고 다 떠남", fix: "시리즈 주제 · 저장 유도 대본 설계", how: "한 번 본 사람이 다시 오게", act: "시리즈 주제 정하기 →", tab: "plan" },
+    etc:     { short: "기타", head: "적어주신 그 막막함", pain: "적어주신 막막함", fix: "훅팟 4개 모듈로 한 번에 정리", how: "기획부터 인증까지 한 곳에서", act: "훅팟 둘러보기 →", tab: "plan" }
   };
 
-  const NEW_QUEUE_ITEM = (o) => ({ id: "q" + Date.now(), title: o.title || (o.raw || "").slice(0, 30), raw: o.raw, pain: o.pain, gain: o.gain, script: o.script, status: "ready" });
+  const NEW_QUEUE_ITEM = (o) => ({ id: "q" + Date.now(), title: o.title || (o.raw || "").slice(0, 30), raw: o.raw, pain: o.pain, gain: o.gain, script: o.script, pillar: o.pillar || "", status: "ready" });
 
   /* ════════════════════ 탭 · 헤더 ════════════════════ */
   let currentTab = "plan";
-  const VIEWS = { plan: "view-plan", shoot: "view-shoot", pod: "view-pod", my: "view-my" };
+  const VIEWS = { plan: "view-plan", shoot: "view-shoot", feed: "view-feed", my: "view-my" };
 
   function switchTab(t) {
     currentTab = t;
@@ -1156,6 +1428,7 @@
     window.scrollTo({ top: 0, behavior: "auto" });
     if (t === "my") renderMy();
     if (t === "shoot") renderShoot();
+    if (t === "feed") loadFeed();
   }
   document.querySelectorAll(".nav button").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
@@ -1174,7 +1447,7 @@
       b.setAttribute("aria-label", "로그인");
     }
   }
-  $("weekChip").addEventListener("click", () => switchTab("pod"));
+  $("weekChip").addEventListener("click", () => switchTab("my"));
   $("profileBtn").addEventListener("click", () => { if (authUser) switchTab("my"); else openStory(3, "view"); });
 
   /* ════════════════════ 기획 ════════════════════ */
@@ -1190,6 +1463,32 @@
     planInput.focus();
     toast("생각 한 줄 예시를 넣었어요!");
   });
+
+  /* ════════════════════ 콘텐츠 기둥 (유입 · 신뢰 · 전환) ════════════════════ */
+  const PILLARS = {
+    inflow:  { badge: "💡 유입 · 정보성", short: "정보성" },
+    trust:   { badge: "📖 신뢰 · 스토리", short: "스토리형" },
+    convert: { badge: "🎯 전환 · 구매", short: "구매전환형" }
+  };
+  let pillarSel = PILLARS[profile.pillar] ? profile.pillar : "";
+  function badgeHTML(pid) {
+    const p = PILLARS[pid];
+    return p ? `<span class="p-badge ${pid}">${p.badge}</span>` : "";
+  }
+  function renderPillarChips() {
+    document.querySelectorAll("#pillarRow .pillar").forEach((b) => {
+      const on = b.dataset.pillar === pillarSel;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  document.querySelectorAll("#pillarRow .pillar").forEach((b) => b.addEventListener("click", () => {
+    pillarSel = pillarSel === b.dataset.pillar ? "" : b.dataset.pillar;
+    profile.pillar = pillarSel;
+    saveJSON(K.PROFILE, profile);
+    renderPillarChips();
+    if (pillarSel) toast(`${PILLARS[pillarSel].badge} 기둥으로 잡았어요`);
+  }));
 
   const REEL_RE = /instagram\.com\/(reel|reels|p|tv)\//i;
   const isReelLink = (t) => REEL_RE.test(t) || /^https?:\/\/(www\.)?(instagram|youtube|tiktok)\./i.test(t);
@@ -1209,6 +1508,7 @@
 
   function setResult(o, badge) {
     $("resBadge").textContent = badge || "4단 대본 완성";
+    $("resPillar").innerHTML = badgeHTML(o && o.pillar ? o.pillar : pillarSel);
     $("outRaw").textContent = o.raw;
     $("outRaw").classList.remove("skeleton");
     $("outPain").value = o.pain;
@@ -1279,7 +1579,7 @@
     const raw = $("outRaw").textContent.trim();
     queue.unshift(NEW_QUEUE_ITEM({
       title: raw.replace(/^🔗 릴스 레퍼런스: /, "").split("\n")[0].slice(0, 30),
-      raw, pain: $("outPain").value.trim(), gain: $("outGain").value.trim(), script
+      raw, pain: $("outPain").value.trim(), gain: $("outGain").value.trim(), script, pillar: pillarSel
     }));
     meta.coins += 50; meta.score += 50;
     saveJSON(K.QUEUE, queue); saveJSON(K.META, meta);
@@ -1324,7 +1624,10 @@
       el.className = "q-card" + (isTop ? " top" : "");
       el.innerHTML = `
         <div class="q-top">
-          <span class="q-tag ${item.status === "done" ? "done" : ""}">${item.status === "done" ? "✅ 발행 완료" : isTop ? "🔥 오늘 1순위" : "대기"}</span>
+          <div class="q-badges">
+            <span class="q-tag ${item.status === "done" ? "done" : ""}">${item.status === "done" ? "✅ 발행 완료" : isTop ? "🔥 오늘 1순위" : "대기"}</span>
+            ${item.pillar ? badgeHTML(item.pillar) : ""}
+          </div>
           <button class="q-del" data-del="${item.id}" aria-label="삭제">✕</button>
         </div>
         <div class="q-title">${esc(item.title)}</div>
@@ -1401,7 +1704,6 @@
     }
     openSheet("verifySheet");
   }
-  $("verifyBtn").addEventListener("click", openVerify);
   $("verifyCancel").addEventListener("click", () => closeSheet("verifySheet"));
   $("verifySheet").addEventListener("click", (e) => { if (e.target === $("verifySheet")) closeSheet("verifySheet"); });
   $("verifyOk").addEventListener("click", () => {
@@ -1420,7 +1722,7 @@
     saveJSON(K.META, meta);
     closeSheet("verifySheet");
     renderAll();
-    switchTab("pod");
+    switchTab("my");
     toast("🔥 인증 완료! 이번 주 보드가 채워졌어요. +200 🪙");
     maybeNudge();
   });
@@ -1437,96 +1739,426 @@
   $("nudgeLogin").addEventListener("click", () => { closeSheet("nudgeSheet"); openStory(3, "view"); });
   $("nudgeSheet").addEventListener("click", (e) => { if (e.target === $("nudgeSheet")) closeSheet("nudgeSheet"); });
 
-  /* ════════════════════ 팟 ════════════════════ */
-  let openMember = -1;
-  let fbTargetName = POD[1].name;
+  /* ════════════════════ 피드백 덱 (포인트 경제) ════════════════════ */
+  const PT = { START: 20, REVIEW: 1, HELPFUL: 5, ASK: 10, INVITE: 20 };
+  function initPoints() {
+    const raw = store.get(K.POINTS);
+    if (raw === null) return PT.START;
+    const n = Number(raw);
+    return isFinite(n) ? Math.max(0, Math.round(n)) : PT.START;
+  }
+  let points = initPoints();
 
-  function renderPod() {
-    const n = weekDone();
-    $("podTitle").textContent = n === 0 ? "이번 주 아직 0개" : `이번 주 ${n}개 완료`;
-    $("podPct").textContent = `${n} / 3`;
-    const todayIdx = (new Date().getDay() + 6) % 7;
-    $("podWeek").innerHTML = DAYS.map((d, i) => {
-      const done = doneDays.includes(i);
-      return `<div class="wd ${done ? "done" : ""} ${i === todayIdx ? "today" : ""}"><span>${d}</span><i>${done ? "✓" : ""}</i></div>`;
-    }).join("");
+  const FEED = {
+    db: "idle",            // idle | ok | missing | error | guest
+    loading: false,
+    error: "",
+    posts: [],             // 남의 열린 글
+    deck: [],
+    idx: 0,
+    mine: [],              // DB에서 불러온 내 글 + 리뷰
+    myPosts: store.getJSON(K.MYPOSTS, []),   // DB 없을 때 기기에 저장
+    reviewed: new Set(store.getJSON(K.REVIEWED, [])),
+    refCode: store.get(K.REF) || "",
+    loadedFor: null
+  };
+  let askPick = null;
+  let askPillarSel = "";
 
-    const box = $("podMembers");
-    box.innerHTML = "";
-    POD.forEach((m, idx) => {
-      const done = m.me ? Math.min(3, weekDone()) : m.done;
-      const initial = m.name.replace(/^[0-9]조\s*/, "").charAt(0);
-      const colors = ["linear-gradient(135deg,#6c47ff,#9b7bff)", "linear-gradient(135deg,#12b886,#63e6be)", "linear-gradient(135deg,#f59f00,#ffc078)", "linear-gradient(135deg,#e64980,#ffa8c5)"];
-      const el = document.createElement("div");
-      el.innerHTML = `
-        <div class="mem" data-open="${idx}">
-          <div class="ava" style="background:${colors[idx % colors.length]}">${esc(initial)}</div>
-          <div class="mem-main">
-            <div class="mem-name">${esc(m.name)}${m.me ? '<span class="me">나</span>' : ""}</div>
-            <div class="mem-sub">${esc(m.handle)} · 🔥 ${m.streak}주 연속</div>
-            <div class="dots">${Array.from({ length: m.goal }, (_, i) => `<i class="${i < done ? "done" : ""}"></i>`).join("")}</div>
-          </div>
-          <span style="font-size:12px;color:var(--muted);font-weight:800;">${done}/${m.goal} ${openMember === idx ? "⌃" : "⌄"}</span>
-        </div>
-        ${openMember === idx ? `
-          <div class="mem-plan">
-            <div class="pl"><span class="pt">💡 원래 아이디어</span><span class="pv">${esc(m.raw)}</span></div>
-            <div class="pl"><span class="pt">😣 타겟의 문제</span><span class="pv">${esc(m.pain)}</span></div>
-            <div class="pl"><span class="pt">🎁 시청자 보상</span><span class="pv">${esc(m.gain)}</span></div>
-            <div class="pl"><span class="pt">🎬 촬영 대본</span><span class="pv">${esc(m.script)}</span></div>
-            <a class="pt" style="display:inline-block;margin-top:10px;text-decoration:none;" href="${m.url}" target="_blank" rel="noopener">📸 ${esc(m.handle)} 인스타 구경하기 ↗</a>
-          </div>` : ""}`;
-      box.appendChild(el);
-    });
-    updateFbPlaceholder();
-    box.querySelectorAll("[data-open]").forEach((d) => d.addEventListener("click", () => {
-      const idx = Number(d.dataset.open);
-      openMember = openMember === idx ? -1 : idx;
-      if (!POD[idx].me) fbTargetName = POD[idx].name;
-      renderPod();
-      if (openMember !== -1) updateFbPlaceholder();
-    }));
-    renderFeed();
+  function setPoints(n) {
+    points = Math.max(0, Math.round(Number(n) || 0));
+    store.set(K.POINTS, points);
+    const el = $("ptValue");
+    if (el) el.textContent = points.toLocaleString();
+  }
+  async function addPoints(delta) {
+    setPoints(points + delta);
+    if (!sbClient || !authUser) return;
+    try {
+      const r = await sbClient.rpc("hookpod_add_points", { p_delta: delta });
+      if (!r.error) {
+        const b = typeof r.data === "number" ? r.data : (r.data && r.data.balance);
+        if (typeof b === "number") setPoints(b);
+      }
+    } catch (e) { /* 기기 저장은 이미 반영 */ }
   }
 
-  function updateFbPlaceholder() {
-    $("fbInput").placeholder = `${fbTargetName}님께: 첫 줄 훅에 숫자 넣으면 훨씬 세질 것 같아요!`;
+  function renderPointsBar() {
+    const el = $("ptValue");
+    if (el) el.textContent = points.toLocaleString();
+    const note = $("askNote");
+    if (!note) return;
+    const left = Math.floor(points / PT.ASK);
+    note.textContent = points >= PT.ASK
+      ? `지금 ${points}P로 ${left}번 올릴 수 있어요. 기획에 적어둔 훅·대본을 그대로 쓸 수 있어요.`
+      : `지금 ${points}P. ${PT.ASK - points}P만 더 모으면 내 글을 올릴 수 있어요.`;
   }
 
-  function renderFeed() {
-    const box = $("fbList");
-    if (!feedbacks.length) {
-      box.innerHTML = `<p style="font-size:13px;color:var(--muted);padding:14px 0;line-height:1.6;">아직 피드백이 없어요. 팟원 카드를 열고 첫 한 줄을 남겨보세요.<br>피드백 1개마다 <b>+100 🪙</b>가 쌓여요.</p>`;
+  function isMissingTable(err) {
+    const code = err && err.code;
+    const m = String((err && (err.message || err.details || err.hint)) || "");
+    return code === "42P01" || code === "PGRST205" || /could not find the table|relation .* does not exist|schema cache/i.test(m);
+  }
+  function localMine() {
+    return (FEED.myPosts || []).slice();
+  }
+  function myPostList() {
+    const dbList = FEED.db === "ok" ? (FEED.mine || []) : [];
+    const locals = localMine().filter((p) => !dbList.some((d) => d.id === p.id));
+    return dbList.concat(locals);
+  }
+
+  async function loadFeed(force) {
+    renderPointsBar();
+    if (FEED.loading) return;
+    if (!authUser || !sbClient) {
+      FEED.db = "guest";
+      rebuildDeck();
+      renderMyPosts();
       return;
     }
-    box.innerHTML = feedbacks.slice(0, 12).map((f) => `
-      <div class="feed-item">
-        <div class="feed-txt"><b>${esc(f.from || "사은")} → ${esc(f.to || "팟")}</b><br>${esc(f.text)}</div>
-        <button class="feed-like" data-like="${f.id}">👍 ${f.helpful || 0}</button>
-      </div>`).join("");
-    box.querySelectorAll("[data-like]").forEach((b) => b.addEventListener("click", () => {
-      feedbacks = feedbacks.map((f) => f.id === b.dataset.like ? Object.assign({}, f, { helpful: (f.helpful || 0) + 1 }) : f);
-      meta.coins += 150; meta.score += 150;
-      saveJSON(K.FBS, feedbacks); saveJSON(K.META, meta);
-      renderAll();
-      toast("👍 도움됐어요! 작성자에게 +150 🪙");
-    }));
+    if (!force && FEED.loadedFor === authUser.id && FEED.db === "ok") {
+      rebuildDeck();
+      renderMyPosts();
+      return;
+    }
+    FEED.loading = true;
+    try {
+      try {
+        const pt = await sbClient.rpc("hookpod_ensure_points");
+        if (!pt.error) {
+          const row = Array.isArray(pt.data) ? pt.data[0] : pt.data;
+          if (row && typeof row.balance === "number") setPoints(row.balance);
+          if (row && row.ref_code) { FEED.refCode = row.ref_code; store.set(K.REF, row.ref_code); }
+        }
+      } catch (e) { /* 함수가 없으면 기기 포인트로 계속 */ }
+
+      const posts = await sbClient.from("feedback_posts")
+        .select("id, user_id, author_name, pillar, hook, body, created_at")
+        .eq("status", "open").neq("user_id", authUser.id)
+        .order("created_at", { ascending: false }).limit(40);
+      if (posts.error) throw posts.error;
+      FEED.posts = posts.data || [];
+
+      const mine = await sbClient.from("feedback_posts")
+        .select("id, pillar, hook, body, status, created_at")
+        .eq("user_id", authUser.id).order("created_at", { ascending: false }).limit(20);
+      if (mine.error) throw mine.error;
+      let reviews = [];
+      const myRows = mine.data || [];
+      if (myRows.length) {
+        const rv = await sbClient.from("feedback_reviews")
+          .select("id, post_id, reviewer_id, reviewer_name, verdict, comment, helpful, created_at")
+          .in("post_id", myRows.map((x) => x.id));
+        if (rv.error) throw rv.error;
+        reviews = rv.data || [];
+      }
+      FEED.mine = myRows.map((x) => Object.assign({}, x, { reviews: reviews.filter((r) => r.post_id === x.id) }));
+      FEED.db = "ok";
+      FEED.error = "";
+      FEED.loadedFor = authUser.id;
+      await claimRef();
+    } catch (err) {
+      FEED.db = isMissingTable(err) ? "missing" : "error";
+      FEED.error = (err && err.message) || "";
+      FEED.posts = [];
+      FEED.mine = [];
+    } finally {
+      FEED.loading = false;
+      rebuildDeck();
+      renderMyPosts();
+      renderPointsBar();
+    }
   }
 
-  $("fbSend").addEventListener("click", () => {
-    const inp = $("fbInput");
-    const txt = inp.value.trim();
-    if (!txt) { inp.focus(); return; }
-    const from = profile.insta ? profile.insta.replace(/^https?:\/\/(www\.)?instagram\.com\/?/, "@").replace(/\/$/, "").replace(/^@?/, "@") : "사은";
-    feedbacks.unshift({ id: "f" + Date.now(), from: from || "사은", to: fbTargetName, text: txt, helpful: 0 });
-    meta.coins += 100; meta.score += 100;
-    saveJSON(K.FBS, feedbacks); saveJSON(K.META, meta);
-    inp.value = "";
-    renderAll();
-    toast(`+100 🪙 ${fbTargetName}님께 피드백을 남겼어요.`);
-    maybeNudge();
+  function rebuildDeck() {
+    const real = (FEED.db === "ok" ? FEED.posts : [])
+      .filter((x) => !FEED.reviewed.has(x.id))
+      .map((x) => ({ id: x.id, author: x.author_name ? "@" + String(x.author_name).replace(/^@/, "") : "크리에이터", pillar: x.pillar, hook: x.hook, body: x.body, meta: ["방금 올라온 글"], sample: false }));
+    const samples = SAMPLE_CARDS
+      .filter((c) => !FEED.reviewed.has(c.id))
+      .map((c) => Object.assign({}, c, { sample: true }));
+    FEED.deck = real.length ? real : samples;
+    FEED.idx = 0;
+    renderDeck();
+  }
+
+  function currentCard() { return FEED.deck[FEED.idx] || null; }
+
+  function renderDeck() {
+    const box = $("deckArea");
+    if (!box) return;
+    const card = currentCard();
+    if (!card) {
+      $("deckLeft").textContent = "0장";
+      box.innerHTML = `
+        <div class="deck-empty">
+          <div class="em">🎉</div>
+          <h3>${FEED.db === "ok" ? "오늘 카드는 다 봤어요" : "지금은 평가할 카드가 없어요"}</h3>
+          <p>내 글을 올려두면 다른 크리에이터가 한 줄씩 봐줘요.<br>먼저 봐주면 <b>+1P</b>씩 쌓여요.</p>
+          <button class="btn-line" id="deckSampleBtn" type="button">샘플 카드로 연습하기</button>
+        </div>`;
+      const sb = $("deckSampleBtn");
+      if (sb) sb.addEventListener("click", () => {
+        FEED.deck = SAMPLE_CARDS.filter((c) => !FEED.reviewed.has(c.id));
+        FEED.idx = 0;
+        if (!FEED.deck.length) { toast("샘플 카드를 모두 평가했어요. 내 글을 올려보세요!"); return; }
+        renderDeck();
+      });
+      return;
+    }
+    $("deckLeft").textContent = `${FEED.idx + 1} / ${FEED.deck.length}`;
+    box.innerHTML = `
+      <article class="deck-card" id="deckCard">
+        <div class="dc-top">
+          <div class="q-badges">${badgeHTML(card.pillar)}</div>
+          <span class="dc-who">${esc(card.author || "크리에이터")}${card.sample ? " · 샘플" : ""}</span>
+        </div>
+        <h3 class="dc-hook">${esc(card.hook)}</h3>
+        ${card.body ? `<p class="dc-body">${esc(card.body)}</p>` : ""}
+        ${(card.meta && card.meta.length) ? `<div class="dc-meta">${card.meta.map((m) => `<span class="dc-chip">${esc(m)}</span>`).join("")}</div>` : ""}
+        <input class="dc-comment" id="deckComment" type="text" maxlength="80" placeholder="한 줄 코멘트 (선택) — 예: 첫 문장에 숫자 넣으면 더 세요" />
+        <div class="dc-act">
+          <button class="meh" data-verdict="meh" type="button">🤔 좀 아쉬워요</button>
+          <button class="hook" data-verdict="hook" type="button">🔥 후킹돼요</button>
+        </div>
+      </article>
+      <div class="deck-foot">
+        <span class="deck-ind"><b>${FEED.idx + 1}</b> / ${FEED.deck.length}</span>
+        ${FEED.deck.length > 1 ? `<button class="deck-skip" id="deckSkip" type="button">이 카드 넘기기</button>` : `<span class="deck-ind">한 장 남았어요</span>`}
+      </div>`;
+    box.querySelectorAll("[data-verdict]").forEach((b) => b.addEventListener("click", () => submitReview(b.dataset.verdict)));
+    if ($("deckSkip")) $("deckSkip").addEventListener("click", () => { FEED.idx += 1; renderDeck(); });
+  }
+
+  async function submitReview(verdict) {
+    const card = currentCard();
+    if (!card) return;
+    const inp = $("deckComment");
+    const comment = inp ? inp.value.trim() : "";
+    const el = $("deckCard");
+    if (el) el.classList.add(verdict === "hook" ? "out-r" : "out-l");
+    FEED.reviewed.add(card.id);
+    store.setJSON(K.REVIEWED, Array.from(FEED.reviewed));
+    if (!card.sample && authUser && sbClient && FEED.db === "ok") {
+      try {
+        await sbClient.from("feedback_reviews").insert({
+          post_id: card.id, reviewer_id: authUser.id, reviewer_name: displayName(),
+          verdict, comment: comment || null
+        });
+      } catch (e) { /* 로컬 기록은 유지 */ }
+    }
+    await addPoints(PT.REVIEW);
+    const label = verdict === "hook" ? "🔥 후킹돼요" : "🤔 좀 아쉬워요";
+    setTimeout(() => {
+      FEED.idx += 1;
+      renderDeck();
+      toast(`${label} 남겼어요 · +${PT.REVIEW}P (현재 ${points}P)`);
+    }, 230);
+  }
+
+  /* ── 내 글 피드백 요청 (-10P) ── */
+  function openAsk() {
+    if (!authUser) { openStory(3, "view"); toast("로그인하면 피드백을 주고받을 수 있어요"); return; }
+    if (points < PT.ASK) { openPointsShort(); return; }
+    askPick = null;
+    askPillarSel = "";
+    $("askHook").value = "";
+    renderAskList();
+    renderAskPillars();
+    openSheet("askSheet");
+  }
+  function renderAskList() {
+    const box = $("askList");
+    if (!box) return;
+    const items = queue.slice(0, 8);
+    box.innerHTML = items.length
+      ? items.map((q) => `<button class="ask-item ${askPick === q.id ? "on" : ""}" type="button" data-ask="${esc(q.id)}"><b>${esc((q.title || q.raw || "(제목 없음)").slice(0, 70))}</b></button>`).join("")
+      : `<p style="font-size:12.5px;color:var(--muted);padding:2px 2px 8px;line-height:1.55;">기획에 담아둔 대본이 아직 없어요. 아래에 새 훅을 바로 적어도 돼요.</p>`;
+    box.querySelectorAll("[data-ask]").forEach((b) => b.addEventListener("click", () => {
+      askPick = askPick === b.dataset.ask ? null : b.dataset.ask;
+      renderAskList();
+    }));
+  }
+  function renderAskPillars() {
+    document.querySelectorAll("#askPillarRow .pillar").forEach((b) => {
+      const on = b.dataset.pillar === askPillarSel;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  document.querySelectorAll("#askPillarRow .pillar").forEach((b) => b.addEventListener("click", () => {
+    askPillarSel = askPillarSel === b.dataset.pillar ? "" : b.dataset.pillar;
+    renderAskPillars();
+  }));
+
+  async function submitAsk() {
+    if (points < PT.ASK) { closeSheet("askSheet"); openPointsShort(); return; }
+    const hookInput = $("askHook").value.trim();
+    const item = askPick ? queue.find((q) => q.id === askPick) : null;
+    const hook = (hookInput || (item ? (item.title || item.raw) : "")).trim();
+    if (!hook) { toast("올릴 훅을 고르거나 한 줄 적어주세요"); return; }
+    const pillar = askPillarSel || (item && item.pillar) || pillarSel || "inflow";
+    const body = item
+      ? [item.pain ? "문제: " + item.pain : "", item.gain ? "약속: " + item.gain : ""].filter(Boolean).join("\n")
+      : "";
+    const btn = $("askOk");
+    btn.disabled = true;
+    const old = btn.textContent;
+    btn.textContent = "올리는 중…";
+    try {
+      const post = { id: "local-" + Date.now(), pillar, hook: hook.slice(0, 140), body, status: "open", created_at: new Date().toISOString(), reviews: [] };
+      let saved = false;
+      if (authUser && sbClient && FEED.db === "ok") {
+        try {
+          const ins = await sbClient.from("feedback_posts")
+            .insert({ user_id: authUser.id, author_name: displayName(), pillar, hook: post.hook, body })
+            .select("id").maybeSingle();
+          if (!ins.error && ins.data && ins.data.id) { post.id = ins.data.id; saved = true; }
+        } catch (e) { saved = false; }
+      }
+      if (!saved) {
+        FEED.myPosts.unshift(post);
+        store.setJSON(K.MYPOSTS, FEED.myPosts);
+      }
+      await addPoints(-PT.ASK);
+      closeSheet("askSheet");
+      toast(`피드백 요청을 올렸어요 · -${PT.ASK}P`);
+      if (authUser) loadFeed(true); else renderMyPosts();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = old;
+    }
+  }
+
+  /* ── 내가 받은 피드백 ── */
+  function renderMyPosts() {
+    const box = $("myPosts");
+    if (!box) return;
+    const list = myPostList();
+    $("myPostCount").textContent = list.length ? `${list.length}편` : "";
+    if (!list.length) {
+      box.innerHTML = `<p class="feed-note" style="margin:0;padding:6px 2px 2px;">아직 올린 글이 없어요. 내 훅을 올리면 다른 크리에이터가 한 줄로 봐줘요.</p>`;
+      return;
+    }
+    box.innerHTML = list.map((p) => {
+      const rvs = p.reviews || [];
+      return `<div class="mypost">
+        <div class="mp-top">
+          <div class="q-badges">${badgeHTML(p.pillar)}</div>
+          <span class="mp-state">${rvs.length ? rvs.length + "개 받음" : "평가 대기"}</span>
+        </div>
+        <div class="mp-hook">${esc(p.hook)}</div>
+        ${rvs.map((r) => `
+          <div class="rv">
+            <span class="rv-v">${r.verdict === "hook" ? "🔥" : "🤔"}</span>
+            <div class="rv-main">
+              <div class="rv-name">${esc(r.reviewer_name || "크리에이터")}</div>
+              <div class="rv-c"${r.comment ? "" : ' style="color:var(--muted)"'}>${esc(r.comment || "코멘트 없이 평가만 남겼어요")}</div>
+            </div>
+            <button class="rv-help" data-help="${esc(r.id)}" ${r.helpful ? "disabled" : ""}>${r.helpful ? "보냄 ✓" : "💡 도움됐어요 · 5P"}</button>
+          </div>`).join("")}
+      </div>`;
+    }).join("");
+    box.querySelectorAll("[data-help]").forEach((b) => b.addEventListener("click", () => sendHelp(b.dataset.help)));
+  }
+
+  async function sendHelp(reviewId) {
+    let target = null;
+    myPostList().forEach((p) => (p.reviews || []).forEach((r) => { if (r.id === reviewId) target = r; }));
+    if (!target || target.helpful) return;
+    if (points < PT.HELPFUL) { openPointsShort(); return; }
+    if (authUser && sbClient && FEED.db === "ok") {
+      try {
+        const up = await sbClient.from("feedback_reviews").update({ helpful: true }).eq("id", reviewId);
+        if (up.error) { toast("잠시 후 다시 시도해 주세요."); return; }
+        const sp = await sbClient.rpc("hookpod_send_points", { p_to: target.reviewer_id, p_amount: PT.HELPFUL });
+        if (sp.error) { toast(sp.error.message || "포인트 전송에 실패했어요"); return; }
+        if (typeof sp.data === "number") setPoints(sp.data);
+      } catch (e) { toast("포인트 전송에 실패했어요"); return; }
+    } else {
+      setPoints(points - PT.HELPFUL);
+    }
+    target.helpful = true;
+    renderMyPosts();
+    toast(`💡 도움됐어요 · ${PT.HELPFUL}P를 보냈어요`);
+  }
+
+  /* ── 포인트 부족 안내 · 친구 초대 ── */
+  function openPointsShort() {
+    $("ptShortNow").textContent = points + "P";
+    openSheet("ptShortSheet");
+  }
+  function inviteLink() {
+    const base = location.origin + location.pathname;
+    if (!FEED.refCode) return base;
+    return base + "?ref=" + encodeURIComponent(FEED.refCode);
+  }
+  async function claimRef() {
+    const m = location.search.match(/[?&]ref=([^&]+)/);
+    if (!m || !authUser || !sbClient) return;
+    const key = "hookpod_ref_done_" + authUser.id;
+    if (store.get(key)) return;
+    try {
+      const r = await sbClient.rpc("hookpod_claim_ref", { p_code: decodeURIComponent(m[1]) });
+      store.set(key, "1");
+      if (!r.error && r.data === "ok") {
+        await addPoints(0);
+        toast("🎉 친구 초대 보너스 +20P가 들어왔어요!");
+      }
+    } catch (e) { /* 초대 정산은 다음에 */ }
+  }
+
+  /* ── 오프라인 모임 공지 ── */
+  let meetJoined = !!store.get(K.MEET);
+  function renderMeet() {
+    const b = $("meetBtn");
+    if (!b) return;
+    b.classList.toggle("on", meetJoined);
+    b.textContent = meetJoined ? "신청 완료 ✓ · 다시 누르면 취소" : "참여 신청";
+  }
+
+  function displayName() {
+    const u = authUser || {};
+    const meta = u.user_metadata || {};
+    const raw = meta.name || meta.full_name || meta.nickname || (u.email || "").split("@")[0] || "크리에이터";
+    return String(raw).replace(/^@/, "").slice(0, 20);
+  }
+
+  $("askBtn").addEventListener("click", openAsk);
+  $("askCancel").addEventListener("click", () => closeSheet("askSheet"));
+  $("askOk").addEventListener("click", submitAsk);
+  $("askSheet").addEventListener("click", (e) => { if (e.target === $("askSheet")) closeSheet("askSheet"); });
+  $("ptShortClose").addEventListener("click", () => closeSheet("ptShortSheet"));
+  $("ptShortSheet").addEventListener("click", (e) => { if (e.target === $("ptShortSheet")) closeSheet("ptShortSheet"); });
+  $("ptShortReview").addEventListener("click", () => {
+    closeSheet("ptShortSheet");
+    switchTab("feed");
+    $("deckArea").scrollIntoView({ behavior: "smooth", block: "center" });
   });
-  $("fbInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("fbSend").click(); });
+  $("ptShortInvite").addEventListener("click", async () => {
+    if (!authUser) { closeSheet("ptShortSheet"); openStory(3, "view"); return; }
+    const link = inviteLink();
+    const done = () => toast("초대 링크를 복사했어요. 친구가 이 링크로 가입하면 +20P!");
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(link); done(); return; } catch (e) { /* 폴백 */ }
+    }
+    legacyCopy(link, done);
+  });
+  $("meetBtn").addEventListener("click", () => {
+    meetJoined = !meetJoined;
+    store.set(K.MEET, meetJoined ? "1" : "");
+    renderMeet();
+    toast(meetJoined ? "신청했어요. 장소·최종 일정은 개별 안내돼요." : "신청을 취소했어요.");
+  });
+
+  function renderFeedUI() {
+    setPoints(points);
+    renderDeck();
+    renderMyPosts();
+    renderMeet();
+    renderPointsBar();
+  }
 
   /* ════════════════════ 마이 ════════════════════ */
   function renderMy() {
@@ -1544,6 +2176,13 @@
     $("tierVal").textContent = meta.score >= 3000 ? "💎 다이아 팟" : meta.score >= 2000 ? "🥇 골드 메이커" : meta.score >= 1000 ? "🥈 실버 메이커" : "🥉 루키 메이커";
     $("archiveVal").textContent = queue.length + "편";
     $("myGreeting").textContent = profile.goal ? `목표: ${profile.goal}` : "오늘도 한 편, 가볍게.";
+    const wn = weekDone();
+    $("myWeekPct").textContent = `${wn} / 3`;
+    const ti = (new Date().getDay() + 6) % 7;
+    $("myWeek").innerHTML = DAYS.map((d, i) => {
+      const done = doneDays.includes(i);
+      return `<div class="wd ${done ? "done" : ""} ${i === ti ? "today" : ""}"><span>${d}</span><i>${done ? "✓" : ""}</i></div>`;
+    }).join("");
   }
 
   $("editProfileBtn").addEventListener("click", () => openStory(4, "view"));
@@ -1718,6 +2357,7 @@
     settling = true;
     try {
       await pullState(user);
+      loadFeed(true);
       const open = !storyEl.hidden;
       if (profile.done) store.set(K.SEEN, "1");
       if (open && storyMode === "view") { closeStory(); toast(LOGIN_OK); return; }
@@ -1761,6 +2401,8 @@
   $("loginBtn").addEventListener("click", async () => {
     if (authUser && sbClient) {
       await sbClient.auth.signOut();
+      FEED.loadedFor = null; FEED.db = "guest"; FEED.posts = []; FEED.mine = [];
+      rebuildDeck(); renderMyPosts();
       toast("로그아웃했어요. 기록은 이 기기에 남아 있어요.");
     } else openStory(3, "view");
   });
@@ -1837,7 +2479,7 @@
     if (n === 2) startScenes();
     if (n === 3) { $("authMsg").textContent = ""; $("authMsg").className = "a-msg"; }
     if (n === 4) renderPainChips();
-    if (n === 5) startBottlenecks();
+    if (n === 5) startSolutions();
   }
 
   /* STEP 1 */
@@ -2004,7 +2646,7 @@
     toast("설문은 '마이 → 프로필 수정'에서 언제든 다시 할 수 있어요.");
   });
 
-  /* STEP 5 */
+  /* STEP 5 — 1장씩 집중하는 토스식 솔루션 카드 */
   function bottleneckIds() {
     const order = ["topic", "produce", "exec", "peer", "money", "coach", "fan", "etc"];
     const picked = order.filter((id) => profile.pains.includes(id));
@@ -2012,31 +2654,85 @@
     order.forEach((id) => { if (out.length < 4 && !out.includes(id)) out.push(id); });
     return out;
   }
-  function startBottlenecks() {
-    const ids = bottleneckIds();
-    const list = $("bnList");
-    list.innerHTML = ids.map((id, i) => {
-      const b = BN[id] || BN.etc;
-      const custom = id === "etc" && profile.etc ? profile.etc : null;
-      return `<button class="bn" type="button" data-bn="${i}" aria-pressed="false">
-        <span class="n">${i + 1}</span>
-        <span class="bd">
-          <span class="p">${esc(custom || b.pain)}</span>
-          <span class="s"><b>훅팟 →</b> ${esc(b.fix)}<br>${esc(b.how)}</span>
-        </span>
-      </button>`;
-    }).join("");
-    $("bnFinal").classList.remove("in");
-    const cards = [...list.querySelectorAll(".bn")];
-    cards.forEach((el, i) => setTimeout(() => { el.classList.add("in"); setBnActive(el); }, 380 + i * 540));
-    cards.forEach((el) => el.addEventListener("click", () => setBnActive(el)));
-    setTimeout(() => $("bnFinal").classList.add("in"), 480 + ids.length * 540);
+
+  let solIds = [], solIdx = 0;
+
+  function startSolutions() {
+    solIds = bottleneckIds();
+    solIdx = 0;
+    $("solGoal").textContent = "🎯 " + (profile.goal ? profile.goal : "첫 릴스 1편부터");
+    $("solTabs").innerHTML = solIds.map((id, i) =>
+      `<button class="sol-tab" type="button" role="tab" data-sol="${i}" aria-selected="false"><b>${i + 1}</b>${esc((BN[id] || BN.etc).short)}</button>`
+    ).join("");
+    $("solTabs").querySelectorAll("[data-sol]").forEach((btn) => {
+      btn.addEventListener("click", () => setSol(Number(btn.dataset.sol)));
+    });
+    setSol(0);
   }
-  function setBnActive(el) {
-    document.querySelectorAll("#bnList .bn").forEach((c) => { c.classList.remove("on"); c.setAttribute("aria-pressed", "false"); });
-    el.classList.add("on");
-    el.setAttribute("aria-pressed", "true");
+
+  function setSol(i, dir) {
+    if (!solIds.length) return;
+    solIdx = Math.max(0, Math.min(solIds.length - 1, i));
+    const id = solIds[solIdx];
+    const b = BN[id] || BN.etc;
+    const custom = id === "etc" && profile.etc ? profile.etc : "";
+    $("solStage").innerHTML = `
+      <article class="sol-card in ${dir === -1 ? "rev" : ""}">
+        <span class="sol-step">${solIdx + 1}순위 병목</span>
+        <h3 class="sol-problem">${esc(b.head)}</h3>
+        ${custom ? `<p class="sol-sub" style="margin:8px 0 0">${esc("적어주신: " + custom)}</p>` : ""}
+        <div class="sol-fix">
+          <span class="fl">훅팟의 해결책</span>
+          <span class="fv">${esc(b.fix)}</span>
+          <span class="fh">${esc(b.how)}</span>
+        </div>
+        <button class="sol-act" type="button" data-go="${esc(b.tab)}" data-act="${esc(b.act)}">${esc(b.act)}</button>
+      </article>`;
+    $("solInd").innerHTML = `<b>${solIdx + 1}</b> / ${solIds.length}`;
+    $("solPrev").disabled = solIdx === 0;
+    $("solNext").disabled = solIdx === solIds.length - 1;
+    $("solTabs").querySelectorAll("[data-sol]").forEach((btn, k) => {
+      const on = k === solIdx;
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    const act = $("solStage").querySelector("[data-go]");
+    if (act) act.addEventListener("click", () => {
+      const tab = act.dataset.go || "plan";
+      store.set(K.SEEN, "1");
+      closeStory();
+      switchTab(tab);
+      if (tab === "plan") setTimeout(() => $("planInput").focus(), 280);
+      toast("좋아요. 여기서 바로 시작하면 돼요!");
+    });
   }
+
+  $("solPrev").addEventListener("click", () => setSol(solIdx - 1, -1));
+  $("solNext").addEventListener("click", () => setSol(solIdx + 1, 1));
+
+  (function solSwipe() {
+    const stage = $("solStage");
+    let x0 = null, y0 = null;
+    stage.addEventListener("touchstart", (e) => {
+      const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY;
+    }, { passive: true });
+    stage.addEventListener("touchend", (e) => {
+      if (x0 === null) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - x0, dy = t.clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        setSol(solIdx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  })();
+
+  document.addEventListener("keydown", (e) => {
+    if (storyEl.hidden || storyStep !== 5) return;
+    if (e.key === "ArrowRight") setSol(solIdx + 1, 1);
+    if (e.key === "ArrowLeft") setSol(solIdx - 1, -1);
+  });
+
   $("enterBtn").addEventListener("click", () => {
     store.set(K.SEEN, "1");
     closeStory();
@@ -2049,12 +2745,14 @@
   function renderAll() {
     renderHeader();
     renderShoot();
-    renderPod();
+    renderFeedUI();
     renderMy();
+    renderPillarChips();
   }
 
   renderAll();
   switchTab("plan");
+  loadFeed();
 
   let onboardingLaunched = false;
   function launchOnboarding(step) {
