@@ -126,22 +126,15 @@ create policy feedback_reviews_delete on public.feedback_reviews
   for delete to authenticated
   using (reviewer_id = auth.uid());
 
--- user_points : 내 잔액만 조회·수정 (다른 사람 잔액은 함수로만 이동)
+-- user_points : 내 잔액 '조회'만 허용.
+-- 잔액 쓰기는 아래 security definer 함수만 한다 (클라이언트가 직접 잔액을 바꾸지 못하게).
 drop policy if exists user_points_select on public.user_points;
 create policy user_points_select on public.user_points
   for select to authenticated
   using (user_id = auth.uid());
 
 drop policy if exists user_points_insert on public.user_points;
-create policy user_points_insert on public.user_points
-  for insert to authenticated
-  with check (user_id = auth.uid());
-
 drop policy if exists user_points_update on public.user_points;
-create policy user_points_update on public.user_points
-  for update to authenticated
-  using (user_id = auth.uid())
-  with check (user_id = auth.uid());
 
 -- ─────────────────── 4. 포인트 함수 ───────────────────
 
@@ -193,6 +186,10 @@ declare
 begin
   if auth.uid() is null then
     raise exception '로그인이 필요해요.';
+  end if;
+  -- 허용된 액션 금액만 (+1 리뷰 / -10 요청 / +5·-5 도움됐어요 / 0 재조회 / +20 초대)
+  if p_delta is null or p_delta not in (0, 1, -10, 5, -5, 20) then
+    raise exception '허용되지 않은 포인트 요청이에요.';
   end if;
 
   perform public.hookpod_ensure_points();
