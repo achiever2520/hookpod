@@ -811,7 +811,7 @@
     background: rgba(255,255,255,.07); color: #fff; font-size: 17px; line-height: 1; padding: 0 0 2px;
   }
   .sol-arrow[disabled] { opacity: .26; }
-  .sol-cta { position: sticky; bottom: 0; margin-top: 16px; padding: 14px 0 calc(6px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(10,9,18,0), rgba(10,9,18,.94) 34%); }
+  .sol-cta { position: sticky; bottom: 0; margin-top: auto; padding: 14px 0 calc(6px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(10,9,18,0), rgba(10,9,18,.94) 34%); }
   .sol-cta .btn-primary { background: #6c47ff; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1032,6 +1032,7 @@
     <h2>💌 내 글 피드백 받기</h2>
     <p>올리면 <b>-10P</b>. 다른 크리에이터가 🔥 / 🤔 중에 하나 고르고 한 줄 코멘트를 남겨줘요.</p>
     <p style="font-size:11.5px;font-weight:800;color:var(--text);margin-bottom:7px;">① 어떤 걸 올릴까요?</p>
+    <p class="feed-note hidden" id="askGuestNote" style="margin:-2px 0 9px;">지금은 로그인 전이라 이 기기에만 올라가요. 로그인하면 다른 크리에이터가 실제로 봐줘요.</p>
     <div class="ask-list" id="askList"></div>
     <input type="text" id="askHook" placeholder="또는 새 훅을 바로 적기 — 예) 월급 300 직장인이 퇴근 후 30분으로 끝내는 법" maxlength="120" autocomplete="off" />
     <p style="font-size:11.5px;font-weight:800;color:var(--text);margin:14px 0 7px;">② 기둥</p>
@@ -1959,8 +1960,9 @@
 
   /* ── 내 글 피드백 요청 (-10P) ── */
   function openAsk() {
-    if (!authUser) { openStory(3, "view"); toast("로그인하면 피드백을 주고받을 수 있어요"); return; }
     if (points < PT.ASK) { openPointsShort(); return; }
+    const note = $("askGuestNote");
+    if (note) note.classList.toggle("hidden", !!authUser);
     askPick = null;
     askPillarSel = "";
     $("askHook").value = "";
@@ -2218,8 +2220,9 @@
 
   function snapshot() {
     return {
-      v: 10, updatedAt: new Date().toISOString(),
-      profile: profile, queue: queue, doneDays: doneDays, feedbacks: feedbacks, meta: meta
+      v: 11, updatedAt: new Date().toISOString(),
+      profile: profile, queue: queue, doneDays: doneDays, feedbacks: feedbacks, meta: meta,
+      points: points, myPosts: localMine()
     };
   }
 
@@ -2232,6 +2235,8 @@
       if (Array.isArray(s.doneDays)) doneDays = s.doneDays;
       if (Array.isArray(s.feedbacks)) feedbacks = s.feedbacks;
       if (s.meta && typeof s.meta === "object") meta = Object.assign({}, DEFAULT_META, s.meta);
+      if (typeof s.points === "number") { points = Math.max(0, Math.round(s.points)); store.set(K.POINTS, points); }
+      if (Array.isArray(s.myPosts)) { FEED.myPosts = s.myPosts; store.setJSON(K.MYPOSTS, FEED.myPosts); }
       store.setJSON(K.PROFILE, profile); store.setJSON(K.QUEUE, queue); store.setJSON(K.DAYS, doneDays);
       store.setJSON(K.FBS, feedbacks); store.setJSON(K.META, meta);
       if (s.updatedAt) store.set(K.TS, s.updatedAt);
