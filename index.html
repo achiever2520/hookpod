@@ -992,6 +992,7 @@
       </div>
 
       <button class="btn-primary" id="surveyDone" type="button">완료</button>
+      <button class="a-guest" id="surveySkip" type="button">나중에 할게요</button>
     </section>
 
     <!-- STEP 5: 병목 → 솔루션 -->
@@ -1557,6 +1558,9 @@
   let sbClient = null, authUser = null, syncBusy = false, tableState = "unknown";
   let authMode = "signup";
   const providers = { google: null, kakao: null };
+  const LOGIN_OK = "🪝 로그인 완료! 기록이 계정에 저장돼요.";
+  /* 카카오·구글 로그인 후 돌아온 페이지인지 (해시/쿼리에 토큰·코드가 남아 있는 순간) */
+  const oauthReturn = /(access_token|refresh_token|error_description|code)=/.test((location.hash || "") + (location.search || ""));
 
   try {
     if (window.supabase && typeof window.supabase.createClient === "function") {
@@ -1694,8 +1698,37 @@
 
   function afterAuth() {
     $("authMsg").textContent = "";
+    if (profile.done) {
+      store.set(K.SEEN, "1");
+      if (!storyEl.hidden) closeStory();
+      toast(LOGIN_OK);
+      return;
+    }
     if (storyMode === "onboard") showStep(4);
-    else { closeStory(); toast("🪝 로그인 완료! 기록이 계정에 저장돼요."); }
+    else { closeStory(); toast(LOGIN_OK); }
+  }
+
+  /* 로그인 상태가 확정된 뒤 화면 정리:
+     - 이미 설문을 끝낸 계정이면 온보딩을 닫고 바로 메인으로 (로그인 화면 재노출 금지)
+     - 설문 전이면 1~3단계를 건너뛰고 4단계(설문)부터 */
+  let settling = false;
+  async function settleAuth(fresh) {
+    const user = authUser;
+    if (!user || settling) return;
+    settling = true;
+    try {
+      await pullState(user);
+      const open = !storyEl.hidden;
+      if (profile.done) store.set(K.SEEN, "1");
+      if (open && storyMode === "view") { closeStory(); toast(LOGIN_OK); return; }
+      if (profile.done) {
+        if (open) closeStory();
+        if (fresh) toast(LOGIN_OK);
+        return;
+      }
+      if (open) { if (storyMode === "onboard" && storyStep <= 3) showStep(4); }
+      else if (fresh) launchOnboarding(4);
+    } finally { settling = false; }
   }
 
   $("kakaoBtn").addEventListener("click", async () => {
@@ -1734,24 +1767,26 @@
 
   async function initAuth() {
     if (!sbClient) { renderHeader(); return; }
-    try {
-      const res = await sbClient.auth.getSession();
-      authUser = res && res.data && res.data.session ? res.data.session.user : null;
-    } catch (e) { authUser = null; }
-    renderHeader();
-    if (authUser) await pullState(authUser);
+
+    /* OAuth 리다이렉트로 돌아오면 getSession() 안에서 SIGNED_IN 이벤트가 먼저 발생한다.
+       그때를 놓치지 않도록 리스너를 getSession()보다 먼저 등록한다. */
     sbClient.auth.onAuthStateChange((event, session) => {
       const prev = authUser && authUser.id;
       authUser = session ? session.user : null;
       renderHeader(); renderMy();
       if (event === "SIGNED_IN" && authUser && prev !== authUser.id) {
-        setTimeout(async () => {
-          await pullState(authUser);
-          if (!$("story").hidden && storyStep === 3) afterAuth();
-          else if ($("story").hidden) toast("🪝 로그인 완료! 기록이 계정에 저장돼요.");
-        }, 0);
+        setTimeout(() => { settleAuth(true); }, 0);
       }
     });
+
+    try {
+      const res = await sbClient.auth.getSession();
+      authUser = res && res.data && res.data.session ? res.data.session.user : null;
+    } catch (e) { authUser = null; }
+    renderHeader();
+    renderMy();
+    /* 이벤트 대신 getSession()에서만 세션이 확인된 복귀(이벤트 유실)도 똑같이 정리한다 */
+    if (authUser) await settleAuth(oauthReturn);
     if (/error_description=/.test(location.hash || "")) {
       const m = decodeURIComponent((location.hash.match(/error_description=([^&]+)/) || [])[1] || "");
       setTimeout(() => {
@@ -1961,6 +1996,14 @@
     showStep(5);
   });
 
+  /* 설문 건너뛰기: 로그인·재방문 사용자가 4단계에 갇히지 않도록 (마이 → 프로필 수정에서 다시 가능) */
+  $("surveySkip").addEventListener("click", () => {
+    store.set(K.SEEN, "1");
+    closeStory();
+    switchTab("plan");
+    toast("설문은 '마이 → 프로필 수정'에서 언제든 다시 할 수 있어요.");
+  });
+
   /* STEP 5 */
   function bottleneckIds() {
     const order = ["topic", "produce", "exec", "peer", "money", "coach", "fan", "etc"];
@@ -2012,11 +2055,20 @@
 
   renderAll();
   switchTab("plan");
-  initAuth();
 
-  if (!store.get(K.SEEN) && !profile.done) {
-    openStory(1, "onboard");
+  let onboardingLaunched = false;
+  function launchOnboarding(step) {
+    if (onboardingLaunched) return;
+    onboardingLaunched = true;
+    openStory(step || 1, "onboard");
   }
+
+  /* 로그인 상태를 먼저 확인한 뒤에 첫 화면을 연다.
+     (카카오 로그인 복귀 시 온보딩 1단계가 깔리고 다시 로그인을 요구하던 문제 방지) */
+  (async () => {
+    try { await initAuth(); } catch (e) { /* 로그인 확인이 실패해도 화면은 열어 준다 */ }
+    if (!onboardingLaunched && !oauthReturn && !store.get(K.SEEN) && !profile.done) launchOnboarding(authUser ? 4 : 1);
+  })();
 
   if (!storageOK) setTimeout(() => toast("⚠️ 이 브라우저는 저장이 제한돼 새로고침하면 기록이 초기화돼요"), 2600);
 
