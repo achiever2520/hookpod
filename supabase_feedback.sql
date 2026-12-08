@@ -301,10 +301,30 @@ grant execute on function public.hookpod_add_points(int)      to authenticated;
 grant execute on function public.hookpod_send_points(uuid, int) to authenticated;
 grant execute on function public.hookpod_claim_ref(text)      to authenticated;
 
--- ─────────────────── 5. 확인 ───────────────────
--- 아래 표 3개가 보이면 성공이에요.
+-- ─────────────────── 5. 기기 간 동기화 표 (hookpod_states) ───────────────────
+-- 훅팟의 기록(큐·설문·피드백·포인트)을 기기끼리 맞추는 표.
+-- 앱은 이 표를 먼저 쓰고, 막히면 계정 메타데이터로 자동 우회한다.
+create table if not exists public.hookpod_states (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  state      jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.hookpod_states enable row level security;
+
+-- 내 줄만 읽고 쓰기 (앱이 로그인한 사용자로 직접 upsert 한다)
+drop policy if exists hookpod_states_all on public.hookpod_states;
+create policy hookpod_states_all on public.hookpod_states
+  for all to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+grant select, insert, update on public.hookpod_states to authenticated;
+
+-- ─────────────────── 6. 확인 ───────────────────
+-- 아래 표 4개가 보이면 성공이에요.
 select table_name
   from information_schema.tables
  where table_schema = 'public'
-   and table_name in ('feedback_posts', 'feedback_reviews', 'user_points')
+   and table_name in ('feedback_posts', 'feedback_reviews', 'user_points', 'hookpod_states')
  order by table_name;

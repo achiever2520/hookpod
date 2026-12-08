@@ -97,6 +97,15 @@
     display: grid; place-items: center; font-size: 14px; color: var(--text); font-weight: 800; padding: 0;
   }
   .pf-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sync-pill {
+    width: 30px; height: 30px; border-radius: 50%; border: 0; background: transparent; color: var(--muted);
+    display: grid; place-items: center; font-size: 14px; line-height: 1; padding: 0;
+  }
+  .sync-pill[hidden] { display: none; }
+  .sync-pill.ok { color: var(--ok); }
+  .sync-pill.err { color: #e5484d; }
+  .sync-pill.busy { animation: syncPulse 1.1s ease-in-out infinite; }
+  @keyframes syncPulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 
   .view { padding-top: 6px; animation: viewIn .3s cubic-bezier(.22,1,.36,1); }
   @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -834,6 +843,7 @@
   <header class="hd">
     <div class="brand"><span class="hook">🪝</span>훅팟</div>
     <div class="hd-right">
+      <button class="sync-pill" id="syncPill" type="button" aria-label="동기화 상태" title="지금 동기화" hidden>☁️</button>
       <button class="week-chip" id="weekChip" type="button">이번 주 0/3 🔥</button>
       <button class="pf-btn" id="profileBtn" type="button" aria-label="내 계정">👤</button>
     </div>
@@ -1297,7 +1307,8 @@
     META: "hookpod_lockin_meta_v7", PROFILE: "hookpod_profile_v3", SEEN: "hookpod_onboard_seen_v3",
     NUDGE: "hookpod_nudge_v3", TS: "hookpod_state_ts_v9",
     POINTS: "hookpod_points_v5", REVIEWED: "hookpod_reviewed_v5", MYPOSTS: "hookpod_myposts_v5",
-    REF: "hookpod_ref_v5", MEET: "hookpod_meet_v5"
+    REF: "hookpod_ref_v5", MEET: "hookpod_meet_v5",
+    DELETED: "hookpod_deleted_ids_v10", SYNCAT: "hookpod_sync_at_v10"
   };
   const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
 
@@ -1318,6 +1329,10 @@
   let queue = store.getJSON(K.QUEUE, []);
   let doneDays = store.getJSON(K.DAYS, []);
   let feedbacks = store.getJSON(K.FBS, []);
+  /* 지운 큐 항목의 흔적표(툼스톤) — { id: 삭제시각 }. 기기 간 병합에서 부활을 막는다. */
+  let deletedQueueIds = store.getJSON(K.DELETED, {});
+  if (!deletedQueueIds || typeof deletedQueueIds !== "object" || Array.isArray(deletedQueueIds)) deletedQueueIds = {};
+  let syncDirty = false;   // 마지막 push 이후 로컬 변경이 남아 있는지
   let meta = Object.assign({}, DEFAULT_META, store.getJSON(K.META, {}));
   let profile = Object.assign({}, DEFAULT_PROFILE, store.getJSON(K.PROFILE, {}));
 
@@ -1326,6 +1341,7 @@
   let syncTimer = null;
   function touch() {
     store.set(K.TS, new Date().toISOString());
+    syncDirty = true;
     if (sbClient && authUser) { clearTimeout(syncTimer); syncTimer = setTimeout(pushState, 1200); }
   }
 
@@ -1410,7 +1426,11 @@
     etc:     { short: "기타", head: "적어주신 그 막막함", pain: "적어주신 막막함", fix: "훅팟 4개 모듈로 한 번에 정리", how: "기획부터 인증까지 한 곳에서", act: "훅팟 둘러보기 →", tab: "plan" }
   };
 
-  const NEW_QUEUE_ITEM = (o) => ({ id: "q" + Date.now(), title: o.title || (o.raw || "").slice(0, 30), raw: o.raw, pain: o.pain, gain: o.gain, script: o.script, pillar: o.pillar || "", status: "ready" });
+  const NEW_QUEUE_ITEM = (o) => ({
+    id: "q" + Date.now(), title: o.title || (o.raw || "").slice(0, 30), raw: o.raw, pain: o.pain, gain: o.gain,
+    script: o.script, pillar: o.pillar || "", status: "ready",
+    createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+  });
 
   /* ════════════════════ 탭 · 헤더 ════════════════════ */
   let currentTab = "plan";
@@ -1643,8 +1663,12 @@
       if (it) openPrompter(it);
     }));
     list.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
-      queue = queue.filter((x) => x.id !== b.dataset.del);
+      const goneId = b.dataset.del;
+      queue = queue.filter((x) => x.id !== goneId);
+      /* 다른 기기에 살아 있는 같은 항목이 되살아나지 않도록 삭제 시각을 남긴다 */
+      deletedQueueIds = Object.assign({}, deletedQueueIds, { [goneId]: new Date().toISOString() });
       saveJSON(K.QUEUE, queue);
+      saveJSON(K.DELETED, deletedQueueIds);
       renderAll();
       toast("큐에서 뺐어요.");
     }));
@@ -1715,7 +1739,7 @@
     else { const n = [0,1,2,3,4,5,6].find((d) => !doneDays.includes(d)); if (n !== undefined) doneDays.push(n); }
     saveJSON(K.DAYS, doneDays);
     if (activeItem) {
-      queue = queue.map((it) => it.id === activeItem.id ? Object.assign({}, it, { status: "done" }) : it);
+      queue = queue.map((it) => it.id === activeItem.id ? Object.assign({}, it, { status: "done", updatedAt: new Date().toISOString() }) : it);
       saveJSON(K.QUEUE, queue);
       activeItem = null;
     }
@@ -2173,7 +2197,7 @@
     } else $("myInsta").textContent = "아직 없어요";
     $("myEmail").textContent = authUser ? (authUser.email || "내 계정") : "게스트 (이 기기에만 저장)";
     $("loginBtn").textContent = authUser ? "로그아웃" : "로그인";
-    $("syncState").textContent = authUser ? "☁️ 계정에 저장 중" : "이 기기에 저장 중";
+    renderSyncUI();
     $("coinVal").textContent = meta.coins.toLocaleString();
     $("scoreVal").textContent = meta.score.toLocaleString();
     $("tierVal").textContent = meta.score >= 3000 ? "💎 다이아 팟" : meta.score >= 2000 ? "🥇 골드 메이커" : meta.score >= 1000 ? "🥈 실버 메이커" : "🥉 루키 메이커";
@@ -2190,14 +2214,19 @@
 
   $("editProfileBtn").addEventListener("click", () => openStory(4, "view"));
   $("replayStoryBtn").addEventListener("click", () => openStory(1, "view"));
-  $("syncBtn").addEventListener("click", async () => {
+  /* 수동 동기화: 서버의 최신 상태를 당겨와 병합하고, 이 기기에만 있는 것은 올린다 */
+  async function manualSync() {
     if (!authUser) { openStory(3, "view"); return; }
-    await pushState();
-    toast("☁️ 계정에 저장했어요!");
-  });
+    setSyncKind("saving");
+    const ok = await pullState(authUser, { force: true });
+    toast(ok ? "☁️ 동기화 완료! 기기 간 기록을 맞췄어요." : "동기화에 실패했어요. 네트워크를 확인해 주세요.");
+    renderAll();
+  }
+  $("syncBtn").addEventListener("click", manualSync);
+  $("syncPill").addEventListener("click", manualSync);
 
   /* ════════════════════ Supabase ════════════════════ */
-  let sbClient = null, authUser = null, syncBusy = false, tableState = "unknown";
+  let sbClient = null, authUser = null, syncBusy = false, pullBusy = false, pushQueued = false, tableState = "unknown";
   let authMode = "signup";
   const providers = { google: null, kakao: null };
   const LOGIN_OK = "🪝 로그인 완료! 기록이 계정에 저장돼요.";
@@ -2221,9 +2250,9 @@
 
   function snapshot() {
     return {
-      v: 11, updatedAt: new Date().toISOString(),
+      v: 12, updatedAt: new Date().toISOString(),
       profile: profile, queue: queue, doneDays: doneDays, feedbacks: feedbacks, meta: meta,
-      points: points, myPosts: localMine()
+      points: points, myPosts: localMine(), deletedQueueIds: deletedQueueIds
     };
   }
 
@@ -2238,6 +2267,10 @@
       if (s.meta && typeof s.meta === "object") meta = Object.assign({}, DEFAULT_META, s.meta);
       if (typeof s.points === "number") { points = Math.max(0, Math.round(s.points)); store.set(K.POINTS, points); }
       if (Array.isArray(s.myPosts)) { FEED.myPosts = s.myPosts; store.setJSON(K.MYPOSTS, FEED.myPosts); }
+      if (s.deletedQueueIds && typeof s.deletedQueueIds === "object" && !Array.isArray(s.deletedQueueIds)) {
+        deletedQueueIds = Object.assign({}, deletedQueueIds, s.deletedQueueIds);
+        store.setJSON(K.DELETED, deletedQueueIds);
+      }
       store.setJSON(K.PROFILE, profile); store.setJSON(K.QUEUE, queue); store.setJSON(K.DAYS, doneDays);
       store.setJSON(K.FBS, feedbacks); store.setJSON(K.META, meta);
       if (s.updatedAt) store.set(K.TS, s.updatedAt);
@@ -2246,42 +2279,256 @@
     return true;
   }
 
-  async function pushState() {
-    if (!sbClient || !authUser || syncBusy) return;
-    syncBusy = true;
-    const snap = snapshot();
-    try {
-      await sbClient.auth.updateUser({ data: { hookpod_state: snap, hookpod_profile: profile } });
-      if (tableState !== "missing") {
-        try {
-          const t = await sbClient.from("hookpod_states").upsert({ user_id: authUser.id, state: snap, updated_at: snap.updatedAt }, { onConflict: "user_id" });
-          tableState = (t && t.error) ? "missing" : "ok";
-        } catch (e) { tableState = "missing"; }
+  /* ════════════════ 기기 간 병합(merge) — 어느 기기에서 쓴 것도 지우지 않는다 ════════════════ */
+  /* ── SYNC-MERGE-BEGIN ── (순수 함수만: 테스트에서 그대로 떼어 쓸 수 있게 분리) */
+  const SYNC_KEYS = ["profile", "queue", "doneDays", "feedbacks", "myPosts", "deletedQueueIds"];
+  const SYNC_PROFILE_FIELDS = ["goal", "insta", "etc"];
+
+  function syncTs(x) {
+    if (!x) return 0;
+    const raw = (typeof x === "object") ? (x.updatedAt || x.updated_at || x.createdAt || x.created_at) : x;
+    const t = Date.parse(raw || 0);
+    return isFinite(t) ? t : 0;
+  }
+  function syncBlank(v) {
+    return v == null || String(v).trim() === "" || (Array.isArray(v) && v.length === 0);
+  }
+  /* 키 순서가 달라도 같은 데이터면 같은 문자열이 되게 */
+  function syncStable(v) {
+    if (v === null || typeof v !== "object") return JSON.stringify(v === undefined ? null : v);
+    if (Array.isArray(v)) return "[" + v.map(syncStable).join(",") + "]";
+    return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + syncStable(v[k])).join(",") + "}";
+  }
+  function mergeDeleted(a, b) {
+    const out = Object.assign({}, (a && typeof a === "object") ? a : {});
+    const src = (b && typeof b === "object") ? b : {};
+    Object.keys(src).forEach((id) => {
+      const t = Date.parse(src[id] || 0) || 0;
+      const cur = Date.parse(out[id] || 0) || 0;
+      if (!out[id] || t > cur) out[id] = src[id];
+    });
+    return out;
+  }
+  function mergeQueue(localQ, remoteQ, deleted) {
+    const L = Array.isArray(localQ) ? localQ : [];
+    const R = Array.isArray(remoteQ) ? remoteQ : [];
+    const byId = new Map();
+    R.forEach((x) => { if (x && x.id) byId.set(x.id, x); });
+    L.forEach((x) => {
+      if (!x || !x.id) return;
+      const cur = byId.get(x.id);
+      if (!cur) { byId.set(x.id, x); return; }
+      const tl = syncTs(x), tr = syncTs(cur);
+      let pick = x;                                                                    // 같으면 이 기기 우선
+      if (tr > tl) pick = cur;                                                          // 서버 쪽이 더 최근
+      else if (tr === tl && cur.status === "done" && x.status !== "done") pick = cur;   // 시간 정보가 없으면 진행도(발행 완료)를 살린다
+      byId.set(x.id, pick);
+    });
+    const keep = (x) => {
+      const gone = deleted && deleted[x.id];
+      if (!gone) return true;
+      return syncTs(x) > (Date.parse(gone) || 0);   // 삭제가 항목 수정보다 나중이면 제외
+    };
+    const out = [], seen = new Set();
+    const push = (x) => {
+      if (!x || !x.id || seen.has(x.id) || !byId.has(x.id)) return;
+      seen.add(x.id);
+      const it = byId.get(x.id);
+      if (keep(it)) out.push(it);
+    };
+    L.forEach(push);   // 이 기기의 순서를 먼저 지킨다(맨 위 1순위가 튀지 않게)
+    R.forEach(push);   // 다른 기기에만 있던 항목은 뒤에 붙인다
+    return out;
+  }
+  function mergeById(localA, remoteA) {
+    const L = Array.isArray(localA) ? localA : [];
+    const R = Array.isArray(remoteA) ? remoteA : [];
+    const byId = new Map();
+    R.forEach((x) => { if (x && x.id) byId.set(x.id, x); });
+    L.forEach((x) => {
+      if (!x || !x.id) return;
+      const cur = byId.get(x.id);
+      if (!cur || syncTs(x) >= syncTs(cur)) byId.set(x.id, x);
+    });
+    return Array.from(byId.values()).sort((a, b) => syncTs(b) - syncTs(a));
+  }
+  function mergeProfile(localP, remoteP, localNewer) {
+    const base = { goal: "", insta: "", pains: [], etc: "", done: false };
+    const L = Object.assign({}, base, localP || {});
+    const R = Object.assign({}, base, remoteP || {});
+    let first, second;
+    if (L.done && !R.done) { first = L; second = R; }        // 설문을 끝낸 쪽이 진짜
+    else if (R.done && !L.done) { first = R; second = L; }
+    else if (localNewer) { first = L; second = R; }           // 둘 다 끝냈으면 최신 스냅샷
+    else { first = R; second = L; }
+    const out = Object.assign({}, first);
+    SYNC_PROFILE_FIELDS.forEach((k) => { if (syncBlank(out[k]) && !syncBlank(second[k])) out[k] = second[k]; });  // 빈 값으로 덮어쓰지 않는다
+    out.pains = Array.from(new Set([].concat(first.pains || [], second.pains || [])));
+    out.done = !!(L.done || R.done);
+    return out;
+  }
+  function mergeStates(localSnap, remoteSnap) {
+    const L = (localSnap && typeof localSnap === "object") ? localSnap : {};
+    const R = (remoteSnap && typeof remoteSnap === "object") ? remoteSnap : {};
+    const localNewer = syncTs(L.updatedAt) >= syncTs(R.updatedAt);
+    const deletedQueueIds = mergeDeleted(L.deletedQueueIds, R.deletedQueueIds);
+    const days = new Set();
+    (Array.isArray(L.doneDays) ? L.doneDays : []).concat(Array.isArray(R.doneDays) ? R.doneDays : []).forEach((d) => {
+      const n = Number(d);
+      if (isFinite(n) && n >= 0 && n <= 6) days.add(n);
+    });
+    const lp = typeof L.points === "number" ? L.points : null;
+    const rp = typeof R.points === "number" ? R.points : null;
+    const merged = {
+      v: 12,
+      updatedAt: localNewer ? (L.updatedAt || R.updatedAt || new Date().toISOString()) : (R.updatedAt || ""),
+      deletedQueueIds: deletedQueueIds,
+      profile: mergeProfile(L.profile, R.profile, localNewer),
+      queue: mergeQueue(L.queue, R.queue, deletedQueueIds),
+      doneDays: Array.from(days).sort((a, b) => a - b),
+      feedbacks: mergeById(L.feedbacks, R.feedbacks),
+      myPosts: mergeById(L.myPosts, R.myPosts),
+      points: lp == null ? (rp == null ? 0 : rp) : (rp == null ? lp : (syncTs(L.updatedAt) === syncTs(R.updatedAt) ? Math.max(lp, rp) : (localNewer ? lp : rp))),
+      meta: {
+        coins: Math.max(Number(L.meta && L.meta.coins) || 0, Number(R.meta && R.meta.coins) || 0),
+        score: Math.max(Number(L.meta && L.meta.score) || 0, Number(R.meta && R.meta.score) || 0)
       }
-      if ($("view-my")) renderMy();
-    } catch (e) {
-      /* 조용히 실패: 로컬 저장은 이미 완료 */
-    } finally { syncBusy = false; }
+    };
+    const differs = (side) => SYNC_KEYS.some((k) => syncStable(merged[k]) !== syncStable(side[k]));
+    return { merged: merged, applyNeeded: differs(L), pushNeeded: differs(R) };
+  }
+  /* ── SYNC-MERGE-END ── */
+
+  /* ════════════════ 동기화 상태 표시 ════════════════ */
+  let syncKind = "idle";
+  let syncAt = store.get(K.SYNCAT) || "";
+  function syncClockLabel(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    const h = d.getHours(), ap = h < 12 ? "오전" : "오후";
+    return ap + " " + (h % 12 === 0 ? 12 : h % 12) + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+  function setSyncKind(kind, at) {
+    syncKind = kind;
+    if (at) { syncAt = at; store.set(K.SYNCAT, at); }
+    renderSyncUI();
+  }
+  function renderSyncUI() {
+    const el = $("syncState"), pill = $("syncPill");
+    let label = "이 기기에 저장 중";
+    if (authUser) {
+      if (syncKind === "saving") label = "☁️ 동기화 중…";
+      else if (syncKind === "error") label = "⚠️ 저장 실패 · 다시 시도";
+      else if (syncAt) label = "☁️ 동기화됨 · " + syncClockLabel(syncAt);
+      else label = "☁️ 계정에 저장 중";
+    }
+    if (el) {
+      el.textContent = label;
+      el.style.color = !authUser ? "" : syncKind === "error" ? "#e5484d" : (syncKind === "ok" ? "var(--ok)" : "");
+    }
+    if (pill) {
+      pill.hidden = !authUser;
+      pill.className = "sync-pill " + (!authUser ? "" : syncKind === "saving" ? "busy" : syncKind === "error" ? "err" : (syncAt ? "ok" : ""));
+      pill.textContent = syncKind === "error" ? "⚠️" : "☁️";
+      pill.title = label + " · 누르면 지금 동기화";
+    }
   }
 
-  async function pullState(user) {
-    if (!user) return;
-    let remote = null;
-    if (sbClient && tableState !== "missing") {
+  async function pushState() {
+    if (!sbClient || !authUser) return false;
+    if (syncBusy) { pushQueued = true; return false; }
+    syncBusy = true;
+    setSyncKind("saving");
+    const snap = snapshot();
+    let tableOK = false, metaOK = false;
+
+    /* 1) 표(hookpod_states) 저장이 본선 — 이게 기기 간 동기화의 진짜 통로다 */
+    if (tableState !== "missing" && tableState !== "denied") {
       try {
-        const { data, error } = await sbClient.from("hookpod_states").select("state, updated_at").eq("user_id", user.id).maybeSingle();
-        if (error) tableState = "missing";
-        else { tableState = "ok"; if (data && data.state) remote = data.state; }
-      } catch (e) { tableState = "missing"; }
+        const t = await sbClient.from("hookpod_states")
+          .upsert({ user_id: authUser.id, state: snap, updated_at: snap.updatedAt }, { onConflict: "user_id" });
+        if (t && t.error) {
+          const m = String(t.error.message || "") + " " + String(t.error.code || "");
+          if (isMissingTable(t.error)) tableState = "missing";
+          else if (/permission denied|42501|row-level security|PGRST301|insufficient privilege/i.test(m)) tableState = "denied";
+        } else { tableOK = true; tableState = "ok"; }
+      } catch (e) {
+        if (isMissingTable(e)) tableState = "missing";
+      }
     }
-    if (!remote && user.user_metadata && user.user_metadata.hookpod_state) remote = user.user_metadata.hookpod_state;
-    const localTs = store.get(K.TS); const remoteTs = remote && remote.updatedAt;
-    if (remote && remoteTs && (!localTs || new Date(remoteTs) >= new Date(localTs))) {
-      applyState(remote);
-      toast("☁️ 계정에 저장된 내 기록을 불러왔어요!");
-    } else {
-      await pushState();
-    }
+
+    /* 2) user_metadata는 보조 통로 — 실패해도 위 저장을 막지 않는다 */
+    try {
+      const size = JSON.stringify(snap).length;
+      if (size > 9000) {
+        /* 메타데이터는 JWT에 실려 다니므로 너무 커지면 로그인 자체가 깨진다. 표 저장으로 충분. */
+      } else {
+        const u = await sbClient.auth.updateUser({ data: { hookpod_state: snap, hookpod_profile: profile } });
+        if (u && u.error) { /* 보조 통로 실패는 조용히 */ } else { metaOK = true; }
+      }
+    } catch (e) { /* 조용히 */ }
+
+    const ok = tableOK || metaOK;
+    if (ok) { syncDirty = false; setSyncKind("ok", new Date().toISOString()); }
+    else setSyncKind("error");
+    if ($("view-my")) renderMy();
+    syncBusy = false;
+    if (pushQueued) { pushQueued = false; setTimeout(pushState, 60); }
+    return ok;
+  }
+
+  /* 표·메타데이터 중 더 최신 상태를 골라 로컬과 병합한다 (덮어쓰기 없음) */
+  async function pullState(user, opts) {
+    opts = opts || {};
+    if (!sbClient || !user) return false;
+    if (pullBusy) return false;
+    pullBusy = true;
+    if (!opts.silent) setSyncKind("saving");
+    try {
+      let remote = null;
+
+      if (tableState !== "missing" && tableState !== "denied") {
+        try {
+          const r = await sbClient.from("hookpod_states").select("state, updated_at").eq("user_id", user.id).maybeSingle();
+          if (r && r.error) {
+            const m = String(r.error.message || "") + " " + String(r.error.code || "");
+            if (isMissingTable(r.error)) tableState = "missing";
+            else if (/permission denied|42501|row-level security|PGRST301|insufficient privilege/i.test(m)) tableState = "denied";
+          } else {
+            tableState = "ok";
+            if (r && r.data && r.data.state) remote = r.data.state;
+          }
+        } catch (e) { if (isMissingTable(e)) tableState = "missing"; }
+      }
+
+      /* 캐시된 세션이 아니라 서버가 들고 있는 최신 user_metadata를 직접 확인한다 */
+      try {
+        const gu = await sbClient.auth.getUser();
+        const u = gu && gu.data && gu.data.user;
+        if (u && u.id === user.id) {
+          authUser = u;
+          const ms = u.user_metadata && u.user_metadata.hookpod_state;
+          if (ms && (!remote || syncTs(ms.updatedAt) > syncTs(remote.updatedAt))) remote = ms;
+        }
+      } catch (e) { /* 메타데이터를 못 읽어도 표로 계속 */ }
+
+      if (!remote) {
+        const ok = await pushState();   // 서버가 비었으면 이 기기 상태로 채운다
+        if (opts.announce) toast(ok ? "☁️ 이 기기 기록을 계정에 올렸어요!" : "⚠️ 동기화에 실패했어요.");
+        return ok;
+      }
+
+      const res = mergeStates(snapshot(), remote);
+      if (res.applyNeeded) {
+        applyState(res.merged);
+        if (opts.announce) toast("☁️ 계정에 저장된 내 기록을 불러왔어요!");
+      } else if (opts.announce) {
+        toast("☁️ 이미 최신이에요!");
+      }
+      if (res.pushNeeded || pushQueued) await pushState();
+      else if (!opts.silent) setSyncKind("ok", new Date().toISOString());
+      return true;
+    } finally { pullBusy = false; }
   }
 
   function setAuthMode(m) {
@@ -2362,7 +2609,7 @@
     if (!user || settling) return;
     settling = true;
     try {
-      await pullState(user);
+      await pullState(user, { announce: !!fresh });
       loadFeed(true);
       const open = !storyEl.hidden;
       if (profile.done) store.set(K.SEEN, "1");
@@ -2775,6 +3022,22 @@
   })();
 
   if (!storageOK) setTimeout(() => toast("⚠️ 이 브라우저는 저장이 제한돼 새로고침하면 기록이 초기화돼요"), 2600);
+
+  /* ════════════════════ 자동 동기화 (기기 간) ════════════════════ */
+  /* 화면 복귀·창 다시 보기·주기적 확인에서 서버의 최신 기록을 당겨온다 */
+  function autoPull() {
+    if (!authUser || !sbClient) return;
+    if (document.visibilityState === "hidden") return;
+    pullState(authUser, { silent: true });
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") autoPull();
+    else if (authUser && syncDirty) pushState();   // 앱을 떠나기 전에 밀어둔다
+  });
+  window.addEventListener("focus", autoPull);
+  window.addEventListener("online", autoPull);
+  window.addEventListener("pagehide", () => { if (authUser && syncDirty) pushState(); });
+  setInterval(autoPull, 25000);
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
