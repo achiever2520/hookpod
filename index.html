@@ -2100,7 +2100,6 @@ ___ (기준 한 줄)
       .slice(0, n)
       .map((x) => x.p);
     if (hits[0]) pick(hits[0], 4).forEach(push);
-    if (hits[1]) pick(hits[1], 3).forEach(push);
 
     /* 3) 타겟을 앞에 붙인 롱테일 (원룸·자취·직장인·대학생) */
     const aud = (ctx && ctx.A) || "";
@@ -2116,7 +2115,8 @@ ___ (기준 한 줄)
     /* 5) 기간·숫자가 있으면 후기형 */
     if (ctx && ctx.N && subj) push(`${subj} ${ctx.N} 후기`);
 
-    /* 6) 세 번째 갈래로 채우고, 그래도 5개가 안 되면 보태기 */
+    /* 6) 두 번째·세 번째 갈래로 채우고, 그래도 5개가 안 되면 보태기 */
+    if (hits[1] && list.length < 9) pick(hits[1], 3).forEach(push);
     if (hits[2] && list.length < 9) pick(hits[2], 2).forEach(push);
     if (list.length < 5) {
       /* 같은 갈래의 남은 검색어 → 갈래 주제어로 만드는 롱테일 → 마지막에 명사 */
