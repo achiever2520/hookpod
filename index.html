@@ -2121,8 +2121,10 @@ ___ (기준 한 줄)
     if (list.length < 5) {
       /* 같은 갈래의 남은 검색어 → 갈래 주제어로 만드는 롱테일 → 마지막에 명사 */
       hits.slice(0, 2).forEach((c) => pick(c, 8).forEach(push));
-      const base = subj || raws.sort((a, b) => b.length - a.length)[0] || "";
-      if (base) ["하는 법", "노하우", "처음 시작", "3개월 후기"].forEach((t) => push(`${base} ${t}`));
+      if (list.length < 8) {
+        const base = subj || raws.slice().sort((a, b) => b.length - a.length)[0] || "";
+        if (base) ["하는 법", "노하우", "처음 시작", "3개월 후기"].forEach((t) => push(`${base} ${t}`));
+      }
       if (list.length < 5) {
         raws.slice().sort((a, b) => b.length - a.length).slice(0, 2).forEach((n) => {
           ["꿀팁", "하는 법", "추천"].forEach((t) => push(`${n} ${t}`));
