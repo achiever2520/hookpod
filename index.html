@@ -1538,6 +1538,18 @@
     $("resultPanel").hidden = false;
   }
 
+  /* 촬영 큐에 담은 직후: 대본 미리보기와 임시 값을 비워 다음 기획본을 바로 적게 한다 */
+  function resetResult() {
+    $("resultPanel").hidden = true;
+    $("resBadge").textContent = "4단 대본 완성";
+    $("resPillar").innerHTML = "";
+    $("outRaw").textContent = "";
+    $("outRaw").classList.remove("skeleton");
+    $("outPain").value = "";
+    $("outGain").value = "";
+    $("outScript").value = "";
+  }
+
   function developFromLink(link) {
     const rec = pickRec(link);
     const p = scriptParts(rec.script);
@@ -1605,8 +1617,13 @@
     meta.coins += 50; meta.score += 50;
     saveJSON(K.QUEUE, queue); saveJSON(K.META, meta);
     renderAll();
-    toast("📥 촬영 큐에 담았어요! +50 🪙");
-    switchTab("shoot");
+    /* 담은 뒤엔 위에 적어 둔 입력칸과 대본 미리보기를 비워 바로 다음 기획본을 적을 수 있게 한다
+       (기획 탭에 그대로 머물러 입력칸에 커서를 둔다) */
+    planInput.value = "";
+    resetResult();
+    toast("📥 촬영 큐에 담았어요! +50 🪙 — 바로 다음 기획본을 적어보세요");
+    if (currentTab !== "plan") switchTab("plan");
+    setTimeout(() => planInput.focus(), 60);
     maybeNudge();
   });
 
