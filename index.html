@@ -102,8 +102,8 @@
     display: grid; place-items: center; font-size: 14px; line-height: 1; padding: 0;
   }
   .sync-pill[hidden] { display: none; }
-  .sync-pill.ok { color: var(--ok); }
-  .sync-pill.err { color: #e5484d; }
+  .sync-pill.ok { color: var(--ok); background: var(--ok-soft); }
+  .sync-pill.err { color: #e5484d; background: #fdeaea; }
   .sync-pill.busy { animation: syncPulse 1.1s ease-in-out infinite; }
   @keyframes syncPulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 
