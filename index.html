@@ -156,6 +156,78 @@
   .stage textarea:focus { outline: none; }
   .stage.script { background: var(--surface); border: 1px solid var(--line); }
   .stage.script textarea { font-size: 14.5px; line-height: 1.7; }
+  .stage.keepstage textarea { font-size: 14px; line-height: 1.65; }
+  .stage.captionstage textarea { font-size: 13.5px; line-height: 1.65; color: var(--text); }
+  .stage.keepstage .slabel { color: var(--accent-text); }
+  .stage.captionstage .slabel { color: var(--accent-text); }
+
+  /* 4단 대본 엔진 v8 */
+  .hook-list { display: flex; flex-direction: column; gap: 8px; }
+  .hook-opt {
+    display: block; width: 100%;
+    text-align: left; border: 1.5px solid var(--line); background: var(--surface);
+    border-radius: 14px; padding: 11px 12px; font-family: inherit; color: var(--text);
+    font-size: 14px; line-height: 1.5; letter-spacing: -0.02em;
+    transition: border-color .15s, background .15s, transform .12s;
+  }
+  .hook-opt:active { transform: scale(.99); }
+  .hook-opt.on { border-color: var(--accent); background: var(--accent-soft); }
+  .hook-opt .hpsy-top { display: flex; margin-bottom: 6px; }
+  .hook-opt .hbadge {
+    font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: -.01em;
+    color: var(--accent-text); background: var(--accent-soft); padding: 3px 7px; border-radius: 6px;
+  }
+  .hook-opt.on .hbadge { background: #fff; }
+  .hook-opt .htxt { display: block; white-space: pre-line; font-weight: 700; }
+  .hook-opt .hmind { display: block; margin-top: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .hook-opt.on .hmind { color: var(--accent-text); }
+  .hook-now { margin-top: 9px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .hook-now b { color: var(--accent-text); }
+  .psy-label { margin: 13px 0 7px; font-size: 11px; font-weight: 800; color: var(--muted); }
+  .psy-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pchip {
+    font-family: inherit; font-size: 11px; font-weight: 700; letter-spacing: -.01em;
+    border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+    padding: 5px 8px; border-radius: 999px;
+  }
+  .pchip.used { border-color: var(--accent); color: var(--accent-text); }
+  .pchip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .dir-list { display: flex; flex-direction: column; gap: 9px; }
+  .dir-row { display: flex; gap: 9px; font-size: 13px; line-height: 1.5; }
+  .dir-row .di { flex: 0 0 auto; }
+  .dir-row .dk { font-weight: 800; color: var(--text); }
+  .dir-row .dv { color: var(--muted); }
+  .fill-hint {
+    font-size: 11.5px; font-weight: 700; color: var(--accent-text); background: var(--accent-soft);
+    padding: 8px 11px; border-radius: 11px; margin: 0 0 9px; line-height: 1.45;
+  }
+  .selfcheck { margin-top: 10px; border: 1px dashed var(--line); border-radius: 14px; padding: 11px 12px; }
+  .selfcheck .sch { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
+  .selfcheck .sch b { color: var(--accent-text); }
+  .chk-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chk {
+    font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -.01em;
+    border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+    padding: 6px 9px; border-radius: 999px;
+  }
+  .chk.on { color: var(--ok); border-color: var(--ok); background: var(--ok-soft); }
+
+  /* 릴스 대본 추출 */
+  .reel-bar { display: flex; gap: 7px; margin-top: 10px; }
+  .reel-bar .btn-line { flex: 1; }
+  .reel-box { margin-top: 10px; border: 1px solid var(--line); border-radius: 16px; padding: 13px; background: var(--surface); animation: viewIn .3s; }
+  .reel-box .rb-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .reel-box .rb-t { font-size: 12px; font-weight: 800; color: var(--accent-text); }
+  .reel-box .rb-x { border: 0; background: transparent; color: var(--muted); font-size: 14px; }
+  .reel-box .rb-status { font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+  .reel-box .rb-status.err { color: #d9480f; }
+  .reel-box .rb-status b { color: var(--text); }
+  .reel-box textarea {
+    width: 100%; border: 0; background: var(--surface-2); border-radius: 11px; padding: 10px 11px;
+    font-family: inherit; font-size: 13px; line-height: 1.6; color: var(--text); resize: vertical; margin-top: 8px;
+  }
+  .reel-box .rb-actions { display: flex; gap: 7px; margin-top: 9px; }
+  .reel-box .rb-actions .btn-primary { flex: 1; }
   .stage.pain .slabel { color: #d9480f; }
   .stage.gain .slabel { color: var(--ok); }
   .res-actions { display: flex; gap: 8px; margin-top: 14px; }
@@ -857,6 +929,22 @@
     <textarea class="plan-input" id="planInput" rows="5" placeholder="예) 아까 본 카페 릴스 훅 좋았음 (링크 붙여넣기)&#10;월급 300 이하 직장인 타겟 아이디어..."></textarea>
     <p class="inbox-hint">🔗 릴스 링크를 그대로 붙여넣어도, 메모만 적어도 여기서 기획본이 돼요.</p>
 
+    <div class="reel-bar" id="reelBar" hidden>
+      <button class="btn-line" id="reelExtractBtn" type="button">🎬 이 릴스 대본 추출</button>
+    </div>
+    <div class="reel-box" id="reelBox" hidden>
+      <div class="rb-top">
+        <span class="rb-t">🎬 릴스 대본 추출</span>
+        <button class="rb-x" id="reelBoxClose" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="rb-status" id="reelStatus">링크를 확인하고 있어요…</div>
+      <textarea id="extractedScriptBox" rows="9" hidden readonly></textarea>
+      <div class="rb-actions" id="reelActions" hidden>
+        <button class="btn-primary sm" id="reelToScriptBtn" type="button">이 대본으로 4단 만들기</button>
+        <button class="btn-line" id="reelCopyBtn" type="button">복사</button>
+      </div>
+    </div>
+
     <div class="pillar-row-label">이 콘텐츠의 기둥 <span style="font-weight:700;color:var(--muted)">· 하나만</span></div>
     <div class="pillar-row" id="pillarRow" role="group" aria-label="콘텐츠 기둥 선택">
       <button class="pillar" data-pillar="inflow" type="button" aria-pressed="false" title="알고리즘·저장·공유 목표"><span class="pe">💡</span><b>유입 · 정보성</b><span>저장·공유</span></button>
@@ -890,10 +978,42 @@
         <label class="slabel" for="outGain">🎁 보고 얻어갈 것 <em>수정 가능</em></label>
         <textarea id="outGain" rows="2"></textarea>
       </div>
-      <div class="stage script">
-        <label class="slabel" for="outScript">🎬 촬영 대본 <em>후킹 · 본론 · CTA</em></label>
-        <textarea id="outScript" rows="9"></textarea>
+
+      <div class="stage hooks">
+        <div class="slabel">1️⃣ 3초 후킹 3안 <em>12대 심리 · 하나 고르세요</em></div>
+        <div class="hook-list" id="hookList" role="radiogroup" aria-label="3초 후킹 3안"></div>
+        <div class="hook-now" id="hookNow"></div>
+        <div class="psy-label">다른 심리로 바꿔보기 — 12대 후킹 심리</div>
+        <div class="psy-chips" id="psyChips"></div>
       </div>
+
+      <div class="stage keepstage">
+        <label class="slabel" for="outKeep">2️⃣ 답 감추기 &amp; 과정 <em>5️⃣ 호기심 공백 · 1·2·3</em></label>
+        <textarea id="outKeep" rows="9"></textarea>
+      </div>
+
+      <div class="stage">
+        <div class="slabel">3️⃣ 촬영 · 몰입 디렉팅 <em>배경·BGM 6:4 · 자막 안전영역</em></div>
+        <div class="dir-list" id="dirList"></div>
+      </div>
+
+      <div class="fill-hint" id="fillHint" hidden></div>
+
+      <div class="stage script">
+        <label class="slabel" for="outScript">4️⃣ 구어체 대본 <em>사람 냄새 · 진심 · 이득</em></label>
+        <textarea id="outScript" rows="15"></textarea>
+      </div>
+
+      <div class="stage captionstage">
+        <label class="slabel" for="outCaption">📝 캡션 스토리 + CTA <em>수정 가능</em></label>
+        <textarea id="outCaption" rows="9"></textarea>
+      </div>
+
+      <div class="selfcheck" id="selfCheck">
+        <div class="sch"><span>⏱️ 셀프 5초 체크</span><b id="chkCount">0 / 4</b></div>
+        <div class="chk-row" id="chkRow"></div>
+      </div>
+
       <div class="res-actions">
         <button class="btn-primary sm" id="saveQueueBtn" type="button">📥 촬영 큐에 담기</button>
         <button class="btn-line" id="copyBtn" type="button">복사</button>
@@ -1354,37 +1474,6 @@
   }
 
   /* ════════════════════ 콘텐츠 데이터 ════════════════════ */
-  const DAILY_RECS = [
-    {
-      title: "메모장에 아이디어 30개 쌓이고 못 올리는 진짜 이유",
-      raw: "메모장에 아이디어만 30개 쌓이고 릴스 못 올리는 사람에게 10초 만에 촬영본 뽑는 루틴 알려주기",
-      pain: "아이디어는 카톡·메모장에 흩어져 있고, 막상 찍으려 하면 '뭐 찍지?' 고르다 지쳐서 한 달을 미룸.",
-      gain: "누구의 어떤 문제를 푸는지 2줄만 먼저 붙여 바로 촬영 큐로 넘기는 10초 실행 루틴을 얻어감.",
-      script: "[후킹]\n아이디어 메모만 30개 넘게 쌓아두고\n릴스는 한 달째 못 올리고 계시죠.\n\n[본론]\n게을러서가 아니다.\n촬영 버튼을 누르기 직전에 '뭐 찍지?' 고르다 지치는 거다.\n아이디어 적을 때 '타겟 문제'와 '보상' 2줄만 먼저 붙여두면 대본이 10초 만에 나온다.\n\n[CTA]\n지금 메모장에 잠자는 아이디어 1개만 댓글로 남겨보세요.\n터지는 첫 줄로 바로 바꿔드릴게요."
-    },
-    {
-      title: "조회수 5만 터졌는데 매출은 0원인 계정의 공통점",
-      raw: "조회수만 높고 전자책·상담 전환이 0원인 계정들. 유입/신뢰/전환 5:3:2 비율 설명하기",
-      pain: "열심히 릴스를 올려 조회수가 나와도 정작 프로필 유입이나 상품 구매로 1원도 이어지지 않아 현타가 옴.",
-      gain: "유입 5 : 신뢰 3 : 전환 2 비율로 피드를 설계해 팔로워가 지갑을 열게 만드는 동선을 이해함.",
-      script: "[후킹]\n조회수 5만 터졌는데\n매출은 0원인 계정들 공통점 딱 하나 있습니다.\n\n[본론]\n사람들이 좋아요만 누르고 떠나는 글만 올려서 그렇다.\n유입 글 5개 올릴 때, 내 실력을 증명하는 글 3개와\n문제를 끝까지 해결해 주는 상품 연결 글 2개를 반드시 섞어야 한다.\n\n[CTA]\n제가 100명 넘게 코칭하며 검증한 발행 비율표,\n프로필 링크에 정리해 뒀습니다."
-    },
-    {
-      title: "강남 상가 공실 난리인데 건물주들이 몰래 계약하는 자리",
-      raw: "강남 상가 공실 뉴스가 많은데 실제로 잘 나가는 매물 3가지 기준",
-      pain: "공실 뉴스만 보고 겁먹어서, 실제로 돈 되는 알짜 상가 기준을 모른 채 기회만 놓침.",
-      gain: "공실이 늘어나는 시기에도 공실률 0%를 유지하는 입지 체크 기준 3가지를 얻어감.",
-      script: "[후킹]\n강남 상가 공실 난리 났는데,\n유독 여기만 줄 서서 계약하는 이유 아세요?\n\n[본론]\n1층 코너만 찾는 사람은 다 놓친다.\n진짜 수익률 나오는 건물주들은 배후 세대와 야간 유동인구 딱 2가지만 본다.\n\n[CTA]\n강남 3구 알짜 매물 체크리스트가 필요하시면 댓글로 '체크' 남겨주세요."
-    },
-    {
-      title: "초보가 첫 릴스 올릴 때 가장 많이 하는 치명적 실수",
-      raw: "자기 얘기부터 꺼내는 릴스는 1초 만에 스킵된다. 시청자 욕망부터 건드리기",
-      pain: "내 이야기를 진심으로 담아 올렸는데 조회수가 100회에서 멈춰서 금방 포기하게 됨.",
-      gain: "첫 3초에 내 소개 대신 시청자의 현재 고민을 찔러 완주율을 2배 높이는 법을 배움.",
-      script: "[후킹]\n릴스 조회수 100에서 멈추는 분들,\n첫 줄에 '저는요'라고 쓰고 계시죠.\n\n[본론]\n남들은 내가 누군지 아직 안 궁금하다.\n처음 3초에는 무조건 '당신이 지금 겪는 문제'부터 찔러야 손가락이 멈춘다.\n\n[CTA]\n오늘 올릴 릴스 첫 줄만 바꿔서 다시 올려보세요."
-    }
-  ];
-
   const SAMPLE_CARDS = [
     { id: "s1", author: "@sns_value", pillar: "inflow",
       hook: "월급 300 직장인이 퇴근 후 30분으로 릴스 한 편 끝내는 법",
@@ -1428,7 +1517,7 @@
 
   const NEW_QUEUE_ITEM = (o) => ({
     id: "q" + Date.now(), title: o.title || (o.raw || "").slice(0, 30), raw: o.raw, pain: o.pain, gain: o.gain,
-    script: o.script, pillar: o.pillar || "", status: "ready",
+    script: o.script, caption: o.caption || "", pillar: o.pillar || "", status: "ready",
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
   });
 
@@ -1514,32 +1603,512 @@
   const REEL_RE = /instagram\.com\/(reel|reels|p|tv)\//i;
   const isReelLink = (t) => REEL_RE.test(t) || /^https?:\/\/(www\.)?(instagram|youtube|tiktok)\./i.test(t);
 
-  function pickRec(seed) {
-    let h = 0;
-    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 9973;
-    return DAILY_RECS[h % DAILY_RECS.length];
-  }
-  function scriptParts(s) {
-    const get = (tag) => {
-      const m = s.match(new RegExp("\\[" + tag + "\\]([\\s\\S]*?)(?=\\[(?:후킹|본론|CTA)\\]|$)"));
-      return m ? m[1].trim() : "";
-    };
-    return { hook: get("후킹"), body: get("본론"), cta: get("CTA") };
+  /* ═══════════════════════════════════════════════════════════════
+     4단 대본 엔진 v8 — 사은 님 라이브 피드백(인천프 4·7회차) 기준
+       ① 3초 후킹 = 12대 심리 공략 (하나라도 빠지면 3초 이탈)
+       ② 답 감추기 + 1·2·3 과정 (시청 지속시간)
+       ③ 촬영·몰입 디렉팅 (구도·무드·BGM 6:4·자막 안전영역)
+       ④ 사람 냄새 구어체 대본 + 캡션 스토리·CTA
+     ═══════════════════════════════════════════════════════════════ */
+
+  /* ══════════════════════════════════════════════════════════════
+     12대 후킹 심리 — 초반 3초에 이 중 하나는 무조건 건드린다.
+     각 심리마다 규칙 · 예시 · 보는 사람 속마음 · 어울리는 기둥 · 첫 문장 생성기를 내장.
+     ══════════════════════════════════════════════════════════════ */
+  const KCAP = ["0️⃣", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣"];
+  const numEmoji = (n) => (n === 10 ? "🔟" : n < 10 ? KCAP[n] : n === 11 ? "1️⃣1️⃣" : "1️⃣2️⃣");
+
+  const PSY12 = [
+    {
+      no: 1, name: "군중심리",
+      rule: "다수가 이미 하고 있다는 사실로 '나만 모르나?'를 자극한다. 모수는 넓게.",
+      example: "요즘 다들 이거 한다는데, 나만 빼고?",
+      mind: "어? 나도 그거 궁금했는데",
+      cue: /다들|요즘|유행|인기|난리/,
+      make: (c) => `${c.A}들이 요즘 제일 많이 물어보는 게 ${c.T}예요.`
+    },
+    {
+      no: 2, name: "의외성",
+      rule: "상식과 반대되는 한 문장으로 '어?'를 만들고 바로 이유를 감춘다.",
+      example: "릴스 터진 계정들, 사실 훅이 아니라 이것 때문에 떴습니다",
+      mind: "뭐라고? 나는 반대로 알고 있었는데",
+      cue: /반대|사실은|진짜 이유|공통점/,
+      make: (c) => `${c.T}, 사실 다들 반대로 하고 있어요.`
+    },
+    {
+      no: 3, name: "반응",
+      rule: "동의·이견을 부르는 한마디로 댓글을 먼저 연다. 논쟁이 되면 확산된다.",
+      example: "이거 좋다고 하는 사람들, 진짜 써본 적 있어요?",
+      mind: "어… 나는 좀 다르게 생각하는데",
+      cue: /후회|솔직히|어때|논란|호불호/,
+      make: (c) => `${c.T}에 돈 쓴 사람들, 솔직히 후회하죠?`
+    },
+    {
+      no: 4, name: "권위부여",
+      rule: "횟수·기간·직업 같은 근거를 앞세워 '해본 사람'의 말로 들리게 한다.",
+      example: "1년 동안 300개 만들어보고 알았습니다",
+      mind: "해본 사람이 말하니 믿을 만하네",
+      cue: /후기|경험|해봤|년|개월/,
+      make: (c) => `${c.N ? c.N + " 해보고 하는 말인데, " : "이거 100번 넘게 해보고 하는 말인데, "}${c.T}는 딱 하나만 보면 돼요.`
+    },
+    {
+      no: 5, name: "호기심 공백",
+      rule: "결론을 일부러 비운다. '답 먼저 주지 마세요' — 끝까지 보게 만드는 핵심.",
+      example: "답부터 말하면 재미없으니까, 순서대로 갈게요",
+      mind: "왜? 얼른 말해봐",
+      cue: /방법|이유|어떻게|순서/,
+      make: (c) => `${c.T}, 결론부터 말하지 않을게요.`
+    },
+    {
+      no: 6, name: "손실 회피",
+      rule: "이걸 모르면 잃는 것(시간·돈·기회)을 구체적으로 짚는다. 얻는 것보다 세다.",
+      example: "이거 모르고 6개월 날렸습니다",
+      mind: "지금이라도 알아야겠다",
+      cue: /손해|날렸|후회|돈|시간/,
+      make: (c) => `${c.T} 이거 모르고 지나가면, 3개월 뒤에 똑같은 데서 막혀요.`
+    },
+    {
+      no: 7, name: "타겟 호명·공감",
+      rule: "누구에게 하는 말인지 첫 문장에 박는다. 단, 모수를 좁히지 말고 넓게.",
+      example: "월급 300 직장인이라면 이 장면 익숙하죠",
+      mind: "어, 진짜 나잖아",
+      cue: /직장인|대학생|엄마|사장|초보|\d{2}대/,
+      make: (c) => `${c.A}, ${c.T} 하다가 '뭐가 맞는 건지' 싶었죠?`
+    },
+    {
+      no: 8, name: "비밀·희소성",
+      rule: "아직 공개 안 한 것처럼 말해 '나만 듣는다'는 느낌을 만든다.",
+      example: "이건 아직 아무한테도 안 알려줬는데",
+      mind: "뭐지? 나만 듣는 건가",
+      cue: /비밀|아무한테도|공개 안|숨겨/,
+      make: (c) => `${c.T}, 이거 아직 말 안 했는데…`
+    },
+    {
+      no: 9, name: "결과 선공개 (비포·애프터)",
+      rule: "결과를 먼저 보여 주고 '뭘 했길래'를 궁금하게 남긴다. 과정은 뒤로.",
+      example: "3주 만에 이렇게 됐습니다 (전 사진부터)",
+      mind: "뭘 바꿨길래 저렇게 됐지?",
+      cue: /바꿨|결과|비포|애프터|달라졌/,
+      make: (c) => `${c.T} 하나 바꿨더니, 3주 만에 이렇게 됐어요.`
+    },
+    {
+      no: 10, name: "비교",
+      rule: "A vs B로 갈라 놓고 판단은 보는 사람에게 맡긴다. 선택 피로가 클수록 잘 먹힌다.",
+      example: "싼 거 vs 비싼 거, 6개월 쓰고 나서 결론",
+      mind: "그래서 어느 쪽이 낫다는 거지?",
+      cue: /vs|비교|싼|비싼|고르|선택|차이/,
+      make: (c) => `${c.T} 싼 거랑 비싼 거, 다들 여기서 갈려요.`
+    },
+    {
+      no: 11, name: "부정단어",
+      rule: "'안 된다·하지 마라·틀렸다' 같은 금지어로 손가락을 멈춘다. 이유는 바로 감춘다.",
+      example: "그렇게 하면 조회수 안 나옵니다",
+      mind: "안 된다고? 내가 뭐 잘못한 건가",
+      cue: /안 |못 |실수|하지 마|틀렸/,
+      make: (c) => `${c.T}, 그렇게 하면 안 됩니다.`
+    },
+    {
+      no: 12, name: "과정 보여주기",
+      rule: "결과보다 화면에 과정이 보이게 한다. 따라 할 수 있다는 기대가 저장을 부른다.",
+      example: "이 순서 그대로 보여드릴게요, 30초만",
+      mind: "따라 하면 되겠네",
+      cue: /루틴|순서|과정|방법|단계/,
+      make: (c) => `제가 ${c.T} 한 순서, 그대로 보여드릴게요.`
+    }
+  ];
+  const psyByNo = (n) => PSY12.find((p) => p.no === n);
+
+  /* 기둥별로 잘 맞는 심리 순서 — 여기에 입력 단서(숫자·키워드)를 더해 3개를 고른다 */
+  const PILLAR_PREF = {
+    inflow: [5, 6, 4, 12, 1, 7, 10, 11, 2, 8, 9, 3],
+    trust: [2, 9, 5, 3, 8, 12, 7, 6, 1, 4, 10, 11],
+    convert: [10, 9, 6, 8, 4, 11, 7, 5, 1, 2, 3, 12]
+  };
+  function hashNum(s) { let h = 0; for (let i = 0; i < String(s || "").length; i++) h = (h * 31 + String(s).charCodeAt(i)) % 9973; return h; }
+
+  function pickPsy12(ctx) {
+    const pref = PILLAR_PREF[ctx.pillar] || PILLAR_PREF.inflow;
+    const jitter = hashNum(ctx.raw || ctx.T) % 10;
+    const scored = PSY12.map((p) => {
+      const idx = pref.indexOf(p.no);
+      let s = 12 - (idx < 0 ? 11 : idx);
+      if (p.cue && p.cue.test(ctx.raw || "")) s += 6;
+      if (ctx.N && (p.no === 4 || p.no === 9 || p.no === 10)) s += 2;
+      if (p.no === 7 && ctx.A !== "이거 고민하는 사람") s += 2;
+      s += ((p.no * 7 + jitter) % 3) / 10;
+      return { p, s };
+    });
+    scored.sort((a, b) => b.s - a.s);
+    return scored.slice(0, 3).map((x) => x.p);
   }
 
-  function setResult(o, badge) {
+  /* 주제별 소품·배경·BGM — 주제·영상·청각을 한 무드로 맞추기 */
+  const DOMAINS = [
+    { re: /릴스|인스타|인스타그램|쓰레드|유튜브|쇼츠|콘텐츠|팔로워|조회수|계정|sns|브랜딩|카드뉴스/i,
+      prop: "폰 화면(조회수·인사이트)이나 노트북 작업 화면을 소품으로",
+      bg: "단색 벽이나 창가, 책상 위 잡동사니는 다 치우기",
+      bgm: "로파이·미니멀 피아노, 목소리 6 : BGM 4",
+      look: "무채색 상의 + 포인트 한 가지, 머리는 넘기지 말고 그대로" },
+    { re: /월급|연봉|수익|매출|부업|재테크|투자|주식|청약|아파트|부동산|상가|건물|대출|적금/i,
+      prop: "통장·명세서·계약서 같은 종이 소품 (개인정보는 가리고)",
+      bg: "깔끔한 책상, 서류는 한 장만 남기기",
+      bgm: "차분한 시티팝·재즈, 목소리 6 : BGM 4",
+      look: "셔츠나 재킷 한 겹, 손목에 시계 하나만" },
+    { re: /제품|구매|공구|리뷰|화장품|가구|옷|니트|청소기|배송|언박싱|사용기|가전/i,
+      prop: "제품 실물 클로즈업 → 실제로 쓰는 장면",
+      bg: "실사용 공간 그대로 (한 컷만 치우고 나머지는 살림살이 그대로)",
+      bgm: "가벼운 브이로그 톤, 목소리 6 : BGM 4",
+      look: "제품과 안 겹치는 무채색, 손끝까지 신경" },
+    { re: /시험|공부|전공|학점|장학|취업|자격증|면접|토플|논문|과제|학교|수업/i,
+      prop: "책상·노트·형광펜, 성적·합격 화면은 가려서",
+      bg: "도서관이나 책상, 책은 3권만 쌓기",
+      bgm: "잔잔한 피아노, 목소리 6 : BGM 4",
+      look: "무난한 니트·셔츠, 안경은 써도 그대로" },
+    { re: /다이어트|운동|헬스|피부|수면|식단|병원|체중|루틴/i,
+      prop: "체중계·식단 사진·운동 장면 인서트",
+      bg: "밝은 창가나 운동 공간, 거울 반사 확인",
+      bgm: "리듬 있는 비트, 목소리 6 : BGM 4",
+      look: "군더더기 없는 상하의, 땀은 그대로 두기" },
+    { re: /회사|업무|회의|팀|보고|프로젝트|이직|야근|상사/i,
+      prop: "노트북·회의 화면, 사내 정보는 다 가리기",
+      bg: "사무실 한쪽이나 흰 벽",
+      bgm: "미니멀 전자음, 목소리 6 : BGM 4",
+      look: "단정한 셔츠, 액세서리는 하나만" }
+  ];
+
+  const PILLAR_KO = { inflow: "유입·정보성", trust: "신뢰·스토리", convert: "전환·구매" };
+
+  function stripLinks(t) {
+    return String(t == null ? "" : t).replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  /* 메모에서 대본에 넣을 '주제 덩어리'만 뽑는다 */
+  function corePhrase(t, max) {
+    max = max || 20;
+    let s = stripLinks(t).replace(/^[\s·•\-–—>*]+/, "").replace(/^(그냥|음+|아+|저기|근데)\s+/g, "");
+    let c = (s.split(/[.。!?~…\n]/)[0] || s).trim();
+    c = c.replace(/\s*(알려주기|알려줘|설명하기|설명해줘|정리하기|공유하기|만들기|얘기하기|보여주기)$/, "").trim();
+    if (!c) c = s;
+    if (c.length > max) c = c.slice(0, max).replace(/\s+\S*$/, "");
+    return c || "이 주제";
+  }
+
+  function guessAudience(t) {
+    const s = String(t || "");
+    const m = s.match(/(월급|연봉)\s*([\d,]{2,6})/);
+    if (m) return `${m[1]} ${m[2]} ${/직장인|회사원/.test(s) ? "직장인" : "버는 사람"}`;
+    const age = s.match(/(\d{2})\s*대/);
+    if (age) return `${age[1]}대`;
+    if (/대학생|학생/.test(s)) return "대학생";
+    if (/직장인|회사원|퇴근/.test(s)) return "직장인";
+    if (/사장님|자영업|소상공인|가게/.test(s)) return "가게 하는 사장님";
+    if (/엄마|아빠|육아|아이 키우/.test(s)) return "아이 키우는 분";
+    if (/자취|1인 가구|원룸|오피스텔/.test(s)) return "1인 가구";
+    if (/초보|처음|입문|시작한 지/.test(s)) return "이제 시작한 사람";
+    if (/수강생|회원|고객|제자/.test(s)) return "내 고객";
+    return "이거 고민하는 사람";
+  }
+
+  function guessNumber(t) {
+    const m = String(t || "").match(/(\d{1,3}(?:,\d{3})*|\d+)\s*(개월|개|명|번|편|주|일|년|%|배|만원|원)/);
+    return m ? m[1] + m[2] : "";
+  }
+
+  function guessDomain(t) {
+    const s = String(t || "");
+    return DOMAINS.find((d) => d.re.test(s)) || null;
+  }
+
+  function guessPillar(t) {
+    const s = String(t || "");
+    if (/구매|가격|공구|세일|할인|신청|후기|사면|사야|제품|판매|링크/.test(s)) return "convert";
+    if (/실패|망한|썰|경험|이야기|비포|애프터|그때|1년|3개월|후회/.test(s)) return "trust";
+    return "inflow";
+  }
+
+  /* ── 1단: 3초 후킹 3안 — 입력·기둥에 가장 어울리는 심리 3개를 골라 문장을 만든다 ── */
+  function buildHooks(ctx) {
+    return pickPsy12(ctx).map((p) => ({ psy: p, text: p.make(ctx) }));
+  }
+
+  /* ── 2단: 답 감추기 + 1·2·3 과정 (구어체, 끊어 치기) ── */
+  function buildBody(T, A, pillar) {
+    if (pillar === "trust") {
+      return `솔직히 ${T}, 저도 처음엔 완전히 반대로 했어요.
+
+그때 망한 날이 하루 있었거든요.
+___ (그날 장면 한 줄 — 어디서, 뭐 하다가, 뭐가 터졌는지)
+
+그날 이후로 딱 하나 바꿨어요.
+___ (바꾼 것 한 줄)
+
+그랬더니 3주쯤 뒤부터 눈에 보이게 달라졌어요.
+___ (달라진 걸 숫자나 장면으로 한 줄)
+
+${A}한테 물어보면 지금도 이 순서부터 말해요.
+결론은 이거예요. 시작이 아니라 순서가 문제였어요.`;
+    }
+    if (pillar === "convert") {
+      return `${T}, 그냥 고르면 후회하는 경우가 대부분이에요.
+저도 처음엔 제일 싼 걸로 골랐다가 두 번 다시 샀거든요.
+___ (실제로 겪은 실패 한 줄)
+
+그 뒤로는 딱 3개만 봐요.
+1. ___ (기준 하나)
+2. ___ (기준 둘)
+3. ___ (기준 셋)
+
+이 셋만 맞으면 나머지는 크게 상관없어요.`;
+    }
+    return `결론은 마지막에 말할게요. 그전에 이 3개만 보세요.
+
+1. ${T}에서 제일 먼저 막히는 지점
+___ (내가 실제로 본 장면 한 줄)
+
+2. 그래서 순서를 이렇게 바꿔요
+___ (핵심 방법 한 줄)
+
+3. 이거 하나만 기억하세요
+___ (기준 한 줄)
+
+다들 여기서 반대로 해요. 그래서 안 되는 거예요.`;
+  }
+
+  function buildCTA(T, A, pillar) {
+    if (pillar === "trust") {
+      return `${A} 중에 ${T}에서 같은 데서 막히는 분 있으면
+댓글로 상황 한 줄만 남겨주세요. 제가 순서대로 봐드릴게요.`;
+    }
+    if (pillar === "convert") {
+      return `고르기 전에 확인할 체크리스트, 정리해뒀어요.
+댓글에 '체크' 남겨주시면 보내드릴게요. (자세한 건 프로필 링크에서)`;
+    }
+    return `이 순서 저장해두고 하나씩 해보세요.
+막히면 댓글로 '도움' 남겨주세요. 정리해서 보내드릴게요.`;
+  }
+
+  /* ── 4단: 캡션 스토리 + CTA (트래픽이 새지 않게) ── */
+  function buildCaption(T, A, pillar, cta) {
+    const head = {
+      inflow: `${T}, 저는 이 순서로 하고 나서 막히는 시간이 확 줄었어요.\n(여기: 내 경험 한 줄 — 몇 달 날렸는지, 뭐가 제일 힘들었는지)`,
+      trust: `${T} 때문에 저는 몇 달을 그냥 날렸어요.\n(여기: 그때 상황 한 줄 — 누가 뭐라고 했는지, 뭘 포기했는지)`,
+      convert: `${T}, 저도 처음엔 제일 싼 걸로 골랐다가 두 번 샀어요.\n(여기: 실패 한 줄 — 얼마 주고 뭐가 아쉬웠는지)`
+    }[pillar];
+    const mid = {
+      inflow: `정리하면\n1) ___  2) ___  3) ___`,
+      trust: `그 뒤로 바꾼 건 딱 하나였어요.\n___`,
+      convert: `지금 제가 보는 기준은 셋이에요.\n1) ___  2) ___  3) ___`
+    }[pillar];
+    return `${head}\n\n${mid}\n\n${cta}`;
+  }
+
+  /* ── 3단: 촬영·몰입 디렉팅 ── */
+  function buildDirecting(pillar, dom) {
+    const shot = {
+      inflow: "얼굴 타이트로 시작 → 핵심 문장에서 한 걸음 뒤로 빠지며 손으로 1·2·3 짚기",
+      trust: "정면 미디엄 고정, 회상 장면에서만 다른 앵글로 한 번 끊기",
+      convert: "제품·결과물 클로즈업 → 손 동작 → 얼굴 순서로 3컷"
+    }[pillar];
+    return [
+      { i: "🎥", k: "구도·움직임", v: shot + (dom ? " · " + dom.prop : " · 손에 뭔가 들고 시작하면 시선이 붙어요") },
+      { i: "🪞", k: "배경·의상", v: (dom ? dom.bg : "단색 벽이나 창가, 뒤에 잡동사니 치우기") + " / " + (dom ? dom.look : "무채색 상의 + 포인트 한 가지") },
+      { i: "🎧", k: "소리", v: (dom ? dom.bgm : "잔잔한 트랙, 목소리 6 : BGM 4") + " · 말 끊는 구간엔 BGM만 0.3초 남기고 퍼즈는 편집에서 잘라내기" },
+      { i: "✍️", k: "자막", v: "핵심 단어만 흰색 + 얇은 검정 윤곽선 1px · 하단 1/4(캡션)·우측(좋아요·공유)은 비우기" }
+    ];
+  }
+
+  function composeScript(hook, body, cta) {
+    return "[후킹]\n" + String(hook || "").trim() + "\n\n[본론]\n" + String(body || "").trim() + "\n\n[CTA]\n" + String(cta || "").trim();
+  }
+
+  /* ════════ 기획본 한 벌 만들기 ════════ */
+  let curPlan = null;
+  let chkState = {};
+
+  /* 추출된 레퍼런스(대본·캡션)에서 주제 한 줄을 건진다 */
+  function topicFromRef(ref) {
+    const src = [ref && ref.caption, ref && ref.transcript].filter(Boolean).join("\n");
+    const first = src.split(/[\n.!?。]/).map((s) => s.trim()).filter((s) => s.length > 3)[0] || "";
+    return first ? corePhrase(first, 20) : "___";
+  }
+
+  function buildPlan(rawText, ref) {
+    const rawIn = String(rawText || "").trim();
+    const withoutLinks = stripLinks(rawIn);
+    const linkMode = isReelLink(rawIn) && withoutLinks.length < 6;
+    const hasRef = !!(ref && (ref.transcript || ref.caption));
+    const pillar = pillarSel || guessPillar(rawIn + " " + (hasRef ? (ref.caption || ref.transcript) : ""));
+    const dom = guessDomain(rawIn + " " + (hasRef ? (ref.caption || "") : ""));
+    const A = guessAudience(rawIn + " " + (hasRef ? (ref.caption || "") : ""));
+    const N = guessNumber(rawIn + " " + (hasRef ? (ref.caption || "") : ""));
+    const T = linkMode ? (hasRef ? topicFromRef(ref) : "___") : corePhrase(rawIn, 20);
+    const ctx = { T, A, N, pillar, dom, raw: rawIn + " " + (hasRef ? (ref.caption || ref.transcript || "") : "") };
+
+    const hooks = buildHooks(ctx);
+    const body = buildBody(T, A, pillar);
+    const cta = buildCTA(T, A, pillar);
+    const caption = buildCaption(T, A, pillar, cta);
+    const directing = buildDirecting(pillar, dom);
+
+    const refBlock = hasRef
+      ? "\n\n[추출된 대본]\n" + String(ref.transcript || "(음성 인식 없음)").slice(0, 900) +
+        (ref.caption ? "\n\n[캡션]\n" + String(ref.caption).slice(0, 400) : "")
+      : "";
+
+    const raw = (linkMode || hasRef)
+      ? "🔗 레퍼런스: " + (rawIn.replace(/^https?:\/\/(www\.)?/, "").split("\n")[0] || "릴스") + refBlock + "\n\n" + [
+          "이 영상은 앱이 직접 못 읽어요(인스타가 막고 있어요). 1분만 이 3개를 보고 구조만 가져오세요.",
+          "① 첫 1초 화면·첫 문장 — 뭘 보고 멈췄나",
+          "② 결론을 언제 줬나 (초반? 후반?) + 중간에 한 번 끊은 문장",
+          "③ 자막 폰트·위치, 2초 넘는 컷이 몇 개인지",
+          "",
+          "옮길 때: 의외성을 만든 그 단어(예: '22살')는 그대로 살리고 재료만 내 것으로 바꾸세요."
+        ].join("\n")
+      : rawIn;
+
+    const pain = {
+      inflow: `${A}이 ${T}에서 막히는 이유 — 정보는 넘치는데 '뭘 먼저' 할지 순서가 없어서.`,
+      trust: `비슷한 데서 같은 실수를 반복하는데, 그걸 얘기로 꺼내본 적이 없어서 그냥 묻혀 버림.`,
+      convert: `돈은 쓰는데 만족이 없음. 살 때마다 기준이 없어서 후회를 반복함.`
+    }[pillar];
+    const gain = {
+      inflow: `${T}을 3초에 붙잡는 후킹 + 끝까지 보게 하는 3단계 순서 + 저장할 이유까지.`,
+      trust: `남의 성공담이 아니라 내 시행착오에서 뽑은 순서 — 같은 데서 안 막히는 기준.`,
+      convert: `고르는 기준 3개 + 비포애프터 근거 + 지금 바로 확인할 체크리스트.`
+    }[pillar];
+
+    return {
+      raw, pain, gain, T, A, N, ctx, pillar, dom, hooks, pick: 0, body, cta, caption, directing,
+      script: composeScript(hooks[0].text, body, cta),
+      title: (linkMode || hasRef) ? "레퍼런스 구조 → 내 대본" : T,
+      ref: ref || null,
+      slots: (body.match(/___/g) || []).length
+    };
+  }
+
+  /* ════════ 결과 카드 렌더 ════════ */
+  function renderPlan(p, badge) {
+    curPlan = p;
+    if (p.pillar && p.pillar !== pillarSel) { pillarSel = p.pillar; profile.pillar = pillarSel; saveJSON(K.PROFILE, profile); renderPillarChips(); }
     $("resBadge").textContent = badge || "4단 대본 완성";
-    $("resPillar").innerHTML = badgeHTML(o && o.pillar ? o.pillar : pillarSel);
-    $("outRaw").textContent = o.raw;
+    $("resPillar").innerHTML = badgeHTML(p.pillar);
+    $("outRaw").textContent = p.raw;
     $("outRaw").classList.remove("skeleton");
-    $("outPain").value = o.pain;
-    $("outGain").value = o.gain;
-    $("outScript").value = o.script;
+    $("outPain").value = p.pain;
+    $("outGain").value = p.gain;
+    $("outKeep").value = p.body;
+    $("outScript").value = p.script;
+    $("outCaption").value = p.caption;
+    renderHooks(p);
+    $("dirList").innerHTML = p.directing.map((d) =>
+      `<div class="dir-row"><span class="di">${d.i}</span><span><b class="dk">${esc(d.k)}</b><span class="dv"> ${esc(d.v)}</span></span></div>`
+    ).join("");
+    const hint = $("fillHint");
+    hint.hidden = !p.slots;
+    if (p.slots) hint.textContent = `빈칸 ${p.slots}곳(＿)만 내 얘기로 채우면 바로 촬영돼요. 나머지는 그대로 읽으면 됩니다.`;
+    chkState = {};
+    renderChecks();
     $("resultPanel").hidden = false;
   }
 
-  /* 촬영 큐에 담은 직후: 대본 미리보기와 임시 값을 비워 다음 기획본을 바로 적게 한다 */
+  function renderHooks(p) {
+    $("hookList").innerHTML = p.hooks.map((h, i) => {
+      const q = h.psy, on = i === p.pick;
+      return `<button class="hook-opt${on ? " on" : ""}" type="button" role="radio" aria-checked="${on}" data-hook="${i}">
+        <span class="hpsy-top"><i class="hbadge">${numEmoji(q.no)} ${esc(q.name)}</i></span>
+        <span class="htxt">${esc(h.text)}</span>
+        <span class="hmind">→ 보는 사람 속마음: “${esc(q.mind)}”</span>
+      </button>`;
+    }).join("");
+    renderPsyChips(p);
+    const sel = p.hooks[p.pick];
+    $("hookNow").innerHTML = sel ? `지금 대본 1단 · <b>${numEmoji(sel.psy.no)} ${esc(sel.psy.name)}</b>` : "";
+  }
+
+  /* 12대 심리 칩 — 하나 누르면 지금 고른 카드가 그 심리 버전으로 바뀐다 */
+  function renderPsyChips(p) {
+    const inCards = new Set((p.hooks || []).map((h) => h.psy.no));
+    $("psyChips").innerHTML = PSY12.map((q) => {
+      const on = p.hooks[p.pick] && p.hooks[p.pick].psy.no === q.no;
+      return `<button class="pchip${on ? " on" : ""}${inCards.has(q.no) ? " used" : ""}" type="button" data-psy="${q.no}" title="${esc(q.rule)}">${numEmoji(q.no)} ${esc(q.name)}</button>`;
+    }).join("");
+  }
+
+  $("hookList").addEventListener("click", (ev) => {
+    const b = ev.target.closest ? ev.target.closest("[data-hook]") : null;
+    if (!b || !curPlan) return;
+    chooseHook(Number(b.dataset.hook));
+  });
+
+  $("psyChips").addEventListener("click", (ev) => {
+    const b = ev.target.closest ? ev.target.closest("[data-psy]") : null;
+    if (!b || !curPlan) return;
+    applyPsy(Number(b.dataset.psy));
+  });
+
+  /* 고른 심리 하나를 지금 자리(카드)에 끼워 넣는다 */
+  function applyPsy(no) {
+    if (!curPlan) return;
+    const q = psyByNo(no);
+    if (!q) return;
+    const text = q.make(curPlan.ctx);
+    const exist = curPlan.hooks.findIndex((h) => h.psy.no === no);
+    const idx = exist >= 0 ? exist : curPlan.pick;
+    curPlan.hooks[idx] = { psy: q, text };
+    curPlan.pick = idx;
+    renderHooks(curPlan);
+    setScriptHook(text);
+    toast(`${numEmoji(no)} ${q.name} 버전으로 첫 문장을 바꿨어요`);
+  }
+
+  function setScriptHook(text) {
+    const cur = $("outScript").value;
+    const m = cur.match(/\[후킹\][\s\S]*?(?=\n\n\[)/);
+    $("outScript").value = m ? cur.replace(m[0], () => "[후킹]\n" + text) : composeScript(text, $("outKeep").value, curPlan ? curPlan.cta : "");
+  }
+
+  /* 후킹을 바꾸면 4단 대본의 [후킹] 구간만 갈아 끼운다 (본론·CTA 수정은 보존) */
+  function chooseHook(i) {
+    if (!curPlan || !curPlan.hooks[i]) return;
+    curPlan.pick = i;
+    renderHooks(curPlan);
+    setScriptHook(curPlan.hooks[i].text);
+    toast(`${i + 1}번 후킹 · ${numEmoji(curPlan.hooks[i].psy.no)} ${curPlan.hooks[i].psy.name} — “${curPlan.hooks[i].psy.mind}”`);
+  }
+
+  /* 2단(답 감추기·과정)을 고치면 대본 [본론]도 같이 따라간다 */
+  $("outKeep").addEventListener("input", () => {
+    const cur = $("outScript").value;
+    const m = cur.match(/\[본론\][\s\S]*?(?=\n\n\[)/);
+    if (m) $("outScript").value = cur.replace(m[0], () => "[본론]\n" + $("outKeep").value.trim());
+  });
+
+  /* ════════ 셀프 5초 체크리스트 ════════ */
+  const CHECKS = [
+    { id: "psy", label: "12대 심리 들어갔나" },
+    { id: "slow", label: "답을 너무 빨리 줬나" },
+    { id: "tempo", label: "퍼즈·중복 문장 뺐나" },
+    { id: "cta", label: "캡션 + CTA 붙였나" }
+  ];
+  const chkOn = (c) => (chkState[c.id] !== undefined ? chkState[c.id] : (c.id === "psy" || c.id === "cta"));
+  function renderChecks() {
+    $("chkRow").innerHTML = CHECKS.map((c) => {
+      const on = chkOn(c);
+      return `<button class="chk${on ? " on" : ""}" type="button" data-chk="${c.id}" aria-pressed="${on}">${on ? "✓ " : "□ "}${esc(c.label)}</button>`;
+    }).join("");
+    $("chkCount").textContent = CHECKS.filter(chkOn).length + " / 4";
+  }
+  $("chkRow").addEventListener("click", (ev) => {
+    const b = ev.target.closest ? ev.target.closest("[data-chk]") : null;
+    if (!b) return;
+    const id = b.dataset.chk;
+    chkState[id] = !chkOn(CHECKS.find((c) => c.id === id));
+    renderChecks();
+  });
+
   function resetResult() {
+    curPlan = null;
+    chkState = {};
     $("resultPanel").hidden = true;
     $("resBadge").textContent = "4단 대본 완성";
     $("resPillar").innerHTML = "";
@@ -1547,32 +2116,40 @@
     $("outRaw").classList.remove("skeleton");
     $("outPain").value = "";
     $("outGain").value = "";
+    $("outKeep").value = "";
     $("outScript").value = "";
+    $("outCaption").value = "";
+    $("hookList").innerHTML = "";
+    $("hookNow").innerHTML = "";
+    $("psyChips").innerHTML = "";
+    $("dirList").innerHTML = "";
+    $("chkRow").innerHTML = "";
+    $("chkCount").textContent = "0 / 4";
+    $("fillHint").hidden = true;
   }
 
-  function developFromLink(link) {
-    const rec = pickRec(link);
-    const p = scriptParts(rec.script);
-    const short = link.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-    setResult({
-      raw: "🔗 릴스 레퍼런스: " + short + "\n→ 후킹 3초 · 문제 공감 · 해결 · CTA 구조를 내 계정 톤으로 옮겼어요.",
-      pain: rec.pain,
-      gain: rec.gain,
-      script: "[후킹]\n" + (p.hook || rec.script) + "\n\n[본론]\n" + p.body + "\n\n[CTA]\n" + p.cta
-    }, "릴스 링크 → 4단 대본");
-  }
-
-  function developIdea(rawText) {
-    const clean = (rawText || "").trim() || "아이디어는 많은데 실행이 안 되는 이유";
-    if (isReelLink(clean)) { developFromLink(clean); return; }
-    if (clean.includes("메모") || clean.includes("30개")) {
-      setResult(DAILY_RECS[0]); return;
-    }
-    const hook = `아직도 '${clean.slice(0, 18)}…' 때문에\n시간만 쓰고 계신가요?`;
-    const pain = "머릿속에 아이디어는 쌓여가는데, 정작 누구의 어떤 문제를 푸는지 정리가 안 되어 촬영과 발행을 계속 미루게 됨.";
-    const gain = "시청자가 자기 문제라고 느끼는 포인트와 당장 따라 할 수 있는 1가지 실행 해법을 30초 안에 얻어감.";
-    const script = `[후킹]\n${hook}\n\n[본론]\n대부분 열심히 안 해서가 아니다.\n이걸 보는 사람이 지금 가장 답답한 게 뭔지 빠뜨려서 그렇다.\n핵심은 딱 하나다. 시청자가 끝까지 보고 바로 써먹을 수 있는 기준을 먼저 던져주는 것.\n\n[CTA]\n지금 이 구조 그대로 하나만 적용해 보세요.\n막히는 부분이 있으면 댓글로 남겨주시면 바로 봐드릴게요.`;
-    setResult({ raw: clean, pain, gain, script });
+  /* ════════ 대본 만들기 (버튼 · 단축어 공용) ════════ */
+  function runMake(val, opt) {
+    opt = opt || {};
+    const btn = $("makeBtn");
+    const old = "이 메모로 4단 대본 만들기";
+    if (!opt.silent) { btn.disabled = true; btn.innerHTML = "대본 쓰는 중…"; }
+    $("resultPanel").hidden = false;
+    $("resBadge").textContent = "분석 중";
+    $("resPillar").innerHTML = "";
+    $("outRaw").textContent = "후킹 · 지속장치 · 디렉팅 · 캡션을 뽑고 있어요";
+    $("outRaw").classList.add("skeleton");
+    setTimeout(() => {
+      let ok = true;
+      try { renderPlan(buildPlan(val), isReelLink(val) ? "레퍼런스 → 4단 대본" : "4단 대본 완성"); }
+      catch (e) { ok = false; $("outRaw").classList.remove("skeleton"); $("outRaw").textContent = "대본을 만들다가 막혔어요. 메모를 한 줄만 더 적어주세요."; }
+      btn.disabled = false;
+      btn.innerHTML = old;
+      if (!ok) return;
+      if (opt.toQueue) { saveToQueue(true); return; }
+      toast(opt.ref ? "🎬 추출 대본 → 4단 완성! 후킹 3안 중 하나만 고르세요" : (isReelLink(val) ? "🎬 레퍼런스 → 4단 대본 완성!" : "✨ 4단 대본 완성! 후킹 3안 중 하나만 고르세요"));
+      $("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    }, opt.fast ? 260 : 760);
   }
 
   $("makeBtn").addEventListener("click", () => {
@@ -1584,61 +2161,194 @@
       toast("릴스 링크나 생각 한 줄을 먼저 적어주세요!");
       return;
     }
-    const btn = $("makeBtn");
-    btn.disabled = true;
-    const old = btn.innerHTML;
-    btn.innerHTML = "대본 쓰는 중…";
-    $("resultPanel").hidden = false;
-    $("resBadge").textContent = "분석 중";
-    $("outRaw").textContent = "후킹 · 문제 · 보상 구조를 뽑고 있어요";
-    $("outRaw").classList.add("skeleton");
-    $("outPain").value = "";
-    $("outGain").value = "";
-    $("outScript").value = "";
-    setTimeout(() => {
-      developIdea(val);
-      btn.disabled = false;
-      btn.innerHTML = old;
-      toast(isReelLink(val) ? "🎬 릴스 링크 → 4단 대본 완성!" : "✨ 4단 대본 완성!");
-      $("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 820);
+    runMake(val);
   });
 
-  $("closeResult").addEventListener("click", () => { $("resultPanel").hidden = true; });
-
-  $("saveQueueBtn").addEventListener("click", () => {
+  /* 촬영 큐 담기 — 버튼과 단축어(mode=queue)가 같이 쓴다 */
+  function saveToQueue(quiet) {
     const script = $("outScript").value.trim();
-    if (!script) return;
+    if (!script) return false;
     const raw = $("outRaw").textContent.trim();
     queue.unshift(NEW_QUEUE_ITEM({
-      title: raw.replace(/^🔗 릴스 레퍼런스: /, "").split("\n")[0].slice(0, 30),
-      raw, pain: $("outPain").value.trim(), gain: $("outGain").value.trim(), script, pillar: pillarSel
+      title: (curPlan && curPlan.title) || raw.split("\n")[0].slice(0, 30),
+      raw, pain: $("outPain").value.trim(), gain: $("outGain").value.trim(),
+      script, caption: $("outCaption").value.trim(), pillar: pillarSel
     }));
     meta.coins += 50; meta.score += 50;
     saveJSON(K.QUEUE, queue); saveJSON(K.META, meta);
     renderAll();
-    /* 담은 뒤엔 위에 적어 둔 입력칸과 대본 미리보기를 비워 바로 다음 기획본을 적을 수 있게 한다
-       (기획 탭에 그대로 머물러 입력칸에 커서를 둔다) */
+    /* 담은 뒤엔 입력칸과 대본 미리보기를 비워 바로 다음 기획본을 적게 한다 */
     planInput.value = "";
     resetResult();
-    toast("📥 촬영 큐에 담았어요! +50 🪙 — 바로 다음 기획본을 적어보세요");
+    toast(quiet ? "📥 단축어로 받은 메모 → 촬영 큐에 담았어요! +50 🪙" : "📥 촬영 큐에 담았어요! +50 🪙 — 바로 다음 기획본을 적어보세요");
     if (currentTab !== "plan") switchTab("plan");
     setTimeout(() => planInput.focus(), 60);
     maybeNudge();
-  });
+    return true;
+  }
 
+  $("saveQueueBtn").addEventListener("click", () => { saveToQueue(false); });
+
+  /* 복사는 1~4단 + 캡션까지 통째로 */
   $("copyBtn").addEventListener("click", () => {
+    const hooks = curPlan ? curPlan.hooks.map((h, i) => `${i + 1}) ${numEmoji(h.psy.no)} ${h.psy.name} — ${h.text}\n   → 보는 사람 속마음: "${h.psy.mind}"`).join("\n") : "";
     const text = [
       "[원래 아이디어]", $("outRaw").textContent.trim(), "",
       "[타겟의 문제]", $("outPain").value.trim(), "",
-      "[보고 얻어갈 것]", $("outGain").value.trim(), "",
-      $("outScript").value.trim()
+      "[1단 · 3초 후킹 3안]", hooks || "(없음)", "",
+      "[2단 · 답 감추기 & 과정]", $("outKeep").value.trim(), "",
+      "[3단 · 촬영 디렉팅]", curPlan ? curPlan.directing.map((d) => `${d.k}: ${d.v}`).join("\n") : "", "",
+      "[4단 · 대본]", $("outScript").value.trim(), "",
+      "[캡션 + CTA]", $("outCaption").value.trim()
     ].join("\n");
-    const done = () => toast("📋 기획본을 복사했어요. 메모장·노션에 붙여넣으세요.");
+    const done = () => toast("📋 기획본 한 벌을 복사했어요. 메모장·노션에 붙여넣으세요.");
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(done).catch(() => legacyCopy(text, done));
     } else legacyCopy(text, done);
   });
+
+  /* ════════ 아이폰 공유 단축어 → 훅팟 즉시 수신 ════════
+     ?quick_add=<텍스트 또는 링크>&source=ig&mode=fill|queue
+     · fill(기본)  : 기획 입력칸에 넣고 4단 대본까지 바로 뽑아 준다
+     · queue       : 4단 대본을 만들어 촬영 큐에 바로 담는다 */
+  function handleQuickAdd() {
+    let u;
+    try { u = new URL(location.href); } catch (e) { return false; }
+    const q = u.searchParams.get("quick_add");
+    if (!q || !q.trim()) return false;
+    const src = (u.searchParams.get("source") || "").toLowerCase();
+    const mode = (u.searchParams.get("mode") || "fill").toLowerCase();
+
+    /* 주소창 정리 — 다시 공유할 때 파라미터가 따라붙지 않게 */
+    u.searchParams.delete("quick_add");
+    u.searchParams.delete("source");
+    u.searchParams.delete("mode");
+    const qs = u.searchParams.toString();
+    try { history.replaceState({ quickAdd: true }, "", u.pathname + (qs ? "?" + qs : "") + u.hash); } catch (e) { /* 사파리 구버전 무시 */ }
+
+    store.set(K.SEEN, "1");           /* 첫 방문이어도 온보딩 대신 바로 받는다 */
+    onboardingLaunched = true;
+    if ($("story")) { $("story").hidden = true; document.body.classList.remove("locked"); }
+    switchTab("plan");
+    const val = q.trim().slice(0, 1000);
+    planInput.value = val;
+    const where = src === "ig" || src === "instagram" ? "인스타에서 " : src ? src + "에서 " : "";
+    runMake(val, { fast: true, toQueue: mode === "queue" });
+    setTimeout(() => toast(`📥 ${where}받은 메모를 기획에 넣었어요${mode === "queue" ? " · 촬영 큐에 담았어요" : ""}`), 320);
+    return true;
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+     인스타 릴스 대본 추출 — Supabase Edge Function(`extract-reels`)
+     POST { url }  →  { ok, transcript, caption, ... }
+     서버 함수가 아직 없거나 키가 없으면 링크만으로 4단을 만드는 길은 그대로 살린다
+     ═══════════════════════════════════════════════════════════════ */
+  const EXTRACT_EP = SB_URL + "/functions/v1/extract-reels";
+  let extractedRef = null;
+  let extracting = false;
+
+  function reelUrlOf(t) {
+    const m = String(t || "").match(/https?:\/\/(?:www\.)?instagram\.com\/(?:reel|reels|p|tv)\/[\w-]{5,}/i);
+    return m ? m[0] : "";
+  }
+
+  function syncReelBar() {
+    const has = !!reelUrlOf(planInput.value);
+    $("reelBar").hidden = !has;
+    if (!has) $("reelBox").hidden = true;
+  }
+  planInput.addEventListener("input", syncReelBar);
+  planInput.addEventListener("paste", () => setTimeout(syncReelBar, 30));
+
+  function setReelStatus(html, isErr) {
+    const el = $("reelStatus");
+    el.innerHTML = html;   /* 앱이 만든 문구만 넣는다 */
+    el.classList.toggle("err", !!isErr);
+  }
+
+  const REEL_WHY = {
+    bad_url: "릴스 주소 형식이 아니에요. instagram.com/reel/… 링크를 넣어주세요.",
+    no_media: "영상 주소를 못 찾았어요. 비공개이거나 지역 제한이 걸린 릴스일 수 있어요.",
+    fetch_blocked: "인스타가 서버 접속을 막았어요. 잠시 뒤 다시 시도하거나 링크 기반으로 만들어 주세요.",
+    too_large: "영상이 너무 커서(25MB 초과) 음성 인식은 건너뛰었어요.",
+    transcribe_failed: "음성 인식이 실패했어요. 캡션으로 먼저 쓰고 4단을 만들면 돼요.",
+    server_error: "서버에서 추출하다가 막혔어요."
+  };
+
+  async function extractReels() {
+    const url = reelUrlOf(planInput.value);
+    if (!url) { toast("인스타 릴스 링크를 먼저 넣어주세요"); return; }
+    if (extracting) return;
+    extracting = true;
+    extractedRef = null;
+    $("reelBox").hidden = false;
+    $("extractedScriptBox").hidden = true;
+    $("reelActions").hidden = true;
+    const btn = $("reelExtractBtn");
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = "대본 뽑는 중…";
+    setReelStatus("🎧 영상에서 대본을 뽑고 있어요. 보통 10~30초 걸려요.");
+
+    let data = null, status = 0, netErr = "";
+    try {
+      const res = await fetch(EXTRACT_EP, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + SB_KEY },
+        body: JSON.stringify({ url })
+      });
+      status = res.status;
+      try { data = await res.json(); } catch (e) { data = null; }
+    } catch (e) { netErr = String((e && e.message) || e); }
+
+    btn.disabled = false; btn.textContent = old;
+    extracting = false;
+
+    if (netErr || status === 404 || !data) {
+      setReelStatus("<b>서버 함수(extract-reels)가 아직 Supabase에 연결되지 않았어요. 설정 안내를 확인해 주세요!</b><br>지금은 링크만으로도 4단 대본을 만들 수 있어요. 아래 <b>이 메모로 4단 대본 만들기</b>를 눌러보세요.", true);
+      return;
+    }
+    if (data.error === "missing_openai_key") {
+      setReelStatus("<b>서버에 OPENAI_API_KEY가 아직 없어요.</b><br>Supabase → Edge Functions → Secrets에 키를 넣으면 음성 인식까지 켜져요. 그전에도 캡션과 링크 기반 4단 대본은 그대로 쓸 수 있어요.", true);
+      return;
+    }
+    if (!data.ok) {
+      const why = REEL_WHY[data.error] || data.message || "알 수 없는 이유로 멈췄어요.";
+      setReelStatus("<b>대본을 못 뽑았어요.</b> " + esc(why) + "<br>링크만으로 4단 대본을 만드는 길은 그대로 있어요.", true);
+      return;
+    }
+
+    const transcript = String(data.transcript || "").trim();
+    const caption = String(data.caption || "").trim();
+    if (!transcript && !caption) {
+      setReelStatus("<b>영상은 찾았는데 읽을 말이 없었어요.</b> 자막·말이 없는 릴스일 수 있어요. 링크만으로 4단을 만들어 보세요.", true);
+      return;
+    }
+    extractedRef = { transcript, caption, url };
+    const box = $("extractedScriptBox");
+    box.value = [transcript, caption ? "\n— 캡션 —\n" + caption : ""].join("").trim();
+    box.hidden = false;
+    $("reelActions").hidden = false;
+    setReelStatus(transcript
+      ? "✅ 음성 인식으로 대본을 뽑았어요. 그대로 베끼지 말고 <b>구조·리듬만</b> 가져오세요."
+      : "✅ 캡션은 가져와요. 음성 인식은 아직이에요(서버 키·영상 접근 확인).");
+    toast("🎬 릴스 대본 추출 완료!");
+  }
+
+  $("reelExtractBtn").addEventListener("click", extractReels);
+  $("reelBoxClose").addEventListener("click", () => { $("reelBox").hidden = true; });
+  $("reelToScriptBtn").addEventListener("click", () => {
+    if (!extractedRef) return;
+    runMake(planInput.value, { ref: extractedRef, fast: true });
+  });
+  $("reelCopyBtn").addEventListener("click", () => {
+    const text = $("extractedScriptBox").value;
+    const done = () => toast("📋 추출한 대본을 복사했어요.");
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(() => legacyCopy(text, done));
+    else legacyCopy(text, done);
+  });
+
+  $("closeResult").addEventListener("click", () => { $("resultPanel").hidden = true; });
+
   function legacyCopy(text, done) {
     const ta = document.createElement("textarea");
     ta.value = text; ta.style.position = "fixed"; ta.style.top = "-1000px";
@@ -3030,6 +3740,10 @@
     onboardingLaunched = true;
     openStory(step || 1, "onboard");
   }
+
+  /* 아이폰 공유 단축어(?quick_add=…)로 들어온 메모는 온보딩보다 먼저 받는다 */
+  handleQuickAdd();
+  syncReelBar();
 
   /* 로그인 상태를 먼저 확인한 뒤에 첫 화면을 연다.
      (카카오 로그인 복귀 시 온보딩 1단계가 깔리고 다시 로그인을 요구하던 문제 방지) */

@@ -5,6 +5,46 @@
 
 피클 미니앱(`mini-apps/hookpod/index.html`)을 일반 브라우저에서 단독 실행할 수 있게 정리한 배포용 페이지. 빌드·번들러 없이 정적 파일만으로 동작한다.
 
+## v8 — 사은 님 피드백 기준 4단 대본 엔진 · 릴스 대본 추출 · 단축어 수신 (2026-12-09)
+
+### 1) 4단 대본 엔진 전면 개편 (`index.html`)
+사은 님(성취자) 라이브 피드백 4·7회차 기준을 그대로 엔진에 넣었다. 입력한 메모·링크 + 선택한 기둥(💡 유입·정보성 / 📖 신뢰·스토리 / 🎯 전환·구매)으로 아래 4단이 실제로 뽑힌다.
+
+- **1단 · 3초 후킹 3안 (12대 심리)**: 입력·기둥에 가장 어울리는 심리 3개를 골라 `[번호·이름] + 첫 문장 + → 보는 사람 속마음` 카드로 제안. 카드를 누르면 대본 1단이 그 문장으로 바뀌고, 아래 12개 심리 칩을 누르면 그 심리 버전으로 즉시 교체된다.
+  1️⃣ 군중심리 · 2️⃣ 의외성 · 3️⃣ 반응 · 4️⃣ 권위부여 · 5️⃣ 호기심 공백 · 6️⃣ 손실 회피 · 7️⃣ 타겟 호명·공감(모수 넓히기) · 8️⃣ 비밀·희소성 · 9️⃣ 결과 선공개(비포·애프터) · 🔟 비교 · 1️⃣1️⃣ 부정단어 · 1️⃣2️⃣ 과정 보여주기 — 각 심리의 규칙·예시·속마음이 코드에 내장돼 있다(`PSY12`).
+- **2단 · 답 감추기 & 과정**: 결론을 먼저 다 주지 않고 "결론은 마지막에" 열린 루프 + 1·2·3 스텝/반전. 여기를 고치면 대본 `[본론]`이 같이 따라간다.
+- **3단 · 촬영·몰입 디렉팅**: 주제별(릴스/돈/제품/공부/운동/회사) 소품·배경·의상 무드, 목소리 6 : BGM 4, 모바일 하단 캡션·우측 좋아요 영역을 비우는 자막 안전영역 체크.
+- **4단 · 구어체 대본 + 캡션**: 책 읽는 톤(`~습니다`)을 뺀 짧은 끊어 치기 나레이션 + 캡션용 짧은 스토리 + CTA(댓글 키워드·프로필 링크). 가격·입금은 맨 뒤로.
+- **빈칸(＿)**: 사실 확인이 필요한 부분은 `___`로 비워 두고 몇 곳인지 배너로 알려 준다(내 얘기로 채우면 바로 촬영).
+- **셀프 5초 체크**: ① 12대 심리 들어갔나(자동 ✓) ② 답을 너무 빨리 줬나 ③ 퍼즈·중복 문장 뺐나 ④ 캡션+CTA 붙였나(자동 ✓) — 결과 카드 하단에서 눌러 점검.
+- 레퍼런스 링크만 넣으면 "구조 뜯기 3문항(첫 1초 / 결론 위치 / 자막·컷)" 안내와 함께 이식용 4단을 만든다.
+
+### 2) 인스타 릴스 대본 추출 (`extract-reels` Edge Function)
+- 입력칸에 `instagram.com/reel/…` 또는 `/p/…` 링크가 들어오면 `🎬 이 릴스 대본 추출` 버튼이 나타난다.
+- `POST {SUPABASE_URL}/functions/v1/extract-reels` 에 `{ url }` + `apikey` 헤더로 호출 → 캡션/음성 인식 대본을 `#extractedScriptBox`에 보여 주고 `이 대본으로 4단 만들기`로 바로 4단 생성.
+- 함수가 아직 없거나(404·네트워크 오류) `OPENAI_API_KEY`가 없으면 에러 대신 "서버 함수가 아직 Supabase에 연결되지 않았어요. 설정 안내를 확인해 주세요!" 안내만 띄우고, **링크만으로 4단 대본을 만드는 길은 그대로** 동작한다.
+- 함수 코드: `supabase/functions/extract-reels/index.ts` (CORS `*`, OPTIONS 처리, 릴스 페이지·embed/captioned 페이지에서 캡션·영상 주소 추출 → Whisper `whisper-1`·`language: ko` 음성 인식, 25MB 초과·차단·비공개는 사유를 JSON으로 반환).
+
+### 3) 아이폰 공유 단축어 수신
+- `https://achiever2520.github.io/hookpod/?quick_add=<텍스트 또는 링크>&source=ig` 로 들어오면 온보딩을 건너뛰고 입력칸에 넣은 뒤 4단 대본까지 바로 뽑는다. `mode=queue`를 붙이면 촬영 큐에 바로 담는다. 처리 후 주소창 파라미터는 `history.replaceState`로 정리.
+- 단축어 만들기(아이폰): 단축어 앱 → 새 단축어 → ① `공유 시트에서 입력 받기`(URL·텍스트 허용) ② `URL 인코딩` ③ `텍스트`에 `https://achiever2520.github.io/hookpod/?quick_add=` + 인코딩 값 ④ `URL 열기` → 공유 시트에 "훅팟에 담기"로 뜬다.
+
+### 4) 배포·설정 안내 — `extract-reels`
+```bash
+# 1) Supabase CLI 로그인·프로젝트 연결 (최초 1회)
+supabase login
+supabase link --project-ref bdppkxapsetbbjjpqmah
+
+# 2) 함수 배포 (웹에서 publishable key 로 부르므로 JWT 검증 끄기)
+supabase functions deploy extract-reels --no-verify-jwt
+
+# 3) OpenAI 키를 Secret 으로 넣기 (음성 인식용, 없으면 캡션만)
+supabase secrets set OPENAI_API_KEY=sk-...
+```
+- CLI 없이 하려면 대시보드 → Edge Functions → `Deploy a new function` → 코드 붙여넣기 → Settings에서 `Verify JWT` 끄기 → Secrets에 `OPENAI_API_KEY` 추가.
+- 확인: `curl -s -X POST "https://bdppkxapsetbbjjpqmah.supabase.co/functions/v1/extract-reels" -H "apikey: sb_publishable_…" -H "Content-Type: application/json" -d '{"url":"https://www.instagram.com/reel/C9xK2mPvQ1a/"}'`
+- 인스타는 서버 IP를 자주 막는다. `fetch_blocked`·`no_media`가 오면 잠시 뒤 재시도하거나 링크 기반 4단으로 넘어가면 된다.
+
 ## v5 — 토스식 Step5 · 메모/릴스 인박스 · 기둥 칩 · 피드백 덱 (2026-12-08)
 
 ### 바뀐 것
