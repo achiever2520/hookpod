@@ -1,5 +1,5 @@
 /* HOOKPOD PWA 서비스 워커 — 앱 껍데기만 캐시, 화면은 항상 최신 우선 */
-const CACHE = "hookpod-shell-v9";
+const CACHE = "hookpod-shell-v10";
 const SHELL = [
   "./",
   "./index.html",

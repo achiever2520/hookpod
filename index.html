@@ -284,6 +284,37 @@
   .q-actions { display: flex; gap: 7px; margin-top: 12px; }
   .q-actions .btn-primary { flex: 1; height: 46px; font-size: 14px; border-radius: 12px; }
   .q-del { width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 15px; }
+  /* 촬영 큐 · 브레인스토밍 & 기획 펼치기 */
+  .q-more {
+    display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 44px; margin-top: 8px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text);
+    font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: -0.02em;
+  }
+  .q-more.on { border-color: var(--accent); color: var(--accent-text); background: var(--accent-soft); }
+  .qm-caret { font-size: 10px; transition: transform .18s; }
+  .q-more.on .qm-caret { transform: rotate(180deg); }
+  .q-plan { margin-top: 12px; padding-top: 13px; border-top: 1px dashed var(--line); animation: viewIn .22s; }
+  .qp-sec { margin-bottom: 13px; }
+  .qp-sec:last-of-type { margin-bottom: 8px; }
+  .qp-label { font-size: 11px; font-weight: 800; color: var(--accent-text); letter-spacing: -0.01em; margin-bottom: 5px; }
+  .qp-body { font-size: 13px; line-height: 1.62; color: var(--text); word-break: break-word; white-space: pre-line; }
+  .qp-body.pre { white-space: pre-wrap; background: var(--surface-2); border-radius: 12px; padding: 11px 12px; font-size: 12.5px; line-height: 1.68; }
+  .qp-hooks { list-style: none; display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; }
+  .qp-hooks li { background: var(--surface-2); border: 1px solid transparent; border-radius: 12px; padding: 10px 11px; }
+  .qp-hooks li.on { border-color: var(--accent); background: var(--accent-soft); }
+  .qp-hb { display: block; font-size: 10.5px; font-weight: 800; color: var(--accent-text); margin-bottom: 3px; }
+  .qp-ht { display: block; font-size: 13px; font-weight: 700; line-height: 1.5; }
+  .qp-hm { display: block; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .qp-custom { margin-top: 7px; font-size: 12.5px; line-height: 1.55; background: var(--surface-2); border-radius: 12px; padding: 10px 11px; }
+  .qp-kws { display: flex; flex-wrap: wrap; gap: 6px; }
+  .qp-dir { display: flex; gap: 7px; font-size: 12.5px; line-height: 1.55; margin-bottom: 5px; }
+  .qp-dir:last-child { margin-bottom: 0; }
+  .qp-dir .di { flex: 0 0 auto; }
+  .qp-dir b { font-weight: 800; }
+  .qp-copy {
+    width: 100%; height: 42px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2);
+    color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 800;
+  }
   .empty { text-align: center; padding: 56px 16px; color: var(--muted); }
   .empty .em { font-size: 34px; margin-bottom: 10px; }
   .empty p { font-size: 14px; margin: 0 0 18px; line-height: 1.6; }
@@ -1561,8 +1592,15 @@
     etc:     { short: "기타", head: "적어주신 그 막막함", pain: "적어주신 막막함", fix: "훅팟 4개 모듈로 한 번에 정리", how: "기획부터 인증까지 한 곳에서", act: "훅팟 둘러보기 →", tab: "plan" }
   };
 
+  /* 촬영 큐 한 칸 — 브레인스토밍 원문과 기획 전체(후킹 3안·지속장치·디렉팅·키워드)를 함께 담는다.
+     예전 항목(새 필드 없음)도 그대로 살아 있게 빈 값으로 채워 둔다. */
   const NEW_QUEUE_ITEM = (o) => ({
-    id: "q" + Date.now(), title: o.title || (o.raw || "").slice(0, 30), raw: o.raw, pain: o.pain, gain: o.gain,
+    id: "q" + Date.now(), title: o.title || (o.raw || "").slice(0, 30),
+    raw: o.raw || "", rawView: o.rawView || "", pain: o.pain || "", gain: o.gain || "",
+    hooks: Array.isArray(o.hooks) ? o.hooks : [], pickedHook: typeof o.pickedHook === "number" ? o.pickedHook : -1,
+    customHook: o.customHook || "", keep: o.keep || "",
+    directing: Array.isArray(o.directing) ? o.directing : [],
+    keywords: Array.isArray(o.keywords) ? o.keywords : [],
     script: o.script, caption: o.caption || "", pillar: o.pillar || "", status: "ready",
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
   });
@@ -2206,7 +2244,7 @@ ___ (기준 한 줄)
     }[pillar];
 
     return {
-      raw, pain, gain, T, A, N, ctx, pillar, dom, hooks, keywords, pick: 0, customHook: "", body, cta, caption, directing,
+      raw, userRaw: rawIn, pain, gain, T, A, N, ctx, pillar, dom, hooks, keywords, pick: 0, customHook: "", body, cta, caption, directing,
       script: composeScript(hooks[0].text, body, cta),
       title: (linkMode || hasRef) ? "레퍼런스 구조 → 내 대본" : T,
       ref: ref || null,
@@ -2466,10 +2504,25 @@ ___ (기준 한 줄)
   function saveToQueue(quiet) {
     const script = $("outScript").value.trim();
     if (!script) return false;
-    const raw = $("outRaw").textContent.trim();
+    const p = curPlan;
+    const outRawTxt = $("outRaw").textContent.trim();
+    /* 원문은 입력창에 적은 그대로 — 가공된 #outRaw(레퍼런스 안내문 등)가 아니라 기획 시점 원문을 먼저 살린다 */
+    const typed = planInput.value.trim();
+    const original = (p && p.userRaw && p.userRaw.trim()) ? p.userRaw.trim() : (typed || outRawTxt);
+    const rawView = (outRawTxt && outRawTxt !== original) ? outRawTxt : "";
     queue.unshift(NEW_QUEUE_ITEM({
-      title: (curPlan && curPlan.title) || raw.split("\n")[0].slice(0, 30),
-      raw, pain: $("outPain").value.trim(), gain: $("outGain").value.trim(),
+      title: (p && p.title) || original.split("\n")[0].slice(0, 30),
+      raw: original, rawView: rawView,
+      pain: $("outPain").value.trim(), gain: $("outGain").value.trim(),
+      hooks: p ? p.hooks.map((h, i) => ({
+        no: h.psy ? h.psy.no : null, name: h.psy ? h.psy.name : "", mind: h.psy ? h.psy.mind : "",
+        text: h.text || "", picked: i === p.pick
+      })) : [],
+      pickedHook: p ? p.pick : -1,
+      customHook: (p && p.pick === -1) ? (p.customHook || "") : "",
+      keep: $("outKeep").value.trim(),
+      directing: p ? p.directing.map((d) => ({ i: d.i, k: d.k, v: d.v })) : [],
+      keywords: (p && Array.isArray(p.keywords)) ? p.keywords.slice() : [],
       script, caption: $("outCaption").value.trim(), pillar: pillarSel
     }));
     meta.coins += 50; meta.score += 50;
@@ -2529,7 +2582,7 @@ ___ (기준 한 줄)
     onboardingLaunched = true;
     if ($("story")) { $("story").hidden = true; document.body.classList.remove("locked"); }
     switchTab("plan");
-    const val = q.trim().slice(0, 1000);
+    const val = q.trim().slice(0, 4000);
     planInput.value = val;
     /* 단축어로 온 메모는 기둥 선택이 없으니, 지난번 기둥에 끌려가지 않게 자동 판단에 맡긴다 */
     pillarSel = "";
@@ -2660,6 +2713,85 @@ ___ (기준 한 줄)
   }
 
   /* ════════════════════ 촬영 큐 ════════════════════ */
+  /* 예전 항목처럼 새 필드가 없어도 "펼쳐 볼 내용이 있는지"만 확인한다 */
+  function hasPlanDetails(it) {
+    if (!it) return false;
+    const t = (v) => String(v == null ? "" : v).trim();
+    return !!(t(it.raw) || t(it.pain) || t(it.gain) || t(it.keep) || t(it.caption) ||
+      (Array.isArray(it.hooks) && it.hooks.length) ||
+      (Array.isArray(it.directing) && it.directing.length) ||
+      (Array.isArray(it.keywords) && it.keywords.length));
+  }
+
+  function planSec(label, html) {
+    return html ? `<div class="qp-sec"><div class="qp-label">${label}</div>${html}</div>` : "";
+  }
+  function planBody(text, pre) {
+    const t = String(text == null ? "" : text).trim();
+    return t ? `<div class="qp-body${pre ? " pre" : ""}">${esc(t)}</div>` : "";
+  }
+
+  /* 촬영 큐 카드 안에서 펼치는 '브레인스토밍 · 기획 전체' */
+  function queuePlanHTML(it) {
+    const hooks = (Array.isArray(it.hooks) ? it.hooks : []).filter((h) => h && (h.text || h.name));
+    const picked = typeof it.pickedHook === "number" ? it.pickedHook : -1;
+    const hookHTML = hooks.length ? `<ol class="qp-hooks">${hooks.map((h, i) => {
+      const on = h.picked === true || i === picked;
+      const no = Number(h.no);
+      return `<li class="${on ? "on" : ""}">
+        <span class="qp-hb">${isFinite(no) ? numEmoji(no) + " " : ""}${esc(h.name || "")}${on ? " · 지금 대본" : ""}</span>
+        <span class="qp-ht">${esc(h.text || "")}</span>
+        ${h.mind ? `<span class="qp-hm">→ 보는 사람 속마음: “${esc(h.mind)}”</span>` : ""}
+      </li>`;
+    }).join("")}</ol>` : "";
+    const custom = (it.customHook || "").trim()
+      ? `<div class="qp-custom">📌 <b>가져온 초반 3초</b> — ${esc(it.customHook.trim())}</div>` : "";
+    const kws = (Array.isArray(it.keywords) ? it.keywords : []).filter((k) => k && String(k).trim());
+    const kwHTML = kws.length ? `<div class="qp-kws">${kws.map((k) =>
+      `<a class="kw-chip" href="${ytSearchUrl(String(k), false)}" target="_blank" rel="noopener noreferrer">${esc(k)}<span class="kwgo">↗</span></a>`).join("")}</div>` : "";
+    const dir = (Array.isArray(it.directing) ? it.directing : []).filter((d) => d && (d.k || d.v));
+    const dirHTML = dir.length ? `<div class="qp-dirs">${dir.map((d) =>
+      `<div class="qp-dir"><span class="di">${esc(d.i || "•")}</span><span><b>${esc(d.k || "")}</b> ${esc(d.v || "")}</span></div>`).join("")}</div>` : "";
+    const rawTxt = String(it.raw || "").trim();
+    const viewTxt = String(it.rawView || "").trim();
+    return [
+      planSec("🧠 브레인스토밍 원문", planBody(rawTxt, true)),
+      (viewTxt && viewTxt !== rawTxt) ? planSec("🗂️ 앱이 정리한 기획 원문", planBody(viewTxt, true)) : "",
+      planSec("😣 타겟의 문제", planBody(it.pain)),
+      planSec("🎁 보고 얻어갈 것", planBody(it.gain)),
+      planSec("🔎 유튜브 레퍼런스 키워드", kwHTML),
+      planSec("1️⃣ 3초 후킹 3안", hookHTML + custom),
+      planSec("2️⃣ 답 감추기 &amp; 과정", planBody(it.keep, true)),
+      planSec("3️⃣ 촬영 디렉팅", dirHTML),
+      planSec("4️⃣ 구어체 대본", planBody(it.script, true)),
+      planSec("💬 캡션 + CTA", planBody(it.caption, true)),
+      `<button class="qp-copy" type="button" data-copy="${esc(it.id)}">📋 기획 전체 복사</button>`
+    ].join("");
+  }
+
+  /* 펼친 기획을 한 번에 복사할 텍스트 */
+  function queuePlanText(it) {
+    const hooks = (Array.isArray(it.hooks) ? it.hooks : []).map((h, i) => {
+      const no = Number(h && h.no);
+      return `${i + 1}) ${isFinite(no) ? numEmoji(no) + " " : ""}${(h && h.name) || ""} — ${(h && h.text) || ""}` +
+        (h && h.mind ? `\n   → 보는 사람 속마음: "${h.mind}"` : "");
+    }).join("\n");
+    const dir = (Array.isArray(it.directing) ? it.directing : []).map((d) => `${(d && d.k) || ""}: ${(d && d.v) || ""}`).join("\n");
+    const kws = (Array.isArray(it.keywords) ? it.keywords : []).filter((k) => k && String(k).trim()).join(" / ");
+    return [
+      "[브레인스토밍 원문]", (it.raw || "").trim(), "",
+      "[타겟의 문제]", (it.pain || "").trim(), "",
+      "[보고 얻어갈 것]", (it.gain || "").trim(), "",
+      "[1단 · 3초 후킹 3안]", hooks || "(없음)",
+      (it.customHook || "").trim() ? `📌 가져온 초반 3초: ${it.customHook.trim()}` : "", "",
+      "[유튜브 레퍼런스 키워드]", kws, "",
+      "[2단 · 답 감추기 & 과정]", (it.keep || "").trim(), "",
+      "[3단 · 촬영 디렉팅]", dir, "",
+      "[4단 · 대본]", (it.script || "").trim(), "",
+      "[캡션 + CTA]", (it.caption || "").trim()
+    ].join("\n");
+  }
+
   function renderShoot() {
     const list = $("shootList");
     const open = queue.filter((q) => q.status !== "done");
@@ -2684,7 +2816,9 @@ ___ (기준 한 줄)
         <div class="q-meta">😣 ${esc((item.pain || "").slice(0, 60))}${(item.pain || "").length > 60 ? "…" : ""}</div>
         <div class="q-actions">
           <button class="btn-primary" data-play="${item.id}">${item.status === "done" ? "대본 다시 보기" : "🎥 프롬프터 열고 촬영"}</button>
-        </div>`;
+        </div>${hasPlanDetails(item) ? `
+        <button class="q-more" type="button" data-more="${item.id}" aria-expanded="false" aria-controls="qp-${item.id}">📝 브레인스토밍 · 기획 보기 <span class="qm-caret" aria-hidden="true">▾</span></button>
+        <div class="q-plan" id="qp-${item.id}" hidden></div>` : ""}`;
       list.appendChild(el);
     });
     list.querySelectorAll("[data-play]").forEach((b) => b.addEventListener("click", () => {
@@ -2700,6 +2834,30 @@ ___ (기준 한 줄)
       saveJSON(K.DELETED, deletedQueueIds);
       renderAll();
       toast("큐에서 뺐어요.");
+    }));
+    /* 📝 브레인스토밍 · 기획 보기 — 처음 펼칠 때만 내용을 그리고, 복사 버튼을 붙인다 */
+    list.querySelectorAll("[data-more]").forEach((b) => b.addEventListener("click", () => {
+      const id = b.dataset.more;
+      const panel = document.getElementById("qp-" + id);
+      if (!panel) return;
+      const willOpen = panel.hidden;
+      if (willOpen && !panel.dataset.filled) {
+        const it = queue.find((x) => x.id === id);
+        panel.innerHTML = it ? queuePlanHTML(it) : "";
+        panel.dataset.filled = "1";
+        const cp = panel.querySelector("[data-copy]");
+        if (cp) cp.addEventListener("click", () => {
+          const target = queue.find((x) => x.id === cp.dataset.copy);
+          if (!target) return;
+          const text = queuePlanText(target);
+          const done = () => toast("📋 기획 전체를 복사했어요.");
+          if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(() => legacyCopy(text, done));
+          else legacyCopy(text, done);
+        });
+      }
+      panel.hidden = !willOpen;
+      b.classList.toggle("on", willOpen);
+      b.setAttribute("aria-expanded", willOpen ? "true" : "false");
     }));
   }
   $("emptyGoPlan").addEventListener("click", () => switchTab("plan"));
